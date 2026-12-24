@@ -1,0 +1,20 @@
+<section class="stitch-lab" aria-label="文献筛选交互演示">
+<strong>一条题录，往哪儿放？</strong>
+<p>下面是四个模拟样本。点一下，看看我为什么留下它。</p>
+<div class="samples"><button aria-pressed="true">锡伯族刺绣</button><button>苗绣</button><button>细胞</button><button>扫描件</button></div>
+<div class="decision" aria-live="polite"><b>核心候选</b><p>摘要明确讨论察布查尔锡伯族绣品的针法。下一步要看实物图与访谈出处。</p></div>
+</section>
+<style>
+.stitch-lab{margin:1.6rem 0;padding:1.2rem;background:var(--block);border-radius:16px;color:var(--text-p1)}
+.stitch-lab .samples{display:flex;flex-wrap:wrap;gap:6px;margin:1rem 0}
+.stitch-lab button{font:inherit;font-size:.88rem;color:inherit;background:var(--card);border:1px solid var(--block-border);border-radius:10px;cursor:pointer;min-height:42px;padding:0 .8rem}
+.stitch-lab button[aria-pressed=true]{background:var(--theme-a20);border-color:var(--theme)}
+.stitch-lab .decision{background:var(--card);padding:1rem;border-radius:12px}
+.stitch-lab p{font-size:.92rem;margin:.45rem 0 0}
+@media(max-width:500px){.stitch-lab .samples{display:grid;grid-template-columns:1fr 1fr}.stitch-lab button{padding:0 .2rem}}
+</style>
+<script>
+(()=>{const el=document.querySelector('.stitch-lab'),buttons=el.querySelectorAll('button'),b=el.querySelector('b'),p=el.querySelector('.decision p')
+const rows=[[b.textContent,p.textContent],['比较材料','对象是苗绣，研究方法可以借鉴。不能据此断定锡伯族绣娘也这样使用纹样。'],['排除候选','文中讨论的是细胞分裂。把误命中的原因写下来，保留原文件。'],['人工复核','只有封面能提取出文字。先核对书名、目录和页码，再做 OCR，空白不代表无关。']]
+buttons.forEach((a,i)=>{a.setAttribute('aria-pressed',String(!i));a.onclick=()=>{buttons.forEach(v=>v.setAttribute('aria-pressed',String(v===a)));[b.textContent,p.textContent]=rows[i]}})})()
+</script>

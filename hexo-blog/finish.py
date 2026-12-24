@@ -76,3 +76,6 @@ html=html.replace('</head>','<link rel="stylesheet" href="/fuyou/tide.css"><scri
 html=html.replace('<article class="md-text content slide-up">','<article class="md-text content slide-up"><div class="cap">2026.12.24　／　裕野电台</div><h2>听《浮游》，我把签名停在了这一句</h2>',1)
 page.write_text(html)
 for asset in ['tide.js','tide.css']:shutil.copyfile(win/asset,page.parent/asset)
+sibe=root/'sibe/index.html'
+sibe.write_text(sibe.read_text().replace('<p>SIBEDEMO</p>',(win/'sibe.html').read_text()))
+for asset in ['screen.py','papers.csv']:shutil.copyfile(win/asset,sibe.parent/asset)
