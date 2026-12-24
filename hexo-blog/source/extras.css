@@ -9,6 +9,4 @@
 .dial button:hover,.dial a:hover{text-decoration:underline}
 .dial div[aria-live]{display:contents}
 .dial a{float:right;padding:4px 0}
-.about-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
-.about-body nav{display:flex;gap:1em}
 #comments{scroll-margin-top:4rem;margin:2rem auto}

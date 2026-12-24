@@ -3,6 +3,4 @@ title: "友链"
 date: "2022-08-25T06:58:28.186Z"
 permalink: "friends/"
 ---
-{% raw %}
-<div class="tag-plugin users-wrap"><div class="group-body"></div></div>
-{% endraw %}
+想交换友链的话，欢迎在下方留下博客名和一句介绍。
