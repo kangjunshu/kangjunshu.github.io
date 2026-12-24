@@ -24,3 +24,19 @@
 #tide #echo{margin:.65em 0 0;color:var(--text-p2);font-size:14px;line-height:1.8}
 @media(max-width:520px){#tide .verse span{display:block}#tide .verse span+span{padding-left:1.8em}#tide .playrow{font-size:13px}#tide .sky{height:390px}}
 @media(max-width:400px){#tide #listen{padding:12px 9px}#tide .playrow{gap:4px;font-size:12px}}
+#tide{margin:1.5rem 0}
+#tide .sky{height:295px;padding:22px var(--in)}
+#tide .songname{font:400 27px/1.4 "Songti SC",serif;letter-spacing:.15em;margin:8px 0}
+#tide .verse{bottom:65px;font-size:17px;letter-spacing:.07em}
+#tide .desk{padding:12px 15px}
+#tide .readline{margin:0;padding-top:0;border:none}
+#tide #echo{margin:.35rem 0 0}
+#tide .clock{bottom:7px}
+#tide .still{top:8px;right:6px}
+#tide .verse span{display:inline}
+#tide .verse span+span{padding:0}
+#songplay{margin:1.3rem 0}
+#songplay .playrow,#songplay .services{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.87rem}
+#songplay button{font:inherit;cursor:pointer;color:var(--text-p1);border:0;background:var(--theme-a10);padding:.65rem 1rem;border-radius:12px}
+#songplay iframe{display:block;border:0;border-radius:12px;width:100%;aspect-ratio:16/9;margin:1rem 0}
+#songplay .services button{padding:.55rem}
