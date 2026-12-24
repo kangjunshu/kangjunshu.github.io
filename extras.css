@@ -235,3 +235,8 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 .lucky-page:is(:hover,:focus-visible){background:color-mix(in srgb,var(--theme) 17%,transparent)}
 .lucky-page svg{transition:transform .32s ease}
 @media(prefers-reduced-motion:no-preference){.lucky-page:hover svg{transform:rotate(26deg)}}
+#rightbar-region .harbour-fold summary{display:flex;list-style-type:none;justify-content:space-between;border-block:1px solid var(--block-border, #8192a324);padding:0 4px}
+#rightbar-region .harbour-fold summary::marker{content:""}
+#rightbar-region button.lucky-page{display:flex;min-height:43px;gap:9px;margin:18px 0 24px;align-items:center;background:var(--theme-a10,#e6f6ff);color:var(--text-p1);font-size:14px;border-radius:13px}
+#rightbar-region button.lucky-page:hover{background:var(--theme-a20,#ceeefa)}
+@media(min-width:1181px){#rightbar-region .coastnote p{line-height:1.91;margin-bottom:1.1rem}#rightbar-region .coastnote{padding-bottom:1rem}}
