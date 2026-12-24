@@ -19,7 +19,7 @@ for f in root.rglob('*.html'):
  card='<a class="mobile-signature" href="/about/"><img src="/yuye.jpeg" alt=""><span><strong>YUYE裕野</strong><small>传奇太遥远，良夜已来临。</small></span></a>'
  for marker in ['<nav class="reading-links">']:
   s=s.replace(marker,card+marker,1)
- f.write_text(s.replace('/extras.css"', '/extras.css?v=24f"'))
+ f.write_text(s.replace('/extras.css"', '/extras.css?v=24g"'))
 for f in root.rglob('*.html'):
  s=f.read_text()
  if 'class="listing-nav"' not in s:continue
@@ -69,11 +69,12 @@ if os.environ.get('NOEL','1')=='1':
  page.write_text(page.read_text().replace('class="site-main" id="main">','class="site-main" id="main">'+(win/'christmas.html').read_text(),1))
 page=root/'fuyou/index.html'
 html=page.read_text()
-a=html.index('<div class="article-banner-wrap')
-b=html.index('<article class="md-text content',a)
-html=html[:a]+(win/'night.html').read_text()+html[b:]
-html=html.replace('</head>','<link rel="stylesheet" href="/fuyou/tide.css"><script defer src="/fuyou/tide.js"></script></head>',1)
-html=html.replace('<article class="md-text content slide-up">','<article class="md-text content slide-up"><div class="cap">2026.12.24　／　裕野电台</div><h2>听《浮游》，我把签名停在了这一句</h2>',1)
+scene=(win/'night.html').read_text()
+start=scene.index('<div class="playrow">')
+end=scene.index('<div class="readline">')
+player='<div id="songplay">'+scene[start:end]+'</div>'
+html=html.replace('<p>TIDEPLAYER</p>',player).replace('<p>TIDESCENE</p>',scene[:start]+scene[end:])
+html=html.replace('</head>','<link rel="stylesheet" href="/fuyou/tide.css?v=2"><script defer src="/fuyou/tide.js?v=2"></script></head>',1)
 page.write_text(html)
 for asset in ['tide.js','tide.css']:shutil.copyfile(win/asset,page.parent/asset)
 sibe=root/'sibe/index.html'

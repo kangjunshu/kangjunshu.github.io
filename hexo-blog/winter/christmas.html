@@ -1,15 +1,33 @@
-<div id="noel" hidden><a href="/fuyou/"><span aria-hidden="true">✧　</span>Merry Christmas<span aria-hidden="true">　✧</span></a><button aria-label="关闭圣诞祝福">×</button></div>
+<div id="noel" hidden><button class="wish" type="button" aria-label="Merry Christmas，点亮圣诞树">Merry Christmas</button><button class="dismiss" aria-label="关闭圣诞祝福">×</button></div>
 <style>
-#noel{position:relative;margin:0 1rem .9rem;text-align:center;border-radius:16px;background:linear-gradient(105deg,var(--theme-a10),var(--card),var(--theme-a10));overflow:hidden}
-#noel a{display:block;color:var(--text-p1);font:italic 19px/48px Georgia,serif;letter-spacing:.025em}
-#noel span{color:var(--link);font-style:normal}
-#noel button{position:absolute;right:0;top:0;width:44px;height:48px;background:none;border:none;font-size:20px;color:var(--text-p2);cursor:pointer}
+#noel{position:relative;margin:0 1rem .9rem;text-align:center;border-radius:16px;background:var(--card);isolation:isolate}
+#noel button{background:none;border:none;cursor:pointer}
+#noel .wish{display:block;width:100%;color:#bc3042;color:color-mix(in srgb,#ea3343 78%,var(--text));font:italic 18px/48px Georgia,serif;letter-spacing:.025em;padding:0}
+#noel .wish:before,#noel .wish:after{content:"✧";margin:0 10px;font-size:14px}
+#noel .dismiss{position:absolute;right:0;top:0;width:40px;height:48px;font-size:19px;color:var(--text-p2)}
+#noel .sprig{position:absolute;top:50%;left:50%;pointer-events:none;animation:pop-pine 1.6s ease-out both;z-index:3;font-style:normal}
+@keyframes pop-pine{0%{opacity:0;transform:translate(-50%,-40%) scale(.3)}28%,62%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--spin))}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-30% + var(--y))) scale(.7)}}
+@media(prefers-reduced-motion:reduce){#noel .sprig{animation:none;transform:translate(calc(-50% + var(--x)),-50%)}}
 #noel:not([hidden])+.brand-header.mobile-only{margin-top:1.4rem}
 @media(max-width:768px){#noel{margin-top:1rem}}
+@media(max-width:365px){#noel .wish{font-size:16px}#noel .wish:before,#noel .wish:after{margin:0 4px}}
 </style>
 <script>
 (()=>{const el=document.getElementById('noel'),key='yuye-noel-2026'
 if(Date.now()>=Date.parse('2026-12-26T00:00:00+08:00'))return
 try{if(localStorage.getItem(key))return}catch{}
-el.hidden=false;el.querySelector('button').onclick=()=>{el.hidden=true;try{localStorage.setItem(key,'1')}catch{}}})()
+el.hidden=false
+el.querySelector('.dismiss').onclick=()=>{el.hidden=true;try{localStorage.setItem(key,'1')}catch{}}
+el.querySelector('.wish').onclick=()=>{
+ el.querySelectorAll('.sprig').forEach(n=>n.remove())
+ const r=Math.min(153,el.offsetWidth/2-48)
+ for(let i=0;i<6;i++){
+  const node=document.createElement('i'),side=i%2?-1:1,tree=i<2
+  node.className='sprig';node.setAttribute('aria-hidden','true')
+  node.textContent=tree?'🎄':'✦'
+  node.style.cssText='--x:'+side*(r-(tree?0:i*6))+'px;--y:'+(tree?0:i<4?-18:17)+'px;--spin:'+side*12+'deg;font-size:'+(tree?22:10)+'px;color:#ce9b43'
+  el.append(node);setTimeout(()=>node.remove(),1650)
+ }
+}
+})()
 </script>

@@ -1,5 +1,5 @@
 ---
-title: "绣见北疆｜我在 Mac 上给锡伯族文献做初筛"
+title: "绣见北疆：从一页题录到四月十八"
 date: "2026-12-24T14:04:00+08:00"
 permalink: sibe/
 categories: ["Notes"]

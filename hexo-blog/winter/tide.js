@@ -1,5 +1,5 @@
 (()=>{
-const root=document.getElementById('tide'),q=s=>root.querySelector(s)
+const root=document.getElementById('tide'),q=s=>root.querySelector(s)||document.getElementById('songplay').querySelector(s)
 const play=q('#listen'),box=q('#screen'),film=q('#movie'),change=q('#switchfilm')
 let source=0
 function show(){

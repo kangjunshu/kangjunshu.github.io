@@ -81,3 +81,8 @@
  .article.banner[style*="qingchun-renran"] .content .title{font-size:clamp(16px,4.7vw,22px);line-height:1.4}
  .article.banner[style*="qingchun-renran"] .content .subtitle{font-size:.83rem;line-height:1.55}
 }
+body[data-article-style='story'] .md-text.content>blockquote{--inset:.5rem;padding:.72rem 1rem;margin-block:1.3rem;border-radius:12px}
+body[data-article-style='story'] .md-text.content>blockquote:before,body[data-article-style='story'] .md-text.content>blockquote:after{font-size:1.12rem}
+body[data-article-style='story'] .md-text.content>blockquote p:not([class]){text-indent:0;font-size:calc(var(--fs-content) - 1px);line-height:1.75;margin:0;text-align:center}
+body[data-article-style='story'] .md-text.content h2:not([class]){font-size:calc(var(--fs-content) + 4px);line-height:1.5}
+body[data-article-style='story'] .md-text.content h2:not([class]):before,body[data-article-style='story'] .md-text.content h2:not([class]):after{font-size:.7em}
