@@ -1,6 +1,6 @@
 <div id="noel" hidden><button class="wish" type="button" aria-label="Merry Christmas，点亮圣诞树">Merry Christmas</button><button class="dismiss" aria-label="关闭圣诞祝福">×</button></div>
 <style>
-#noel{position:relative;margin:0 1rem .9rem;text-align:center;border-radius:16px;background:var(--card);isolation:isolate}
+#noel{position:relative;margin:0 1rem .9rem;text-align:center;border-radius:16px;background:linear-gradient(90deg,#d91d3840,#ea334311 23%,transparent 40% 60%,#ea334311 77%,#d91d3840),var(--card);isolation:isolate}
 #noel button{background:none;border:none;cursor:pointer}
 #noel .wish{display:block;width:100%;color:#bc3042;color:color-mix(in srgb,#ea3343 78%,var(--text));font:italic 18px/48px Georgia,serif;letter-spacing:.025em;padding:0}
 #noel .wish:before,#noel .wish:after{content:"✧";margin:0 10px;font-size:14px}
@@ -8,7 +8,7 @@
 #noel .sprig{position:absolute;top:50%;left:50%;pointer-events:none;animation:pop-pine 1.6s ease-out both;z-index:3;font-style:normal}
 @keyframes pop-pine{0%{opacity:0;transform:translate(-50%,-40%) scale(.3)}28%,62%{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--spin))}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-30% + var(--y))) scale(.7)}}
 @media(prefers-reduced-motion:reduce){#noel .sprig{animation:none;transform:translate(calc(-50% + var(--x)),-50%)}}
-#noel:not([hidden])+.brand-header.mobile-only{margin-top:1.4rem}
+#noel:not([hidden])~.brand-header.mobile-only{margin-top:2rem}
 @media(max-width:768px){#noel{margin-top:1rem}}
 @media(max-width:365px){#noel .wish{font-size:16px}#noel .wish:before,#noel .wish:after{margin:0 4px}}
 </style>

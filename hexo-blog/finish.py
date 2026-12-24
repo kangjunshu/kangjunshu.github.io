@@ -19,7 +19,7 @@ for f in root.rglob('*.html'):
  card='<a class="mobile-signature" href="/about/"><img src="/yuye.jpeg" alt=""><span><strong>YUYE裕野</strong><small>传奇太遥远，良夜已来临。</small></span></a>'
  for marker in ['<nav class="reading-links">']:
   s=s.replace(marker,card+marker,1)
- f.write_text(s.replace('/extras.css"', '/extras.css?v=24h"'))
+ f.write_text(s.replace('/extras.css"', '/extras.css?v=24i"'))
 for f in root.rglob('*.html'):
  s=f.read_text()
  if 'class="listing-nav"' not in s:continue
@@ -80,3 +80,21 @@ for asset in ['tide.js','tide.css']:shutil.copyfile(win/asset,page.parent/asset)
 sibe=root/'sibe/index.html'
 sibe.write_text(sibe.read_text().replace('<p>SIBEDEMO</p>',(win/'sibe.html').read_text()))
 for asset in ['screen.py','papers.csv']:shutil.copyfile(win/asset,sibe.parent/asset)
+homefile=root/'index.html'
+homefile.write_text(homefile.read_text().replace('</head>', '''<style>
+@media(max-width:768px){
+ .site-main>.brand-header.mobile-only{margin-top:calc(2rem + 10px);margin-bottom:1.65rem}
+ .site-main>.brand-header .brand-wrap .brand-image--avatar{width:56px;height:56px}
+ .site-main>.brand-header .brand-tagline{margin-top:8px}
+}
+</style></head>''',1))
+song=root/'fuyou/index.html'
+m=re.search(r'class="text created">.*?<time datetime="([^"]+)">([^<]+)</time>',song.read_text())
+songdate=f'<time class="cover-date" datetime="{m[1]}">发布于 {m[2]}</time>'
+for f in root.rglob('*.html'):
+ s=f.read_text()
+ if 'earphones.webp' not in s:continue
+ s=re.sub(r'(<a class="post-card [^>]*href="/fuyou/">\s*<div class="cover"[^>]*><img [^>]*>)',lambda t:t[1]+songdate,s)
+ if f==song:
+  s=s.replace('class="bottom only-title"','class="bottom"',1).replace('</h1>','</h1><div class="text subtitle">听周深的《浮游》，写给耳机那头的朋友。</div>',1)
+ f.write_text(s)
