@@ -19,7 +19,7 @@ for f in root.rglob('*.html'):
  card='<a class="mobile-signature" href="/about/"><img src="/yuye.jpeg" alt=""><span><strong>YUYE裕野</strong><small>传奇太遥远，良夜已来临。</small></span></a>'
  for marker in ['<nav class="reading-links">']:
   s=s.replace(marker,card+marker,1)
- f.write_text(s.replace('/extras.css"', '/extras.css?v=24d"'))
+ f.write_text(s.replace('/extras.css"', '/extras.css?v=24e"'))
 for f in root.rglob('*.html'):
  s=f.read_text()
  if 'class="listing-nav"' not in s:continue

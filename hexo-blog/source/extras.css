@@ -49,3 +49,22 @@
 #waline_container .wl-btn.primary{color:#10232a}
 #waline_container .wl-btn.primary:hover{background:color-mix(in srgb,var(--theme) 85%,white)}
 #waline_container :is(a,.wl-action.active,.wl-sort li.active,.wl-sort li:hover){color:color-mix(in srgb,var(--theme) 52%,var(--text))}
+
+@media(max-width:768px){.site-main > .brand-header.mobile-only{margin-top:calc(2rem + 12px)}}
+.post-list .post-card.post.photo[href="/galgame.html"] .cover{overflow:hidden;isolation:isolate}
+.post-list .post-card.post.photo[href="/galgame.html"] .cover:before{
+ background-position:50% 30%;filter:blur(10px);inset:-10px;width:auto;height:auto;
+ -webkit-mask-image:linear-gradient(transparent 52%,black 88%);mask-image:linear-gradient(transparent 52%,black 88%);
+ transition:transform 1.5s ease-out
+}
+.post-list .post-card.post.photo[href="/galgame.html"] .cover img{object-position:50% 30%}
+.post-list .post-card.post.photo[href="/galgame.html"] .cover:after{
+ background:linear-gradient(transparent 36%,rgba(4,35,68,.32) 65%,rgba(4,28,58,.84));
+ -webkit-mask-image:linear-gradient(transparent 42%,black 82%);mask-image:linear-gradient(transparent 42%,black 82%)
+}
+.post-list .post-card.post.photo[href="/galgame.html"] .cover .cover-info .text{color:white;text-shadow:0 1px 4px #0a284777}
+@media(max-width:600px){
+ .post-list .post-card.post.photo[href="/galgame.html"] .cover img{aspect-ratio:1.85;object-fit:cover}
+ .post-list .post-card.post.photo[href="/galgame.html"] .cover .cover-info .caption{display:none}
+ .post-list .post-card.post.photo[href="/galgame.html"] .cover .cover-info .headline{font-size:clamp(16px,4.55vw,19px);line-height:1.35;text-wrap:balance}
+}

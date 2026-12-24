@@ -4,7 +4,7 @@ date: "2026-12-23T14:42:00.000Z"
 permalink: "galgame.html"
 categories: ["Notes"]
 tags: ["Galgame"]
-cover: "/summer-radio.webp"
+cover: "https://kangjunshu.github.io/qingchun-renran/cover.png"
 excerpt: "一个人卡在开场白，一个人听见自己说再见，还有一个人让全校听了十七秒的空白。把《念白》《失频》《青春荏苒》放在一起，点开就能玩。"
 ---
 哈喽，好久不见！
