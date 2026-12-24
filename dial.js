@@ -70,3 +70,17 @@ for(const panel of document.querySelectorAll('.dial')){
  }
  fold.after(lucky)
 })()
+;(()=>{
+ const shell=document.querySelector('.site-shell')
+ if(!shell)return
+ function reset(){
+   if(!shell.hasAttribute('data-drawer'))return
+   if(typeof dismissDrawer==='function')dismissDrawer({restoreFocus:false})
+   else shell.removeAttribute('data-drawer')
+ }
+ addEventListener('pageshow',reset)
+ addEventListener('pagehide',reset)
+ window.addEventListener('click',e=>{
+   if(e.target.closest('a[href],button.lucky-page'))reset()
+ },true)
+})()
