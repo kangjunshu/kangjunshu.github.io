@@ -1,0 +1,15 @@
+<div id="noel" hidden><a href="/fuyou/"><span aria-hidden="true">✧　</span>Merry Christmas<span aria-hidden="true">　✧</span></a><button aria-label="关闭圣诞祝福">×</button></div>
+<style>
+#noel{position:relative;margin:0 1rem .9rem;text-align:center;border-radius:16px;background:linear-gradient(105deg,var(--theme-a10),var(--card),var(--theme-a10));overflow:hidden}
+#noel a{display:block;color:var(--text-p1);font:italic 19px/48px Georgia,serif;letter-spacing:.025em}
+#noel span{color:var(--link);font-style:normal}
+#noel button{position:absolute;right:0;top:0;width:44px;height:48px;background:none;border:none;font-size:20px;color:var(--text-p2);cursor:pointer}
+#noel:not([hidden])+.brand-header.mobile-only{margin-top:1.4rem}
+@media(max-width:768px){#noel{margin-top:1rem}}
+</style>
+<script>
+(()=>{const el=document.getElementById('noel'),key='yuye-noel-2026'
+if(Date.now()>=Date.parse('2026-12-26T00:00:00+08:00'))return
+try{if(localStorage.getItem(key))return}catch{}
+el.hidden=false;el.querySelector('button').onclick=()=>{el.hidden=true;try{localStorage.setItem(key,'1')}catch{}}})()
+</script>

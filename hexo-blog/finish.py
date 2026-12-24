@@ -60,3 +60,19 @@ for f in root.rglob('*.html'):
  s=f.read_text()
  s=re.sub(r'(<a class="post-card [^>]*href="/galgame.html">\s*<div class="cover"[^>]*><img [^>]*>)(<div class="cover-info"[^>]*><div class="text headline">[^<]*</div><div class="text caption">)[^<]*',lambda m:m[1]+date+m[2]+subtitle,s)
  f.write_text(s)
+
+# Build with NOEL=0 to omit the seasonal homepage strip.
+import os
+win=Path('winter')
+if os.environ.get('NOEL','1')=='1':
+ page=root/'index.html'
+ page.write_text(page.read_text().replace('class="site-main" id="main">','class="site-main" id="main">'+(win/'christmas.html').read_text(),1))
+page=root/'fuyou/index.html'
+html=page.read_text()
+a=html.index('<div class="article-banner-wrap')
+b=html.index('<article class="md-text content',a)
+html=html[:a]+(win/'night.html').read_text()+html[b:]
+html=html.replace('</head>','<link rel="stylesheet" href="/fuyou/tide.css"><script defer src="/fuyou/tide.js"></script></head>',1)
+html=html.replace('<article class="md-text content slide-up">','<article class="md-text content slide-up"><div class="cap">2026.12.24　／　裕野电台</div><h2>听《浮游》，我把签名停在了这一句</h2>',1)
+page.write_text(html)
+for asset in ['tide.js','tide.css']:shutil.copyfile(win/asset,page.parent/asset)

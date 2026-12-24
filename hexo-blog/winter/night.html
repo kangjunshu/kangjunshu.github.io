@@ -1,0 +1,19 @@
+<section id="tide" aria-label="浮游互动听歌页">
+<div class="sky">
+<canvas aria-hidden="true"></canvas>
+<div class="credits">周深　／　《护心》主题曲</div>
+<h1>浮游</h1>
+<div class="score">词　欧小晓　　曲　齐凌</div>
+<button class="still" aria-label="暂停画面">Ⅱ</button>
+<div class="verse"><span>传奇太遥<em>远</em>，</span><span>良夜<em>已</em>来临。</span></div>
+<div class="clock"><label for="dusk">暮色</label><input id="dusk" type="range" min="0" max="100" value="52" aria-label="拖动改变天色"><span>天明</span></div>
+</div>
+<div class="desk">
+<div class="playrow"><button id="listen" aria-expanded="false" aria-controls="screen">▶　播放《浮游》</button><a href="https://shenshens.charlietalking.com/fuyou.html" target="_blank" rel="noopener">歌词 ↗</a><a href="https://y.qq.com/n/ryqq/songDetail/001spUvC1sa7qM" target="_blank" rel="noopener">QQ 音乐 ↗</a></div>
+<div id="screen" hidden>
+<div id="movie"></div>
+<div class="services"><button id="switchfilm">切换至优酷官方频道</button><a id="openfilm" target="_blank" rel="noopener">单独打开 ↗</a></div>
+</div>
+<div class="readline"><span>这一句，你会重读哪个字？</span><button aria-pressed="false">远</button><button aria-pressed="false">已</button></div>
+<p id="echo" aria-live="polite">点一个字，听听自己心里的停顿。</p>
+</div></section>
