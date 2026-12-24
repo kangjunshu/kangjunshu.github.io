@@ -77,9 +77,9 @@
  .post-list .post-card.post.photo:is([href="/galgame.html"],[href="/paper/"]) .cover .cover-info .headline{font-size:clamp(15px,4.45vw,19px)}
 }
 @media(max-width:600px){
- .article.banner:is([style*="qingchun-renran"],[style*="last-bell.webp"]) .bg+.content{min-height:14rem}
- .article.banner:is([style*="qingchun-renran"],[style*="last-bell.webp"]) .content .title{font-size:clamp(16px,4.7vw,22px);line-height:1.4}
- .article.banner:is([style*="qingchun-renran"],[style*="last-bell.webp"]) .content .subtitle{font-size:.83rem;line-height:1.55}
+ .article.banner:is([style*="summer.webp"],[style*="bell.webp"]) .bg+.content{min-height:14rem}
+ .article.banner:is([style*="summer.webp"],[style*="bell.webp"]) .content .title{font-size:clamp(16px,4.7vw,22px);line-height:1.4}
+ .article.banner:is([style*="summer.webp"],[style*="bell.webp"]) .content .subtitle{font-size:.83rem;line-height:1.55}
 }
 body[data-article-style='story'] .md-text.content>blockquote{--inset:.5rem;padding:.72rem 1rem;margin-block:1.3rem;border-radius:12px}
 body[data-article-style='story'] .md-text.content>blockquote:before,body[data-article-style='story'] .md-text.content>blockquote:after{font-size:1.12rem}
@@ -187,3 +187,30 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
  .post-list .post-card.post.photo[href="/paper/"] .cover img{object-position:37% 30%}
  .post-list .post-card.post.photo[href="/paper/"] .cover:before{background-position:37% 30%}
 }
+
+.brand-header .brand-wrap .brand-name{font-family:Georgia,"Songti SC",STSong,"Noto Serif CJK SC",system-ui,serif;letter-spacing:.005em;font-weight:700}
+#rightbar-region .widget-body:has(.harbour,.coastnote){background:transparent;padding:0;box-shadow:none}
+#rightbar-region .widget-wrapper:has(.harbour,.coastnote){padding-inline:1.1rem}
+#rightbar-region .widget-wrapper:has(.harbour,.coastnote) .widget-header{margin:0 0 .7rem;padding:0;color:var(--text-p1);font-weight:600}
+#rightbar-region .coastnote p{font-size:.85rem;line-height:1.95;margin:0 0 .85rem;color:var(--text-p2);text-align:left}
+.coastnote a{color:var(--link);font-size:.82rem}
+.harbour{display:grid}
+.harbour a{display:flex;align-items:center;justify-content:space-between;min-height:2.75rem;gap:.25rem;color:var(--text-p1);font-size:.85rem}
+.harbour a+a{border-top:1px solid color-mix(in srgb,var(--text-p1) 8%,transparent)}
+.harbour span{color:var(--text-p3);font-size:.74rem}
+.harbour a:hover,.harbour a:focus-visible{color:var(--link)}
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover img{aspect-ratio:2.65;object-fit:cover}
+@media(max-width:600px){
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover img{aspect-ratio:2.07}
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover .cover-info{padding: .78rem .95rem}
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover .cover-info .headline{font-size:clamp(15px,4.25vw,18px)}
+}
+#noel .wish{overflow:hidden;position:relative;max-width:calc(100% - 36px);padding:0!important;mask-image:linear-gradient(90deg,transparent,black 9% 91%,transparent)}
+#noel button.wish:before,#noel button.wish:after{display:none}
+.river{display:flex;width:max-content;animation:floattext 23s linear infinite}
+.river>span{display:flex;gap:14px;align-items:center;padding-right:30px;white-space:nowrap}
+.river svg{width:37px;height:36px}
+.river b{font:500 14px system-ui}
+#noel:hover .river,#noel:focus-within .river{animation-play-state:paused}
+@keyframes floattext{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.river{animation:none}.river b{display:none}}
