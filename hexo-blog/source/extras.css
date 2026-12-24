@@ -29,13 +29,13 @@
 #rightbar-region:has(#data-toc) .reading-links a[href="#main"]{display:none}
 
 .site-main .listing-nav{position:static;top:auto;z-index:auto}
-.listing-nav .listing-nav__surface{border-radius:24px;background:var(--card);box-shadow:0 1px 3px #0001}
+.listing-nav .listing-nav__surface{border-radius:18px;background:var(--card);box-shadow:0 1px 3px #0001}
 .listing-nav .listing-nav__viewport{overflow:hidden;border-radius:inherit}
-.listing-nav nav.post{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:2px 4px;width:min(100%,23rem);box-sizing:border-box}
+.listing-nav nav.post{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:4px;width:min(100%,23rem);box-sizing:border-box}
 .listing-nav nav.post a{display:grid;place-items:center;height:40px;line-height:1;padding:0;transition:color .18s}
 .listing-nav nav.post a.active{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .listing-nav nav.post a.active:after{display:none}
-.listing-nav .tab-marker{position:absolute;inset:2px auto 2px 4px;width:calc((100% - 8px)/5);border-radius:21px;background:var(--theme-a10);pointer-events:none}
+.listing-nav .tab-marker{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/5);border-radius:14px;background:var(--theme-a10);pointer-events:none}
 @media(max-width:768px){.listing-nav nav.post{width:100%}.listing-nav nav.post a{height:44px}}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .listing-nav .listing-nav__surface{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -115,7 +115,7 @@ body[data-article-style='story'] .md-text.content h2:not([class]):before,body[da
  .site-main article.md-text.content .md-table-scroll>table :is(td,th){white-space:normal;overflow-wrap:anywhere;line-height:1.6;font-size:.85rem;padding:.55em .65em}
  .site-main article.md-text.content .md-table-scroll>table th:first-child:nth-last-child(2){width:27%}
 }
-.listing-nav nav.post a{border-radius:21px}
+.listing-nav nav.post a{border-radius:14px}
 .post-list .post-card.post.photo[href="/fuyou/"] .cover:before{
  --blur-px:8px;--blur-sat:105%;--blur-height:35%;
  transition:transform 1.5s ease-out
