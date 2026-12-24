@@ -77,9 +77,9 @@
  .post-list .post-card.post.photo:is([href="/galgame.html"],[href="/paper/"]) .cover .cover-info .headline{font-size:clamp(15px,4.45vw,19px)}
 }
 @media(max-width:600px){
- .article.banner:is([style*="qingchun-renran"],[style*="after-school.webp"]) .bg+.content{min-height:14rem}
- .article.banner:is([style*="qingchun-renran"],[style*="after-school.webp"]) .content .title{font-size:clamp(16px,4.7vw,22px);line-height:1.4}
- .article.banner:is([style*="qingchun-renran"],[style*="after-school.webp"]) .content .subtitle{font-size:.83rem;line-height:1.55}
+ .article.banner:is([style*="qingchun-renran"],[style*="last-bell.webp"]) .bg+.content{min-height:14rem}
+ .article.banner:is([style*="qingchun-renran"],[style*="last-bell.webp"]) .content .title{font-size:clamp(16px,4.7vw,22px);line-height:1.4}
+ .article.banner:is([style*="qingchun-renran"],[style*="last-bell.webp"]) .content .subtitle{font-size:.83rem;line-height:1.55}
 }
 body[data-article-style='story'] .md-text.content>blockquote{--inset:.5rem;padding:.72rem 1rem;margin-block:1.3rem;border-radius:12px}
 body[data-article-style='story'] .md-text.content>blockquote:before,body[data-article-style='story'] .md-text.content>blockquote:after{font-size:1.12rem}
@@ -167,3 +167,23 @@ article.md-text a.tag-plugin.button[color="theme"]:active{background:color-mix(i
 
 html:root{--fs-root:16.5px}
 @media(max-width:667px){html:root{--fs-root:17.5px}}
+
+/* Keep the complete Stellar widget stack together; narrower layouts use the native drawer. */
+@media screen and (min-width:1181px){
+ #rightbar-region>.site-region__surface{position:sticky;top:var(--leftbar-sticky-offset);flex:none;max-height:var(--leftbar-panel-height)}
+ #rightbar-region .site-region__viewport{flex:auto;max-height:var(--leftbar-panel-height);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #rightbar-region .widget-stack--rightbar{flex:none}
+ #rightbar-region .widget-instance--toc{position:static}
+}
+.yuye-shelf,.yuye-visits{display:grid;gap:.25rem}
+.yuye-shelf a,.yuye-visits a,.reading-links a{display:block;padding:.62rem .65rem;margin-inline:-.65rem;color:var(--text-p1);border-radius:.8rem;line-height:1.55;transition:background .2s}
+.yuye-shelf small{display:block;color:var(--text-p3);font-size:.72rem;margin-bottom:.16rem}
+.yuye-visits a{display:flex;justify-content:space-between;align-items:center}
+.yuye-visits span,.yuye-friend span{color:var(--text-p3)}
+article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-radius:1rem;padding:1rem 1.2rem;background:var(--card);color:var(--text-p1);text-decoration:none;box-shadow:0 1px 4px #102d4810}
+.yuye-friend span:last-child{margin-left:auto}
+:is(.yuye-shelf,.yuye-visits,.reading-links) a:is(:hover,:focus-visible),article.md-text a.yuye-friend:is(:hover,:focus-visible){background:var(--theme-a10);color:var(--text)}
+@media(max-width:600px){
+ .post-list .post-card.post.photo[href="/paper/"] .cover img{object-position:37% 30%}
+ .post-list .post-card.post.photo[href="/paper/"] .cover:before{background-position:37% 30%}
+}
