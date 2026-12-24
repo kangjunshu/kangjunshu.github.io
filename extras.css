@@ -1,0 +1,14 @@
+.widget-wrapper.markdown p{margin:0 0 1em}
+.widget-wrapper.markdown p a,.dial a{color:var(--accent)}
+.dial{border-radius:12px;background:var(--block);padding:15px;margin:18px 0;color:var(--text-p1)}
+.station{display:flex;align-items:center;justify-content:space-between}
+.station output{font:600 17px monospace;color:var(--accent)}
+.dial input{display:block;appearance:auto;width:100%;height:28px;cursor:pointer;accent-color:var(--accent);margin:8px 0}
+.dial q{display:block;line-height:1.8;min-height:3.6em;margin-bottom:10px}
+.dial button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:4px 0}
+.dial button:hover,.dial a:hover{text-decoration:underline}
+.dial div[aria-live]{display:contents}
+.dial a{float:right;padding:4px 0}
+.about-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
+.about-body nav{display:flex;gap:1em}
+#comments{scroll-margin-top:4rem;margin:2rem auto}
