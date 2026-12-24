@@ -1,14 +1,29 @@
 .widget-wrapper.markdown p{margin:0 0 1em}
-.widget-wrapper.markdown p a,.dial a{color:var(--accent)}
-.dial{border-radius:12px;background:var(--block);padding:15px;margin:18px 0;color:var(--text-p1)}
+.widget-wrapper.markdown p a,.dial a{color:var(--theme)}
+.dial{border-radius:12px;background:var(--theme-a10);padding:15px;margin:18px 0;color:var(--text-p1)}
 .station{display:flex;align-items:center;justify-content:space-between}
-.station output{font:600 17px monospace;color:var(--accent)}
-.dial input{display:block;appearance:auto;width:100%;height:28px;cursor:pointer;accent-color:var(--accent);margin:8px 0}
+.station output{font:600 17px monospace;color:var(--theme)}
+.dial input{display:block;appearance:auto;width:100%;height:28px;cursor:pointer;accent-color:var(--theme);margin:8px 0}
 .dial q{display:block;line-height:1.8;min-height:3.6em;margin-bottom:10px}
 .dial button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:4px 0}
 .dial button:hover,.dial a:hover{text-decoration:underline}
 .dial div[aria-live]{display:contents}
 .dial a{float:right;padding:4px 0}
-.about-header img{width:76px;height:76px;object-fit:cover;border-radius:50%}
-.about-body nav{display:flex;gap:1em}
 #comments{scroll-margin-top:4rem;margin:2rem auto}
+
+.dial :is(a,output,button:hover),.widget-wrapper.markdown p a{color:color-mix(in srgb,var(--theme) 56%,var(--text-p1))}
+.dial input{accent-color:var(--theme)}
+.reading-links{display:grid}
+.reading-links a{display:block;padding:.65rem 0;color:var(--text-p1)}
+.reading-links a:hover{color:var(--link)}
+.mobile-signature{display:none}
+@media(max-width:768px){
+  .mobile-signature{display:flex;align-items:center;gap:.8rem;margin:1rem 1rem 1.2rem;color:var(--text-p1)}
+  .mobile-signature img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+  .mobile-signature strong{display:block;font-size:1.14rem;line-height:1.5}
+  .mobile-signature small{color:var(--text-p2);font-size:.8rem}
+}
+#rightbar-region .mobile-signature{margin:.25rem 0 1rem;gap:.6rem}
+#rightbar-region .mobile-signature img{width:40px;height:40px;margin:0}
+#rightbar-region .mobile-signature small{font-size:.75rem}
+#rightbar-region:has(#data-toc) .reading-links a[href="#main"]{display:none}
