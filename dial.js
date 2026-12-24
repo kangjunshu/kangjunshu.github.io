@@ -44,3 +44,29 @@ for(const panel of document.querySelectorAll('.dial')){
   try{sessionStorage.setItem(key,JSON.stringify({from:to,path:a.pathname,time:Date.now()}))}catch{}
  })
 })()
+
+;(()=>{
+ const harbour=document.querySelector('#rightbar-region .harbour')
+ if(!harbour || harbour.closest('details'))return
+ const projectLink=harbour.querySelector('a[href="/#portfolio"]')
+ if(projectLink) projectLink.href='/projects.html'
+ const fold=document.createElement('details'), label=document.createElement('summary')
+ fold.className='harbour-fold'
+ label.textContent='作品与往来'
+ harbour.before(fold)
+ fold.append(label,harbour)
+ const lucky=document.createElement('button')
+ lucky.type='button'
+ lucky.className='lucky-page'
+ lucky.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-10)"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-linecap="round" stroke-width="2.8" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg>试试手气'
+ const pages=['/rail.html','/sea.html','/eaves.html','/galgame.html','/xian/','/sibe/','/fuyou/','/paper/','/wiki/ywzw/guang.html']
+ lucky.onclick=()=>{
+   let last
+   try{last=sessionStorage.getItem('yuye.lastPage')}catch{}
+   const pool=pages.filter(p=>p!==last&&p!==location.pathname)
+   const page=pool[Math.floor(Math.random()*pool.length)]
+   try{sessionStorage.setItem('yuye.lastPage',page)}catch{}
+   location.assign(page)
+ }
+ fold.after(lucky)
+})()

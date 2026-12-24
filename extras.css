@@ -214,3 +214,24 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 #noel:hover .river,#noel:focus-within .river{animation-play-state:paused}
 @keyframes floattext{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.river{animation:none}.river b{display:none}}
+
+/* The foreground stays legible even when the browser disables backdrop filters. */
+@media(max-width:1180px){
+ #rightbar-region .ui-drawer-surface:before{background:#fff;background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ #rightbar-region .ui-drawer-surface{box-shadow:0 10px 40px #0f263e14}
+}
+@media(max-width:768px){
+ #leftbar-region .site-region__surface.ui-surface{background:var(--card);background:color-mix(in srgb,var(--card) 97%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+}
+#rightbar-region .widget-body:has(.harbour-fold){background:transparent;padding:0;box-shadow:none}
+.harbour-fold summary,.lucky-page{display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer;color:var(--text-p1);font-size:.85rem}
+.harbour-fold summary{list-style:none}
+.harbour-fold summary::-webkit-details-marker{display:none}
+.harbour-fold summary::after{content:"";width:6px;height:6px;margin-left:auto;margin-right:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.harbour-fold[open] summary:after{transform:rotate(225deg)}
+.harbour-fold .harbour{padding:0 .15rem .6rem .45rem}
+.harbour-fold .harbour a{font-size:.8rem}
+.lucky-page{justify-content:center;background:var(--theme-a10);border:0;border-radius:13px;width:100%;margin:.55rem 0 .75rem;font-family:inherit;transition:background .25s}
+.lucky-page:is(:hover,:focus-visible){background:color-mix(in srgb,var(--theme) 17%,transparent)}
+.lucky-page svg{transition:transform .32s ease}
+@media(prefers-reduced-motion:no-preference){.lucky-page:hover svg{transform:rotate(26deg)}}
