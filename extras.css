@@ -137,11 +137,11 @@ body[data-article-style='story'] .md-text.content h2:not([class]):before,body[da
  .article.banner[style*="earphones"] .bg+.content{--blur-height-top:3rem;--blur-height-bottom:5rem}
 }
 article.md-text a.tag-plugin.button[color="theme"]{
- --theme:inherit;color:#092733;background:var(--theme);
+ --theme:inherit;color:var(--text-p1);background:var(--theme-a10);
  min-height:42px;align-items:center;padding:0 1em;border-radius:12px;font-weight:550
 }
-article.md-text a.tag-plugin.button[color="theme"]:is(:hover,:focus-visible){background:color-mix(in srgb,var(--theme) 82%,white);color:#092733}
-article.md-text a.tag-plugin.button[color="theme"]:active{background:color-mix(in srgb,var(--theme) 90%,black)}
+article.md-text a.tag-plugin.button[color="theme"]:is(:hover,:focus-visible){background:color-mix(in srgb,var(--theme) 17%,transparent);color:var(--text-p1)}
+article.md-text a.tag-plugin.button[color="theme"]:active{background:color-mix(in srgb,var(--theme) 24%,transparent)}
 
 @media(min-width:769px){
  .site-main:has(>.listing-nav){container-name:journal;container-type:inline-size}
@@ -168,10 +168,16 @@ article.md-text a.tag-plugin.button[color="theme"]:active{background:color-mix(i
 html:root{--fs-root:16.5px}
 @media(max-width:667px){html:root{--fs-root:17.5px}}
 .post-card[href="/paper/"] .cover img{object-position:66% 50%}
-.post-list .post-card.post.photo[href="/paper/"] .cover:after{background:linear-gradient(#152f505e,transparent 24%,transparent 46%,#102a4be8)}
+.post-list .post-card.post.photo[href="/paper/"] .cover:after{background:linear-gradient(#10243d99,transparent 30%,transparent 44%,#10243dbd 74%,#10243df2)}
 .post-list .post-card.post.photo[href="/paper/"] .cover:before{--blur-height:33%;--blur-px:7px}
 @media(max-width:600px){
 .post-list .post-card.post.photo[href="/paper/"] .cover img{aspect-ratio:1.76;object-fit:cover}
 .post-list .post-card.post.photo[href="/paper/"] .cover .caption{font-size:13.5px;white-space:normal}
 .article.banner[style*="paper.webp"] .content .subtitle{font-size:14px;line-height:1.5}
 }
+.post-list .post-card.post.photo[href="/paper/"] .cover .cover-info .text{color:#fff;text-shadow:0 1px 5px #091929aa;line-height:1.4}
+.post-list .post-card.post.photo[href="/paper/"] .cover .cover-date{background:#10243db8;border-radius:6px;padding:2px 7px;text-shadow:none}
+@media(max-width:390px){
+ .post-list .post-card.post.photo[href="/paper/"] .cover:after{background:linear-gradient(#10243d66,transparent 28%,#10243dcc 60%,#10243df2)}
+}
+@media(max-width:360px){.post-list .post-card.post.photo[href="/paper/"] .cover:after{background:linear-gradient(#10243d66,transparent 25%,#10243dcc 47%,#10243df2)}}
