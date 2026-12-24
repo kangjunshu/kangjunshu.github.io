@@ -1,0 +1,40 @@
+leftbar:
+  brand:
+    image:
+      src: /yuye.jpeg
+    name: YUYE裕野
+    tagline: 传奇太遥远，良夜已来临。
+  menu_columns: 4
+  menu:
+    - {id: post, title: 近作, icon: "default:documents", url: /}
+    - {id: notes, title: 随笔, icon: "default:category", url: /categories/Notes/}
+    - {id: about, title: 自序, icon: "default:profile", url: /about/}
+    - {id: picks, title: 拾句, icon: "default:hashtag", url: /wiki/}
+profiles:
+  home:
+    leftbar:
+      widgets: [welcome, recent]
+article:
+  style: story
+  paragraph_indent: never
+  listing:
+    cover_ratio: 2.4
+    show_tags: false
+inject:
+  head_end: '<link rel="stylesheet" href="/extras.css">'
+  body_end: '<script src="/dial.js" defer></script>'
+footer:
+  sitemap:
+    - title: 博客
+      items: ['[归档](/archives/)','[分类](/categories/)','[标签](/tags/)']
+    - title: 往来
+      items: ['[留言板](/about/#comments)','[友链](/friends/)','[游戏合集](/galgame.html)']
+features:
+  partial_navigation:
+    enabled: false
+  image_optimization:
+    enabled: false
+  lazy_loading:
+    js: /lazyload.min.js
+  link_prefetch:
+    enabled: false

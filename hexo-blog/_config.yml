@@ -1,0 +1,13 @@
+title: YUYE裕野
+subtitle: 传奇太遥远，良夜已来临。
+author: YUYE裕野
+language: zh-CN
+timezone: Asia/Shanghai
+url: https://www.ggpqq.cn
+theme: stellar
+per_page: 20
+post_asset_folder: false
+permalink: :year/:month/:day/:title/
+pretty_urls:
+  trailing_index: false
+  trailing_html: true

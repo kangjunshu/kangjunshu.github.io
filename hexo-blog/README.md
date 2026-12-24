@@ -1,0 +1,1 @@
+在本目录运行 bash build.sh，使用 Node 22 和 Python 3。文章放在 source/_posts，沿用 Stellar 原生 Markdown 和 image、button 标签。发布时只将 dist 内容增量同步到 main 根目录，保留原有 API、媒体和其他静态项目。
