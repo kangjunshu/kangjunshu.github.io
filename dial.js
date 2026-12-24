@@ -48,17 +48,35 @@ for(const panel of document.querySelectorAll('.dial')){
 ;(()=>{
  const harbour=document.querySelector('#rightbar-region .harbour')
  if(!harbour || harbour.closest('details'))return
- const projectLink=harbour.querySelector('a[href="/#portfolio"]')
- if(projectLink) projectLink.href='/projects.html'
- const fold=document.createElement('details'), label=document.createElement('summary')
- fold.className='harbour-fold'
- label.textContent='作品与往来'
- harbour.before(fold)
- fold.append(label,harbour)
+ const links=[...harbour.querySelectorAll('a')]
+ const heading=harbour.closest('.widget-wrapper')?.querySelector('.widget-header .name')
+ if(heading)heading.textContent='索引'
+ const labels=['作品','游叙','采写','研习','友邻','寄语']
+ const hints=['项目总览','互动叙事','记者团手册','绣见北疆','友情链接','留下片语']
+ const groups=[['创作',[0,1,2,3]],['往来',[4,5]]]
+ const host=harbour.parentElement
+ for(const [name,indices] of groups){
+  const fold=document.createElement('details'), label=document.createElement('summary'),nav=harbour.cloneNode(false)
+  fold.className='harbour-fold'
+  nav.setAttribute('aria-label',name)
+  label.textContent=name
+  for(const i of indices){
+   const link=links[i]
+   if(!link)continue
+   if(!i)link.href='/projects.html'
+   const hint=document.createElement('span')
+   hint.textContent=hints[i]
+   link.replaceChildren(labels[i],hint)
+   nav.append(link)
+  }
+  fold.append(label,nav)
+  harbour.before(fold)
+ }
+ harbour.remove()
  const lucky=document.createElement('button')
  lucky.type='button'
  lucky.className='lucky-page'
- lucky.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-10)"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-linecap="round" stroke-width="2.8" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg>试试手气'
+ lucky.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-10)"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-linecap="round" stroke-width="2.8" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg>随阅'
  const pages=['/rail.html','/sea.html','/eaves.html','/galgame.html','/xian/','/sibe/','/fuyou/','/paper/','/wiki/ywzw/guang.html']
  lucky.onclick=()=>{
    let last
@@ -68,7 +86,7 @@ for(const panel of document.querySelectorAll('.dial')){
    try{sessionStorage.setItem('yuye.lastPage',page)}catch{}
    location.assign(page)
  }
- fold.after(lucky)
+ host.append(lucky)
 })()
 ;(()=>{
  const shell=document.querySelector('.site-shell')

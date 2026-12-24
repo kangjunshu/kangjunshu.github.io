@@ -258,3 +258,9 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 @media(max-width:1180px){.site-shell:not([data-drawer="rightbar"]) #rightbar-region{visibility:hidden;pointer-events:none;transition:none}}
 @media(max-width:768px){.site-shell:not([data-drawer="leftbar"]) #leftbar-region{visibility:hidden;pointer-events:none;transition:none}}
 .site-main .article.banner .bg+.content .bottom :is(.title,.subtitle){color:#fff;text-shadow:0 1px 5px #07192f55}
+
+#rightbar-region .harbour-fold{margin:.65rem 0;padding:0 .9rem;background:var(--card,transparent);border:1px solid color-mix(in srgb,var(--text-p1) 10%,transparent);border-radius:16px}
+#rightbar-region .harbour-fold summary{border:0;min-height:50px;padding:0;font-weight:500}
+#rightbar-region .harbour-fold .harbour{padding:0 0 .4rem}
+#rightbar-region .harbour-fold .harbour a{font-size:.86rem;border-top:1px solid color-mix(in srgb,var(--text-p1) 7%,transparent)}
+#rightbar-region .lucky-page{padding:0 .9rem}
