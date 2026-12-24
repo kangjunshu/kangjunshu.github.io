@@ -44,3 +44,9 @@ features:
     js: /lazyload.min.js
   link_prefetch:
     enabled: false
+topbar:
+  enabled: false
+  brand:
+    image: {src: /yuye.jpeg, variant: avatar}
+    name: YUYE裕野
+    tagline: 传奇太遥远，良夜已来临。

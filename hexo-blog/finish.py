@@ -17,6 +17,17 @@ p.write_text(s)
 for f in root.rglob('*.html'):
  s=f.read_text()
  card='<a class="mobile-signature" href="/about/"><img src="/yuye.jpeg" alt=""><span><strong>YUYE裕野</strong><small>传奇太遥远，良夜已来临。</small></span></a>'
- for marker in ['<div class="listing-nav">','<nav class="reading-links">']:
+ for marker in ['<nav class="reading-links">']:
   s=s.replace(marker,card+marker,1)
- f.write_text(s.replace('/extras.css"', '/extras.css?v=24b"'))
+ f.write_text(s.replace('/extras.css"', '/extras.css?v=24c"'))
+for f in root.rglob('*.html'):
+ s=f.read_text()
+ if 'class="listing-nav"' not in s:continue
+ names={'近期发布':'近作','分类':'分卷','标签':'题签','归档':'年表'}
+ def tabs(m):
+  def rename(t):
+   title=t[2]
+   return t[1]+' title="'+title+'" aria-label="'+title+'">'+names[title.split('：')[0]]+'</a>'
+  return re.sub(r'(<a [^>]+)>(近期发布|分类[^<]*|标签[^<]*|归档)</a>',rename,m[0])
+ s=re.sub(r'<div class="listing-nav">.*?</nav>',tabs,s,flags=re.S)
+ f.write_text(s)
