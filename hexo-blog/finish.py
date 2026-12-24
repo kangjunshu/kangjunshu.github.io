@@ -19,7 +19,7 @@ for f in root.rglob('*.html'):
  card='<a class="mobile-signature" href="/about/"><img src="/yuye.jpeg" alt=""><span><strong>YUYE裕野</strong><small>传奇太遥远，良夜已来临。</small></span></a>'
  for marker in ['<nav class="reading-links">']:
   s=s.replace(marker,card+marker,1)
- f.write_text(s.replace('/extras.css"', '/extras.css?v=24e"'))
+ f.write_text(s.replace('/extras.css"', '/extras.css?v=24f"'))
 for f in root.rglob('*.html'):
  s=f.read_text()
  if 'class="listing-nav"' not in s:continue
@@ -48,4 +48,15 @@ for f in root.rglob('*.html'):
    return '<nav class="post" aria-label="文章导航">'+''.join(links)+f'<span class="tab-marker" aria-hidden="true" style="transform:translateX({100*i}%)"></span></nav>'
   s=re.sub(r'(?<=listing-nav__viewport">)<nav class="post">.*?</nav>',five,s)
   s=s.replace('src="/dial.js"','src="/dial.js?v=5"')
+ f.write_text(s)
+subtitle='《念白》《失频》《青春荏苒》试玩手记'
+post=root/'galgame.html'
+body=post.read_text()
+stamp=re.search(r'class="text created">.*?<time datetime="([^"]+)">([^<]+)</time>',body)
+date=f'<time class="cover-date" datetime="{stamp[1]}">发布于 {stamp[2]}</time>'
+body=re.sub(r'(</h1>)(\s*</div>)',r'\1<div class="text subtitle">'+subtitle+r'</div>',body,count=1)
+post.write_text(body.replace('class="bottom only-title"','class="bottom"',1))
+for f in root.rglob('*.html'):
+ s=f.read_text()
+ s=re.sub(r'(<a class="post-card [^>]*href="/galgame.html">\s*<div class="cover"[^>]*><img [^>]*>)(<div class="cover-info"[^>]*><div class="text headline">[^<]*</div><div class="text caption">)[^<]*',lambda m:m[1]+date+m[2]+subtitle,s)
  f.write_text(s)
