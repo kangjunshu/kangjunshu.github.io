@@ -27,3 +27,17 @@
 #rightbar-region .mobile-signature img{width:40px;height:40px;margin:0}
 #rightbar-region .mobile-signature small{font-size:.75rem}
 #rightbar-region:has(#data-toc) .reading-links a[href="#main"]{display:none}
+
+.listing-nav .listing-nav__viewport{overflow:auto;scrollbar-width:none}
+.listing-nav nav.post{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.listing-nav nav.post a{padding:.32rem .15rem;line-height:2.1}
+.listing-nav nav.post a.active{color:var(--text);background:var(--bg-a60)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .listing-nav .listing-nav__surface{
+  background:color-mix(in srgb,var(--card) 66%,transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  backdrop-filter:blur(20px) saturate(150%);
+  box-shadow:0 1px 5px #0001,inset 0 0 0 1px var(--block-border)
+ }
+}
+@media(prefers-reduced-transparency:reduce){.listing-nav .listing-nav__surface{background:var(--card)}}
