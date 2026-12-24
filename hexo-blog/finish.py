@@ -101,4 +101,4 @@ for f in root.rglob('*.html'):
 for page in root.rglob('*.html'):
  markup=page.read_text()
  if 'class="listing-nav"' in markup:
-  page.write_text(markup.replace('/extras.css?v=24i','/extras.css?v=24j'))
+  page.write_text(markup.replace('/extras.css?v=24i','/extras.css?v=24k'))
