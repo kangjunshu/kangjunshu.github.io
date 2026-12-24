@@ -11,6 +11,12 @@ leftbar:
     - {id: about, title: 自序, icon: "default:profile", url: /about/}
     - {id: picks, title: 拾句, icon: "default:hashtag", url: /wiki/}
 profiles:
+  post:
+    rightbar:
+      widgets: [toc, reading]
+  page:
+    rightbar:
+      widgets: [toc, reading]
   home:
     leftbar:
       widgets: [welcome, recent]
