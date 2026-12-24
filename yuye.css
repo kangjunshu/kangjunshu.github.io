@@ -1,4 +1,3 @@
-:root{--theme:#337687;--link:#30798a}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 .logo-wrap .main,.md h1,.md h2{font-family:"Songti SC","Noto Serif CJK SC",serif;letter-spacing:.025em}
 .logo-wrap .sub{font-size:12px!important}
@@ -6,22 +5,33 @@ body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 #markdown p,.about-body p{line-height:1.95}
 .about-body p{margin:1em 0!important;font-size:16px}
 .about-body{max-width:32em;margin:auto}
-.byline,.chapter div{font-size:13px;color:#538393;letter-spacing:.08em;margin:12px 0}
-.paper{position:relative;container-type:inline-size;max-width:560px;margin:20px auto;background:white}
-.paper img{display:block;width:100%;height:auto;margin:0!important;border-radius:0!important}
-.paper span{position:absolute;color:transparent;white-space:pre;line-height:1.25;cursor:text}
-.paper span::selection{background:#69aada55;color:transparent}
+.byline,.chapter div{font-size:13px;color:var(--theme-highlight);letter-spacing:.08em;margin:12px 0}
 #fm{font-size:17px}
 #fm p{margin:1.3em auto;max-width:36em;line-height:2.05}
 #fm .chapter{margin-top:62px;scroll-margin-top:32px}
 #fm .chapter img{display:block;width:100%;aspect-ratio:2.18;object-fit:cover;object-position:50% 38%;border-radius:12px}
 #fm .chapter div{margin:24px 0 8px}
 #fm .chapter+h2{border:0;padding:0;margin:0;font-size:30px}
-#fm blockquote{border:0;padding:1em 1.4em;font:500 1.12em/1.95 "Songti SC",serif;background:#6aa2b119;border-radius:8px}
-#fm a.listen{border-radius:30px;background:#235966;padding:10px 22px}
+#fm blockquote{border:0;padding:1em 1.4em;font:500 1.12em/1.95 "Songti SC",serif;background:var(--theme-bg);border-radius:8px}
+#fm a.listen{border-radius:9px;background:var(--theme-highlight);padding:10px 22px}
 #fm .tune a{border-radius:24px}
 .logo-wrap a.avatar img.avatar{display:block;margin:0;width:100%;height:100%;border-radius:50%!important}
 .reveal{visibility:visible}
 @media(max-width:600px){.paper{margin:18px -10px}#fm p{font-size:16px}#fm .chapter img{aspect-ratio:1.68}.about-body p{font-size:15px}}
 article:has(#fm) .article-title{font-size:clamp(24px,3vw,34px);text-wrap:balance;line-height:1.45;margin-bottom:24px}
 #fm .tune{justify-content:center;margin:28px 0}
+
+#markdown p{margin:0 0 1em}
+#markdown p a,.dial a{color:var(--theme-highlight)}
+.dial{border-radius:12px;background:var(--theme-bg);padding:15px;margin:18px 0;color:var(--text-p1)}
+.station{display:flex;align-items:center;justify-content:space-between}
+.station output{font:600 17px monospace;color:var(--theme-highlight)}
+.dial input{display:block;appearance:auto;width:100%;height:28px;cursor:pointer;accent-color:var(--theme-highlight);margin:8px 0}
+.dial q{display:block;line-height:1.8;min-height:3.6em;margin-bottom:10px}
+.dial button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:4px 0}
+.dial button:hover,.dial a:hover{text-decoration:underline}
+.dial div[aria-live]{display:contents}
+.dial a{float:right;padding:4px 0}
+#fm a.listen{transition:transform .2s}
+#fm a.listen:hover{transform:translateY(-2px)}
+#fm .tune a:hover{color:var(--theme-highlight)}
