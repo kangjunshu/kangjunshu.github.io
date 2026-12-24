@@ -86,3 +86,32 @@ body[data-article-style='story'] .md-text.content>blockquote:before,body[data-ar
 body[data-article-style='story'] .md-text.content>blockquote p:not([class]){text-indent:0;font-size:calc(var(--fs-content) - 1px);line-height:1.75;margin:0;text-align:center}
 body[data-article-style='story'] .md-text.content h2:not([class]){font-size:calc(var(--fs-content) + 4px);line-height:1.5}
 body[data-article-style='story'] .md-text.content h2:not([class]):before,body[data-article-style='story'] .md-text.content h2:not([class]):after{font-size:.7em}
+@media(max-width:768px){
+ body[data-article-style="story"] main article.md-text.content{
+  --fs-content-base:var(--fs-root);
+  --fs-content:calc(var(--fs-content-base) - 1px);
+  --gap-p:1rem;
+  font-size:var(--fs-content);
+  overflow-wrap:anywhere;
+ }
+ body[data-article-style="story"] main article.md-text.content :is(h1,h2,h3,h4,h5,h6):not([class]){
+  width:auto;max-width:100%;margin:1.65em 0 .7em;padding:0;
+  line-height:1.48;font-weight:600;text-align:left;text-wrap:balance;
+  font-size:calc(var(--fs-content) + 1px)
+ }
+ body[data-article-style="story"] main article.md-text.content :is(h1,h2):not([class]){font-size:calc(var(--fs-content) + 3px)}
+ body[data-article-style="story"] main article.md-text.content :is(h2,h3,h4):not([class])::before,
+ body[data-article-style="story"] main article.md-text.content :is(h2,h3,h4):not([class])::after{content:none;display:none}
+ body[data-article-style="story"] main article.md-text.content>blockquote p:not([class]){font-size:calc(var(--fs-content-base) - 2px)}
+ body[data-article-style="story"] main article.md-text.content :is(ol,ul){margin-left:1.25em}
+ .site-main .article.banner .content .bottom .title{font-size:calc(var(--fs-content-base) + 4px);line-height:1.4;text-wrap:balance;text-shadow:none}
+ .site-main .article.banner:not([style]) .content{min-height:0}
+ .site-main .article.banner:not([style]) .content .bottom.only-title{justify-content:flex-start;padding-top:0}
+ .site-main .article.banner:not([style]) .content .bottom.only-title .title{padding:.3rem 0}
+ .site-shell .site-dock{inset-inline-end:.5rem;bottom:calc(.6rem + env(safe-area-inset-bottom));flex-direction:row}
+}
+@media(max-width:768px){
+ .site-main article.md-text.content .md-table-scroll>table{width:100%;min-width:0;table-layout:fixed}
+ .site-main article.md-text.content .md-table-scroll>table :is(td,th){white-space:normal;overflow-wrap:anywhere;line-height:1.6;font-size:.85rem;padding:.55em .65em}
+ .site-main article.md-text.content .md-table-scroll>table th:first-child:nth-last-child(2){width:27%}
+}
