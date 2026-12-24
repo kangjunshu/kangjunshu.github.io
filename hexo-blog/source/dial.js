@@ -21,3 +21,26 @@ for(const panel of document.querySelectorAll('.dial')){
  tune()
 }
 })()
+;(()=>{
+ const nav=document.querySelector('.listing-nav nav.post')
+ if(!nav)return
+ const links=[...nav.querySelectorAll('a')],to=links.findIndex(a=>a.classList.contains('active'))
+ const marker=nav.querySelector('.tab-marker')
+ if(!marker||to<0||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const key='yuye:listing'
+ try{
+  const last=JSON.parse(sessionStorage.getItem(key)||'null')
+  sessionStorage.removeItem(key)
+  if(last&&last.path===location.pathname&&Date.now()-last.time<15000&&last.from!==to){
+   const opts={duration:320,easing:'cubic-bezier(.22,.75,.22,1)'}
+   marker.animate([{transform:'translateX('+last.from*100+'%)'},{transform:marker.style.transform}],opts)
+   const list=document.querySelector('main > .post-list')
+   list?.animate([{transform:'translateX('+Math.sign(to-last.from)*24+'px)',opacity:.65},{transform:'none',opacity:1}],opts)
+  }
+ }catch{}
+ nav.addEventListener('click',event=>{
+  const a=event.target.closest('a')
+  if(!a||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return
+  try{sessionStorage.setItem(key,JSON.stringify({from:to,path:a.pathname,time:Date.now()}))}catch{}
+ })
+})()

@@ -19,7 +19,7 @@ for f in root.rglob('*.html'):
  card='<a class="mobile-signature" href="/about/"><img src="/yuye.jpeg" alt=""><span><strong>YUYE裕野</strong><small>传奇太遥远，良夜已来临。</small></span></a>'
  for marker in ['<nav class="reading-links">']:
   s=s.replace(marker,card+marker,1)
- f.write_text(s.replace('/extras.css"', '/extras.css?v=24c"'))
+ f.write_text(s.replace('/extras.css"', '/extras.css?v=24d"'))
 for f in root.rglob('*.html'):
  s=f.read_text()
  if 'class="listing-nav"' not in s:continue
@@ -30,4 +30,22 @@ for f in root.rglob('*.html'):
    return t[1]+' title="'+title+'" aria-label="'+title+'">'+names[title.split('：')[0]]+'</a>'
   return re.sub(r'(<a [^>]+)>(近期发布|分类[^<]*|标签[^<]*|归档)</a>',rename,m[0])
  s=re.sub(r'<div class="listing-nav">.*?</nav>',tabs,s,flags=re.S)
+ f.write_text(s)
+home=(root/'index.html').read_text()
+brand=re.search(r'<header class="brand-header brand-header--compact[^>]+>.*?</header>',home,re.S)[0]
+listing=re.search(r'<div class="listing-nav">.*?</nav></div></div></div>',home,re.S)[0]
+for f in root.rglob('*.html'):
+ s=f.read_text()
+ picks=f==root/'wiki/index.html'
+ if picks:
+  s=s.replace('<div class="article-banner-wrap',brand+listing.replace('class="active"','')+'<div class="article-banner-wrap',1)
+ if 'class="listing-nav"' in s:
+  def five(m):
+   links=re.findall(r'<a .*?</a>',m[0])
+   links.insert(3,'<a '+('class="active" ' if picks else '')+'href="/wiki/">拾句</a>')
+   i=next(j for j,l in enumerate(links) if 'class="active"' in l)
+   links[i]=links[i].replace('<a ','<a aria-current="page" ')
+   return '<nav class="post" aria-label="文章导航">'+''.join(links)+f'<span class="tab-marker" aria-hidden="true" style="transform:translateX({100*i}%)"></span></nav>'
+  s=re.sub(r'(?<=listing-nav__viewport">)<nav class="post">.*?</nav>',five,s)
+  s=s.replace('src="/dial.js"','src="/dial.js?v=5"')
  f.write_text(s)

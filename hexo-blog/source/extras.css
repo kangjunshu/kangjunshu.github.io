@@ -28,16 +28,24 @@
 #rightbar-region .mobile-signature small{font-size:.75rem}
 #rightbar-region:has(#data-toc) .reading-links a[href="#main"]{display:none}
 
-.listing-nav .listing-nav__viewport{overflow:auto;scrollbar-width:none}
-.listing-nav nav.post{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
-.listing-nav nav.post a{padding:.32rem .15rem;line-height:2.1}
-.listing-nav nav.post a.active{color:var(--text);background:var(--bg-a60)}
+.site-main .listing-nav{position:static;top:auto;z-index:auto}
+.listing-nav .listing-nav__surface{border-radius:16px;background:var(--card);box-shadow:0 1px 3px #0001}
+.listing-nav .listing-nav__viewport{overflow:hidden}
+.listing-nav nav.post{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:4px;width:min(100%,23rem);box-sizing:border-box}
+.listing-nav nav.post a{display:grid;place-items:center;height:40px;line-height:1;padding:0;transition:color .18s}
+.listing-nav nav.post a.active{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.listing-nav nav.post a.active:after{display:none}
+.listing-nav .tab-marker{position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/5);border-radius:12px;background:var(--theme-a10);pointer-events:none}
+@media(max-width:768px){.listing-nav nav.post{width:100%}.listing-nav nav.post a{height:44px}}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- .listing-nav .listing-nav__surface{
-  background:color-mix(in srgb,var(--card) 66%,transparent);
-  -webkit-backdrop-filter:blur(20px) saturate(150%);
-  backdrop-filter:blur(20px) saturate(150%);
-  box-shadow:0 1px 5px #0001,inset 0 0 0 1px var(--block-border)
- }
+ .listing-nav .listing-nav__surface{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 }
-@media(prefers-reduced-transparency:reduce){.listing-nav .listing-nav__surface{background:var(--card)}}
+#waline_container,#waline_container [data-waline]{
+ --waline-theme-color:var(--theme);--waline-active-color:var(--theme);
+ --waline-color:var(--text-p1);--waline-bgcolor:var(--card);--waline-bgcolor-light:var(--block);--waline-bgcolor-hover:var(--theme-a10);
+ --waline-border-color:var(--block-border);--waline-border:1px solid var(--block-border);
+ --waline-badge-color:var(--theme);--waline-info-bgcolor:var(--block)
+}
+#waline_container .wl-btn.primary{color:#10232a}
+#waline_container .wl-btn.primary:hover{background:color-mix(in srgb,var(--theme) 85%,white)}
+#waline_container :is(a,.wl-action.active,.wl-sort li.active,.wl-sort li:hover){color:color-mix(in srgb,var(--theme) 52%,var(--text))}
