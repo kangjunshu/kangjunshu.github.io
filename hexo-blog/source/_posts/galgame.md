@@ -31,7 +31,7 @@ excerpt: "一个人卡在开场白，一个人听见自己说再见，还有一�
 
 想看两个人慢慢熟起来，就从这部开始。试着在分支里主动一点，看看玻璃那边的人会怎么回应。
 
-{% button color:accent 试玩《念白》 https://kangjunshu.github.io/on-air-galgame/ %}
+{% button color:theme 试玩《念白》 https://kangjunshu.github.io/on-air-galgame/ %}
 
 <span id="shi"></span>
 
@@ -49,7 +49,7 @@ excerpt: "一个人卡在开场白，一个人听见自己说再见，还有一�
 
 离老发射塔停播还有一夜。你会轮流从两个人的视角看这场告别。拿到那盒红标签磁带时，记得翻过来看一眼。
 
-{% button color:accent 试玩《失频》 https://kangjunshu.github.io/off-air/ %}
+{% button color:theme 试玩《失频》 https://kangjunshu.github.io/off-air/ %}
 
 <span id="qing"></span>
 
@@ -65,7 +65,7 @@ excerpt: "一个人卡在开场白，一个人听见自己说再见，还有一�
 
 这一部，想请你先去北海吹吹风。跟着纸飞机从海面飞到教学楼，往上滑，走到走廊尽头，长按推开广播室的门。九章，三个结局。里面留了音乐、海浪和电流声，两个男生的声音，就交给你自己想象了。
 
-{% button color:accent 试玩《青春荏苒》 https://kangjunshu.github.io/qingchun-renran/ %}
+{% button color:theme 试玩《青春荏苒》 https://kangjunshu.github.io/qingchun-renran/ %}
 
 <span id="extra"></span>
 
@@ -75,7 +75,7 @@ excerpt: "一个人卡在开场白，一个人听见自己说再见，还有一�
 
 再夹带一篇十二幕的滚动漫画。往下滑，陪一个播音生从门外走到台前。到了第八幕，别急着划走，按住按钮，让聚光灯慢慢亮起来。下一幕还可以给自己的声音挑个颜色。
 
-{% button color:accent 翻看《走进演播室》 https://kangjunshu.github.io/on-air/ %}
+{% button color:theme 翻看《走进演播室》 https://kangjunshu.github.io/on-air/ %}
 
 ---
 
