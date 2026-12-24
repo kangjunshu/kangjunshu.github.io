@@ -1,0 +1,15 @@
+{
+  "redirects": [
+    {
+      "source": "/:path((?!57b76f90212558f07496905b95e3b1b2\\.txt$).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "ggpqq.cn"
+        }
+      ],
+      "destination": "https://www.ggpqq.cn/:path",
+      "permanent": true
+    }
+  ]
+}
