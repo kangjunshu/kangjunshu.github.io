@@ -164,3 +164,14 @@ article.md-text a.tag-plugin.button[color="theme"]:active{background:color-mix(i
   .site-main .listing-nav nav.post{width:min(22rem,calc(100cqi - clamp(206px,36cqi,272px) - 2rem))}
  }
 }
+
+html:root{--fs-root:16.5px}
+@media(max-width:667px){html:root{--fs-root:17.5px}}
+.post-card[href="/paper/"] .cover img{object-position:66% 50%}
+.post-list .post-card.post.photo[href="/paper/"] .cover:after{background:linear-gradient(#152f505e,transparent 24%,transparent 46%,#102a4be8)}
+.post-list .post-card.post.photo[href="/paper/"] .cover:before{--blur-height:33%;--blur-px:7px}
+@media(max-width:600px){
+.post-list .post-card.post.photo[href="/paper/"] .cover img{aspect-ratio:1.76;object-fit:cover}
+.post-list .post-card.post.photo[href="/paper/"] .cover .caption{font-size:13.5px;white-space:normal}
+.article.banner[style*="paper.webp"] .content .subtitle{font-size:14px;line-height:1.5}
+}
