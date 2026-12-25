@@ -1,6 +1,6 @@
 (()=>{
 'use strict'
-const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
+const $=(q,r=document)=>r.querySelector(q),all=(q,r=document)=>[...r.querySelectorAll(q)]
 const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),system=matchMedia('(prefers-color-scheme:dark)')
 const dark=()=>root.dataset.mode==='dark'
 let override=!!root.dataset.mode
@@ -71,7 +71,15 @@ for(const panel of all('.files')){
   const cell=[...panel.children].find(a=>a===d||a.contains(d))
   const other=[...panel.children].find(a=>a!==cell)
   const start=d.getBoundingClientRect(),right=cell!==panel.firstElementChild
-  const closed=d.querySelector('summary').offsetHeight+2
+  const sumEl=d.querySelector('summary')
+  let closed=d._closedH
+  if(!d.open){closed=d.offsetHeight;d._closedH=closed}
+  if(!closed){
+   const wasOpen=d.open
+   d.open=false
+   closed=d.offsetHeight||sumEl.offsetHeight+2
+   d.open=wasOpen
+  }
   const half=(panel.clientWidth-16)/2
   const options={duration:reduce.matches?0:open?510:410,easing:'cubic-bezier(.22,.72,.22,1)'}
   if(wide){
@@ -315,7 +323,7 @@ function destination(dir){
  if(dir>0&&y>=runway()-3)return gate
 }
 function bypass(e){
- return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,details[open]')
+ return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,details[open],.reel-stage.dragging')
 }
 function take(e){
  if(e.cancelable)e.preventDefault()
@@ -564,4 +572,118 @@ function tick(ms){
 function issue(){if(location.hash==='#print')$('#print').open=true; if(location.hash==='#research')$('#research details').open=true; if(location.hash==='#play')$('#play details').open=true}
 issue();addEventListener('hashchange',issue)
 size();requestAnimationFrame(tick)
+
+// David Guba-inspired full-bleed curved-lens showcase carousel (pure JS + RAF)
+const reelStage=$('.reel-stage')
+if(reelStage){
+ const cards=all('.reel-card',reelStage)
+ const count=cards.length
+ const capTag=$('.reel-caption em',reelStage.parentElement)
+ const capTitle=$('.reel-caption strong b',reelStage.parentElement)
+ const capSub=$('.reel-caption p',reelStage.parentElement)
+ const counter=$('.reel-controls output',reelStage.parentElement)
+ const prevBtn=$('.reel-prev',reelStage.parentElement)
+ const nextBtn=$('.reel-next',reelStage.parentElement)
+ const watchLink=$('.reel-watch',reelStage.parentElement)
+ let pos=0,target=0,vel=0,dragging=false,locked=false,startX=0,startY=0,lastX=0,lastT=0,hovering=false,focused=false
+ let activeIdx=-1,moved=false,cardW=360,step=396,driftAt=performance.now()
+ const mod=(n,m)=>((n%m)+m)%m
+ const pad2=n=>String(n).padStart(2,'0')
+ function measureReel(){
+  const w=cards[0]?.offsetWidth||340
+  cardW=w
+  step=w*(innerWidth<700?1.08:1.06)
+ }
+ function updateCaption(idx){
+  if(idx===activeIdx)return
+  activeIdx=idx
+  const c=cards[idx]
+  if(capTag)capTag.textContent=c.dataset.tag||'短片'
+  if(capTitle)capTitle.textContent=c.dataset.title||''
+  if(capSub)capSub.textContent=c.dataset.sub||''
+  if(watchLink)watchLink.href=c.href
+  if(counter)counter.textContent=pad2(idx+1)+' / '+pad2(count)
+  cards.forEach((el,i)=>el.classList.toggle('is-active',i===idx))
+ }
+ function snapTo(i){target=Math.round(i);driftAt=performance.now()}
+ function renderReel(ms){
+  requestAnimationFrame(renderReel)
+  if(document.hidden)return
+  if(!dragging){
+   if(!reduce.matches&&!hovering&&!focused&&ms-driftAt>4600){target+=1;driftAt=ms}
+   pos+=(target-pos)*(reduce.matches?1:.11)
+   if(Math.abs(target-pos)<0.0008)pos=target
+  }
+  const half=count/2
+  for(let i=0;i<count;i++){
+   let d=mod(i-pos+half,count)-half
+   const absD=Math.abs(d)
+   const focus=Math.exp(-(absD*absD)*1.05)
+   const scale=reduce.matches?(.92+.1*focus):(.83+.29*focus)
+   const tx=d*step*(0.96+0.06*(1-focus))
+   const ty=reduce.matches?0:(1-focus)*14
+   const ry=reduce.matches?0:Math.max(-2,Math.min(2,d))*-9
+   const op=Math.max(0.32,0.50+0.50*focus)
+   const el=cards[i]
+   el.style.transform=`translate(-50%,-50%) perspective(1100px) translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotateY(${ry.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+   el.style.opacity=op.toFixed(3)
+   el.style.zIndex=String(Math.round(focus*100))
+  }
+  updateCaption(mod(Math.round(pos),count))
+ }
+ reelStage.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.pointerType==='mouse')return
+  dragging=true;locked=false;moved=false
+  startX=lastX=e.clientX;startY=e.clientY;lastT=performance.now();vel=0
+  driftAt=performance.now()
+ })
+ addEventListener('pointermove',e=>{
+  if(!dragging)return
+  const dx=e.clientX-startX,dy=e.clientY-startY
+  if(!locked){
+   if(Math.abs(dx)<6&&Math.abs(dy)<6)return
+   if(Math.abs(dy)>Math.abs(dx)){dragging=false;return}
+   locked=true;reelStage.classList.add('dragging')
+  }
+  moved=true
+  const now=performance.now(),dt=Math.max(1,now-lastT)
+  const stepX=e.clientX-lastX
+  pos-=stepX/step
+  target=pos
+  vel=-(stepX/step)/dt*16
+  lastX=e.clientX;lastT=now;driftAt=now
+ },{passive:true})
+ const endDrag=()=>{
+  if(!dragging)return
+  dragging=false
+  if(locked){
+   locked=false;reelStage.classList.remove('dragging')
+   target=Math.round(pos+vel*6)
+   driftAt=performance.now()
+  }
+ }
+ addEventListener('pointerup',endDrag)
+ addEventListener('pointercancel',endDrag)
+ reelStage.addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||Math.abs(e.deltaX)<2)return
+  e.preventDefault()
+  pos+=e.deltaX/step*0.8
+  target=Math.round(pos+Math.sign(e.deltaX)*0.22)
+  driftAt=performance.now()
+ },{passive:false})
+ reelStage.addEventListener('pointerenter',()=>hovering=true)
+ reelStage.addEventListener('pointerleave',()=>hovering=false)
+ reelStage.parentElement.addEventListener('focusin',()=>focused=true)
+ reelStage.parentElement.addEventListener('focusout',()=>focused=false)
+ cards.forEach((el,i)=>el.addEventListener('click',e=>{
+  if(moved){e.preventDefault();return}
+  const half=count/2
+  const d=mod(i-pos+half,count)-half
+  if(Math.abs(d)>0.35){e.preventDefault();target=pos+d;driftAt=performance.now()}
+ }))
+ prevBtn?.addEventListener('click',()=>snapTo(Math.round(target)-1))
+ nextBtn?.addEventListener('click',()=>snapTo(Math.round(target)+1))
+ addEventListener('resize',measureReel)
+ measureReel();requestAnimationFrame(renderReel)
+}
 })()
