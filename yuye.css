@@ -388,6 +388,8 @@ header::before{
 
 /* 5. Full-bleed David Guba-inspired showcase carousel */
 .reel-stage{
+ /* Confine per-slide z-index (up to 100) below the sticky header. */
+ isolation:isolate;z-index:0;
  width:100vw;position:relative;left:50%;margin-left:-50vw;
  --film-width:clamp(256px,31vw,430px);
  overflow-x:clip;overflow-y:visible;margin-block:0;padding-block:clamp(18px,2vw,32px) 0;
@@ -400,11 +402,11 @@ header::before{
 .reel-track{position:relative;width:100%;height:calc(var(--film-width) * .63)}
 .reel-card{
  position:absolute;top:50%;left:50%;width:var(--film-width);aspect-ratio:16/9;
- border-radius:16px;overflow:hidden;border:1px solid var(--line);
- background:var(--soft);transform-origin:center center;will-change:transform,opacity;
+ border-radius:16px;overflow:hidden;border:0;isolation:isolate;
+ background:transparent;transform-origin:center center;will-change:transform,opacity;
  transition:box-shadow .35s ease;
 }
-.reel-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.reel-card img{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .reel-poster{
  position:relative;width:100%;height:100%;padding:clamp(16px,2vw,24px);
  display:flex;flex-direction:column;justify-content:space-between;color:#122033;
@@ -435,10 +437,10 @@ header::before{
  letter-spacing:.065em;text-wrap:balance
 }
 .reel-card.is-active{
- box-shadow:0 10px 16px -12px #12284645,0 24px 36px -20px #24477650,0 30px 48px -28px #2183dd36
+ box-shadow:0 9px 16px -10px #142e502b,0 23px 34px -18px color-mix(in srgb,var(--blue) 26%,transparent)
 }
 [data-mode=dark] .reel-card.is-active{
- box-shadow:0 14px 20px -12px #0009,0 24px 40px -20px #0009,0 32px 44px -26px #268cf946
+ box-shadow:0 10px 18px -11px #0008,0 24px 36px -19px color-mix(in srgb,var(--blue) 28%,transparent)
 }
 @media(max-width:700px){#film .reel-caption{font-size:14px}}
 

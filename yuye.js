@@ -408,11 +408,11 @@ function current({ctx:c,w,h},t,hero=false){
  if(hero){
   // A wide wash across the top, with the brightest part clear of the name.
   const ay=h*(.155+.04*Math.cos(.7*t))+py
-  const ax=w*(.68+.1*Math.sin(.52*t))+px
-  glow(w*.23,ay+u*.025,w*.96,u*(mobile?.8:.57),.68,night?'#265abc99':'#96cfffab',.05)
+  const ax=w*(.745+.1*Math.sin(.52*t))+px
+  glow(w*.31,ay+u*.025,w*.94,u*(mobile?.8:.57),.53,night?'#265abc99':'#96cfffab',.05)
   glow(ax,ay,w*.89,u*(mobile?.95:.63),.91,night?'#235debca':'#438efed1',-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,night?'#3977eaad':'#86baffc8',-.13)
-  glow(w*(.37+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,cyan,-.07)
+  glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,cyan,-.07)
  }else{
   if(v>.001){
    glow(w*.64,crest(w*.64),w*.92,u*.57,v*.65,blue,-.3)
@@ -456,7 +456,7 @@ function current({ctx:c,w,h},t,hero=false){
  c.textAlign='center';c.textBaseline='middle'
  for(let i=-1;i<w/step+1;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
-  const hx=((X-w*.62)/(w*.63))**2,hy=h*.16+py-u*.09*Math.sin(t*.56+f*3)
+  const hx=((X-w*.69)/(w*.62))**2,hy=h*.16+py-u*.09*Math.sin(t*.56+f*3)
   let shift=hero?0:v*.15*(base-crest(0))+q*row*Math.sin(t*.5+f*3)
   for(let j=-Math.ceil(u*.16/row);j<h/row+Math.ceil(u*.16/row);j++){
    const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=impulse>.01?Math.sqrt(dx*dx+dy*dy):r
