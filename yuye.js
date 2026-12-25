@@ -52,8 +52,69 @@ addEventListener('keydown',e=>{
 addEventListener('pagehide',()=>closeMenu(true))
 {
  const veil=$('#studio-veil'),link=$('#studio')
+ const vc=veil?.querySelector('.veil-breeze'),vctx=vc?.getContext('2d')
+ let vraf=0
 
+ function paintVeil(){
+  if(!veil||!vc||!vctx)return
+  const w=veil.offsetWidth||innerWidth,h=veil.offsetHeight||innerHeight
+  const dpr=Math.min(devicePixelRatio||1,1.35)
+  const tw=Math.round(w*dpr),th=Math.round(h*dpr)
+  if(vc.width!==tw||vc.height!==th){vc.width=tw;vc.height=th}
+  vctx.setTransform(dpr,0,0,dpr,0,0)
+  vctx.clearRect(0,0,w,h)
+  const t=(Date.now()%60000)/1000,mobile=w<700,u=Math.min(w,h)
+  const crest=X=>h*.50+u*(.10*Math.sin(t*.55+(X/w)*2.2)-.34*(X/w-.5))
+  const hues=['#7569ff','#3a86ff','#29d4ff','#63a8ff','#9aa6ff']
+  for(let k=0;k<5;k++){
+   const b=k/4,dy=(b-.5)*u*.32,hue=hues[k]
+   const g=vctx.createLinearGradient(0,0,w,0)
+   g.addColorStop(0,hue+'00')
+   g.addColorStop(.5+.22*Math.sin(t*.7+b*5.5),hue+'c8')
+   g.addColorStop(1,hue+'00')
+   vctx.strokeStyle=g
+   for(let j=0;j<3;j++){
+    vctx.globalAlpha=mobile?.14:.11
+    vctx.lineWidth=u*(.014+.028*j)
+    vctx.beginPath()
+    for(let i=-1;i<=48;i++){
+     const X=w*i/47
+     vctx.lineTo(X,crest(X)+dy*(.7+.2*Math.cos(i/12+t*.5))+u*.028*Math.sin(i/14+t*.75+b*4.5))
+    }
+    vctx.stroke()
+   }
+  }
+  const step=mobile?14:16,row=mobile?17:19,letters='010110Y0U101E01',flow=t*18
+  vctx.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
+  vctx.textAlign='center';vctx.textBaseline='middle'
+  vctx.fillStyle='#c8f0ff'
+  for(let i=-1;i<w/step+1;i++){
+   const X=i*step+(flow%step),f=X/w,base=crest(X)
+   const shift=.14*(base-crest(0))
+   for(let j=-Math.ceil(u*.18/row);j<h/row+Math.ceil(u*.18/row);j++){
+    const Y=j*row+shift
+    const fade=Math.exp(-(((Y-base)/(u*.22))**2))
+    if(fade<.08)continue
+    const seed=(i-Math.floor(flow/step))*79+j*409
+    const strength=fade*(.42+.18*Math.sin(seed+t*1.6))
+    if(strength<.07)continue
+    vctx.globalAlpha=Math.min(.78,strength)
+    vctx.fillText(letters[Math.abs(seed+Math.floor(t*.5+f*3))%letters.length],X,Y)
+   }
+  }
+  vctx.globalAlpha=1
+ }
+ function startBreeze(){
+  if(vraf||!vctx||reduce.matches)return
+  const loop=()=>{paintVeil();vraf=requestAnimationFrame(loop)}
+  paintVeil();vraf=requestAnimationFrame(loop)
+ }
+ function stopBreeze(){
+  if(vraf){cancelAnimationFrame(vraf);vraf=0}
+  if(vctx&&vc){vctx.setTransform(1,0,0,1,0,0);vctx.clearRect(0,0,vc.width,vc.height)}
+ }
  function resetVeil(){
+  stopBreeze()
   root.classList.remove('from-studio')
   veil?.classList.remove('is-active','incoming','outgoing')
  }
@@ -63,6 +124,7 @@ addEventListener('pagehide',()=>closeMenu(true))
    if(out)location.assign(url)
    return
   }
+  startBreeze()
   veil.classList.remove('incoming','outgoing')
   veil.classList.add('is-active',out?'outgoing':'incoming')
   const animation=veil.getAnimations().find(a=>a.animationName===(out?'veil-cover':'veil-reveal'))
@@ -83,6 +145,7 @@ addEventListener('pagehide',()=>closeMenu(true))
   glide(true,dest.href)
  })
  if(root.classList.contains('from-studio')){
+  startBreeze()
   history.replaceState(null,'',location.pathname+'#portfolio')
   root.classList.add('free')
   requestAnimationFrame(()=>{
