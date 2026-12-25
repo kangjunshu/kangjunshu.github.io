@@ -1,0 +1,32 @@
+/* Only the journal landing page loads this stylesheet. */
+#coast-album{
+ width:calc(100% - 2rem);box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;
+ border-radius:var(--album-radius,20px);margin:0 1rem 1rem;
+ background:var(--block);aspect-ratio:3.65;min-height:154px
+}
+#coast-album button,#coast-view button{
+ appearance:none;cursor:pointer;border:0;margin:0;padding:0;background:none;
+ color:#fff;font:inherit;touch-action:pan-y pinch-zoom
+}
+#coast-album button:focus-visible,#coast-view button:focus-visible{outline:2px solid white;outline-offset:-4px}
+#coast-album .scene-photo{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden}
+#coast-album .scene-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .88s ease;pointer-events:none}
+#coast-album img.current{opacity:1}
+#coast-album .scene-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#06101fc9,transparent 57%)}
+#coast-album .scene-photo span{position:absolute;z-index:1;bottom:1.1rem;left:1.2rem;line-height:1.5;font-size:.93rem;letter-spacing:.035em;font-weight:500;text-shadow:0 1px 6px #00143260}
+#coast-album .playback{position:absolute;right:.3rem;bottom:.48rem;width:44px;height:44px;display:grid;place-items:center}
+#coast-album svg,#coast-view svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#coast-view{position:fixed;margin:auto;inset:0;background:transparent;border:0;padding:0;max-width:100vw;max-height:100dvh;color:#fff;overflow:hidden}
+#coast-view::backdrop{background:rgba(9,13,20,.94)}
+#coast-view img{display:block;max-width:94vw;max-height:78vh;max-height:78dvh;margin:auto;object-fit:contain;border-radius:12px;touch-action:pan-y pinch-zoom}
+#coast-view .album-tools{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0}
+#coast-view button{min-height:44px;min-width:44px;display:grid;place-items:center}
+#coast-view .album-tools span{font-size:.85rem;text-align:center}
+#coast-view .leave{margin:0 0 4px auto}
+html:has(#coast-view[open]){overflow:hidden}
+@media(max-width:768px){
+ #coast-album{aspect-ratio:2.25;min-height:130px;margin-top:1rem}
+ #coast-album .scene-photo span{font-size:clamp(13px,3.55vw,16px);bottom:1rem;left:1rem}
+ #coast-album .playback{bottom:.32rem;right:.2rem}
+}
+@media(prefers-reduced-motion:reduce){#coast-album .scene-photo img{transition:none}}
