@@ -271,3 +271,6 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 .l_right .widget{margin-bottom:.6rem}
 .l_right .widget .widget-header{padding:.6rem .8rem .3rem}
 .l_right .widget .widget-body{padding:.3rem .8rem .7rem}
+/* 展开平滑动画 */
+details .folding-content,.widget details>div{transition:opacity .35s ease,transform .35s ease}
+select{transition:all .25s ease}
