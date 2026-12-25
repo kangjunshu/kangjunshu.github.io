@@ -102,3 +102,4 @@ for(const panel of document.querySelectorAll('.dial')){
    if(e.target.closest('a[href],button.lucky-page'))reset()
  },true)
 })()
+;(()=>{document.querySelectorAll('a.brand-image,a.brand-title').forEach(a=>a.setAttribute('href','/blog/'));document.querySelectorAll('a[href="/about/"],a[href="/about"]').forEach(a=>a.setAttribute('href','https://www.ggpqq.cn/about/'))})()
