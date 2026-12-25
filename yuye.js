@@ -438,6 +438,7 @@ function current({ctx:c,w,h},t,hero=false){
    glow(cx,cy,rad*2.04,rad*1.97,q*.43,night?'#226cb966':'#77c5ff62')
    const ice=night?'#247ddd60':'#65bdff68'
    const a=t*.49+q*1.7
+   glow(cx+rad*.19*Math.cos(a),cy+rad*.19*Math.sin(a),rad*.92,rad*.76,q*.21,night?"#927cdb99":"#ad95e9ab",a*.5)
    for(let k=0;k<3;k++){
     let ang=a+k*2.095
     glow(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad,rad*.83,rad*.43,q*.92,[blue,cyan,ice][k],ang+pi/2)
