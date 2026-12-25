@@ -389,16 +389,17 @@ header::before{
 /* 5. Full-bleed David Guba-inspired showcase carousel */
 .reel-stage{
  width:100vw;position:relative;left:50%;margin-left:-50vw;
- overflow:hidden;margin-block:2px 26px;padding-block:20px 10px;
+ --film-width:clamp(256px,31vw,430px);
+ overflow-x:clip;overflow-y:visible;margin-block:0;padding-block:clamp(18px,2vw,32px) 0;
  user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab;
 }
 .reel-stage.dragging{cursor:grabbing}
 .reel-viewport{
- position:relative;width:100%;overflow:hidden;
+ position:relative;width:100%;
 }
-.reel-track{position:relative;width:100%;height:clamp(205px,26vw,320px)}
+.reel-track{position:relative;width:100%;height:calc(var(--film-width) * .63)}
 .reel-card{
- position:absolute;top:50%;left:50%;width:clamp(256px,31vw,430px);aspect-ratio:16/9;
+ position:absolute;top:50%;left:50%;width:var(--film-width);aspect-ratio:16/9;
  border-radius:16px;overflow:hidden;border:1px solid var(--line);
  background:var(--soft);transform-origin:center center;will-change:transform,opacity;
  transition:box-shadow .35s ease;
@@ -427,31 +428,19 @@ header::before{
 .reel-poster-bot strong{font-size:clamp(18px,2vw,24px);font-weight:600;line-height:1.25;letter-spacing:.01em}
 .reel-poster-bot small{font-size:12.5px;opacity:.72;line-height:1.45}
 .reel-poster-note{display:inline-flex;align-items:center;gap:5px;width:fit-content;margin-top:4px;font-size:11px;opacity:.58;letter-spacing:.03em}
-.reel-bar{
- width:100%;margin:10px auto 0;display:flex;align-items:center;justify-content:space-between;gap:16px;
+/* The film alone is the action. Leave the area below the frame clear for its shadow. */
+#film .reel-caption{
+ margin:clamp(32px,3vw,44px) auto clamp(38px,4vw,58px);
+ text-align:center;color:var(--ink);font-size:15px;font-weight:400;line-height:1.65;
+ letter-spacing:.065em;text-wrap:balance
 }
-.reel-caption{min-width:0}
-.reel-caption strong{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink)}
-.reel-caption strong em{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted);letter-spacing:.04em}
-.reel-caption p{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.reel-controls{display:flex;align-items:center;gap:8px;flex:none}
-.reel-controls output{font:12.5px/1 DM,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);min-width:44px;text-align:center}
-.reel-controls button{
- width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
- border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 65%,var(--paper));color:var(--ink);
- transition:border-color .2s,background .2s,color .2s;
+.reel-card.is-active{
+ box-shadow:0 10px 16px -12px #12284645,0 24px 36px -20px #24477650,0 30px 48px -28px #2183dd36
 }
-.reel-controls button:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));color:var(--accent);background:var(--paper)}
-.reel-controls button svg{width:15px;height:15px}
-.reel-watch{
- display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 13px;border-radius:999px;
- border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 65%,var(--paper));
- color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap;margin-right:4px;
- transition:border-color .2s,background .2s,color .2s;
+[data-mode=dark] .reel-card.is-active{
+ box-shadow:0 14px 20px -12px #0009,0 24px 40px -20px #0009,0 32px 44px -26px #268cf946
 }
-.reel-watch:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));color:var(--accent);background:var(--paper)}
-.reel-watch svg{width:13px;height:13px;color:var(--blue);transition:transform .2s}
-.reel-watch:hover svg{transform:translate(2px,-2px)}
+@media(max-width:700px){#film .reel-caption{font-size:14px}}
 
 /* 6. Compact 影像 drawer rows (override legacy #print img / #print a ID specificity) */
 #portfolio #print .media-list{padding:2px 0 8px}
@@ -513,10 +502,8 @@ figure .reel-poster-bot small{font-size:11.5px}
 
 @media(max-width:700px){
  #portfolio .files .schools{gap:16px}
- .reel-track{height:clamp(182px,48vw,224px)}
- .reel-card{width:clamp(240px,70vw,290px);border-radius:14px}
- .reel-bar{flex-direction:column;align-items:flex-start;gap:12px}
- .reel-caption p{white-space:normal}
+ .reel-stage{--film-width:clamp(222px,70vw,290px)}
+ .reel-card{border-radius:14px}
  #portfolio #print .media-row img{width:72px;height:48px}
  .contact-grid{grid-template-columns:1fr;gap:10px}
  .contact-card{padding:14px 16px}
@@ -538,7 +525,7 @@ figure .reel-poster-bot small{font-size:11.5px}
 body{font:400 16px/1.8 DM,var(--cjk)}
 .plane h1,#hero h1,h2,#links a{font-family:DM,var(--cjk);font-weight:500;-webkit-text-stroke:0}
 .skip,nav a:first-child,#hero em{font-family:Tall,DM,sans-serif;font-weight:400;-webkit-text-stroke:0}
-.reel-caption strong,.reel-caption strong b{font-weight:500}
+
 @media(max-width:700px){
  .lead{font-size:16px;line-height:1.85;letter-spacing:.01em}
 }
@@ -595,24 +582,15 @@ nav button,#close{
 #portfolio .files details::-webkit-scrollbar{display:none}
 #portfolio .files summary{width:100%;color:var(--ink)}
 #portfolio .files .moving{overflow:clip}
-.reel-caption{overflow:hidden}
-.reel-card,.reel-card.is-active,[data-mode=dark] .reel-card.is-active{
- border-color:var(--line);box-shadow:none
-}
-.reel-card.is-active,[data-mode=dark] .reel-card.is-active{
- box-shadow:0 6px 18px -8px color-mix(in srgb,var(--blue) 48%,transparent)
-}
-/* A single narrow reflection passes along the lower edge, leaving footage clear. */
 .selection .grid figure{position:relative}
 .selection .filters button[aria-pressed=true]{box-shadow:0 3px 12px -6px color-mix(in srgb,var(--blue) 50%,transparent)}
-.selection .grid figure::after,.reel-card::after{
+.selection .grid figure::after{
  content:"";position:absolute;inset:auto 0 0;height:2px;pointer-events:none;
  background:linear-gradient(90deg,transparent 15%,var(--aqua),white 52%,var(--blue),transparent 85%);
  opacity:0
 }
 @media(prefers-reduced-motion:no-preference){
- .selection .grid a:is(:hover,:focus-visible) figure::after,
- .reel-card.is-active::after{animation:reel-light .85s cubic-bezier(.22,.65,.32,1) both}
+ .selection .grid a:is(:hover,:focus-visible) figure::after{animation:reel-light .85s cubic-bezier(.22,.65,.32,1) both}
 }
 @keyframes reel-light{
  from{transform:translateX(-86%);opacity:0}

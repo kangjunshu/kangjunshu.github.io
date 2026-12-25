@@ -584,19 +584,12 @@ const reelStage=$('.reel-stage')
 if(reelStage){
  const cards=all('.reel-card',reelStage)
  const count=cards.length
- const capTag=$('.reel-caption em',reelStage.parentElement)
- const capTitle=$('.reel-caption strong b',reelStage.parentElement)
- const capSub=$('.reel-caption p',reelStage.parentElement)
  const capBox=$('.reel-caption',reelStage.parentElement)
- const counter=$('.reel-controls output',reelStage.parentElement)
- const prevBtn=$('.reel-prev',reelStage.parentElement)
- const nextBtn=$('.reel-next',reelStage.parentElement)
- const watchLink=$('.reel-watch',reelStage.parentElement)
+ let followFocus=false
  const cardImgs=cards.map(el=>el.querySelector('img'))
  let pos=0,target=0,vel=0,velSmooth=0,dragging=false,locked=false,startX=0,startY=0,lastX=0,lastT=0,hovering=false,focused=false
  let activeIdx=-1,moved=false,cardW=360,step=396,driftAt=performance.now()
  const mod=(n,m)=>((n%m)+m)%m
- const pad2=n=>String(n).padStart(2,'0')
  function measureReel(){
   const w=cards[0]?.offsetWidth||340
   painted=NaN;cardW=w
@@ -607,11 +600,9 @@ if(reelStage){
   const first=activeIdx===-1
   activeIdx=idx
   const c=cards[idx]
-  if(capTag)capTag.textContent=c.dataset.tag||'短片'
-  if(capTitle)capTitle.textContent=c.dataset.title||''
-  if(capSub)capSub.textContent=c.dataset.sub||''
-  if(watchLink)watchLink.href=c.href
-  if(counter)counter.textContent=pad2(idx+1)+' / '+pad2(count)
+  capBox.textContent=c.dataset.title
+  if(followFocus&&reelStage.contains(document.activeElement))c.focus({preventScroll:true})
+  followFocus=false
   if(!first&&capBox&&!reduce.matches){
    capBox.animate?.([{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)'})
   }
@@ -668,6 +659,7 @@ if(reelStage){
   }
   updateCaption(mod(Math.round(pos),count))
  }
+ reelStage.addEventListener('dragstart',e=>e.preventDefault())
  reelStage.addEventListener('pointerdown',e=>{
   if(e.button!==0&&e.pointerType==='mouse')return
   dragging=true;locked=false;moved=false
@@ -713,13 +705,17 @@ if(reelStage){
  reelStage.parentElement.addEventListener('focusin',()=>focused=true)
  reelStage.parentElement.addEventListener('focusout',()=>focused=false)
  cards.forEach((el,i)=>el.addEventListener('click',e=>{
-  if(moved){e.preventDefault();return}
+  if(moved&&e.detail){e.preventDefault();return}
   const half=count/2
   const d=mod(i-pos+half,count)-half
   if(Math.abs(d)>0.35){e.preventDefault();target=pos+d;driftAt=performance.now()}
  }))
- prevBtn?.addEventListener('click',()=>snapTo(Math.round(target)-1))
- nextBtn?.addEventListener('click',()=>snapTo(Math.round(target)+1))
+ reelStage.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.metaKey||e.ctrlKey)return
+  e.preventDefault()
+  followFocus=true
+  snapTo(Math.round(target)+(e.key==='ArrowRight'?1:-1))
+ })
  addEventListener('resize',measureReel)
  measureReel();observer.observe(reelStage)
 }
