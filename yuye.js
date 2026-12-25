@@ -212,25 +212,24 @@ function size(){
  sync()
 }
 function sync(){
- const h=zones[0].h
+ const h=$('#second').offsetHeight
  p=scrollY/h
  const Y=main.offsetTop
  root.classList.toggle('free',scrollY>=Y-1)
  main.classList.toggle('scrolled',scrollY>Y+70)
  advance.href=p<.55?'#second':'#portfolio'
- const arrival=ease((p-1.14)/.72)
- $('#hero>div').style.opacity=.3+.7*arrival
- opening.inert=p>=1.98
- main.style.pointerEvents=''
+ const arrival=ease((p-1.08)/.86)
+ root.style.setProperty('--arrival',arrival)
+ root.style.setProperty('--caption',ease((p-1.59)/.35))
+ root.style.setProperty('--offset',Math.min(0,scrollY-Y)+'px')
+ opening.inert=p>=1.94
+ main.style.pointerEvents=p<1.94?'none':''
  if(p<2.1){
   const t=ease((p-.12)/.78)
-  planes[1].style.opacity=t*(1-.65*ease((p-1.02)/.66))
-  advance.style.opacity=.58*(1-ease((p-1)/.26))
-  $('.skip').style.opacity=1-ease((p-1)/.24)
-
+  planes[1].style.opacity=t*(1-ease((p-1.36)/.26))
   planes[0].style.opacity=1-ease((p-.63)/.36)
   titles.forEach((h,i)=>[...h.children].forEach((s,k)=>{
-    const q=i?1-ease((p-.22-.073*k)/.41):ease((p-.03-.07*k)/.48)
+    const q=i?1-ease((p-.22-.073*k)/.41)+ease((p-1.03-.07*k)/.48):ease((p-.03-.07*k)/.48)
     s.style.opacity=1-q;s.style.transform='translateY('+(reduce.matches?0:q*(i&&p<1?28:-28))+'px)'
   }))
  }
@@ -240,7 +239,7 @@ function sync(){
  if(r.top<innerHeight*2.15)prepare()
  const edge=30*(1-ease((end-.66)/.34))
  frame.style.borderRadius=edge+'px '+edge+'px 0 0'
- $('header').style.opacity=(.38+.62*ease((p-1.12)/.68))*(1-ease(end*3))
+ $('header').style.opacity=ease((p-1.56)/.44)*(1-ease(end*3))
  $('header').inert=end>.3
  if(inside&&end<.985&&location.hash==="#blog"&&!backing){if(history.state?.direct){history.replaceState(null,'','#portfolio');undo()}else{backing=true;history.back()}}
  if(end>.997&&!inside&&!restoring&&!leaving&&!dlg.open){
@@ -354,12 +353,18 @@ function current({ctx:c,w,h},t,hero=false){
  }
  c.globalAlpha=1
 }
-function transition({ctx:c,w,h},q,t){
+function transition({ctx:c,w,h},q,t,top){
  c.clearRect(0,0,w,h)
  if(q<=0||q>=1)return
  const mobile=w<700,night=dark(),time=reduce.matches?0:t
- const sweep=q*4.6+time*.62,fold=ease((q-.53)/.34)
- const spread=(.16+.84*ease(q/.32))*(1-.94*fold)
+ // Use the actual amount of blog now on screen. Keep the last filament
+ // inside the remaining visible part of the canvas as the seam rises.
+ const shown=clamp(1-top/innerHeight)
+ const fold=ease((shown-.14)/.54),fade=1-ease((shown-.74)/.25)
+ const sweep=q*4.6+time*.62
+ const spread=(.16+.84*ease(q/.32))*(1-fold)
+ const center=.49+fold*(.51-.5*Math.min(1,Math.max(0,top)/h))
+ const hair=ease((shown-.54)/.14)
  const palette=['#475aff','#3986ff','#04c6fa','#36e7c0','#ffcd61','#ff8198','#ac6bff','#475aff']
  // The last stop repeats the first so the moving spectrum loops without a cut.
  const stops=c.createLinearGradient(0,0,w,0),offset=(.98-.043*time-.32*q+1000)%1*7
@@ -371,7 +376,7 @@ function transition({ctx:c,w,h},q,t){
  const N=mobile?44:74,points=[]
  for(let j=-12;j<=N+12;j++){
   const u=j/N,v=u*5.4-sweep
-  const y=.49+(.108*Math.sin(v)+.042*Math.sin(v*1.5+time*.41))*(1-fold)+.22*fold*Math.sin(u*pi)**4
+  const y=center+(.108*Math.sin(v)+.042*Math.sin(v*1.5+time*.41))*(1-fold)+.14*fold*(1-fold)*Math.sin(u*pi)**4
   const span=.302*spread*Math.cos(3.65*u-sweep*.67+.32)
   points.push([u*w,y*h,span*h,.058*h*spread*Math.sin(v+time*.24)])
  }
@@ -384,19 +389,33 @@ function transition({ctx:c,w,h},q,t){
   c.stroke()
  }
  c.save()
- for(let j=10;j>=1;j--)line(0,h*j*.042*(1-.73*fold),stops,(night?.052:.035)*(1-j*.083))
+ if(hair<1){
+ for(let j=10;j>=1;j--)line(0,h*j*.042*(1-.73*fold),stops,(night?.052:.035)*(1-j*.083)*(1-hair))
  const count=mobile?56:84
  for(let i=0;i<=count;i++){
   const a=i/count*2-1
-  line(a,h*.86/count*spread+1,stops,(.12+.27*(1-a*a))*(1-.8*fold))
+  line(a,h*.86/count*spread+1,stops,(.12+.27*(1-a*a))*(1-.8*fold)*(1-hair))
  }
  for(let i=0;i<=count;i++){
   const a=i/count*2-1
-  line(a,.8+i%5*.13,stops,(.36+.31*Math.cos(6*a-time*1.3))*(1-.56*fold))
+  line(a,.8+i%5*.13,stops,(.36+.31*Math.cos(6*a-time*1.3))*(1-.56*fold)*(1-hair))
  }
  for(let j=0;j<5;j++){
   const a=.92*Math.sin(time*.74+j*1.23+q*2)
-  line(a,1.25,'#fff',.55*(1-fold))
+  line(a,1.25,'#fff',.55*(1-fold)*(1-hair))
+ }
+ }
+ if(hair>0&&fade>0){
+  // The two glints meet once, then the line quietly disappears.
+  const k=ease((shown-.59)/.27),shine=c.createLinearGradient(0,0,w,0)
+  for(let j=0;j<=80;j++){
+   const r=Math.abs(j/80-.5)-.5*(1-k)
+   shine.addColorStop(j/80,'rgba(255,255,255,'+(.88*Math.exp(-r*r*580))+')')
+  }
+  line(0,9,stops,.065*hair*fade)
+  line(0,4,stops,.11*hair*fade)
+  line(0,1.6,stops,hair*fade)
+  line(0,1.6,shine,hair*fade*(1-ease((shown-.84)/.11)))
  }
  c.restore()
 }
@@ -411,12 +430,13 @@ function tick(ms){
   vx+=(75*(tx-x)-15*vx)*dt;vy+=(75*(ty-y)-15*vy)*dt;x+=vx*dt;y+=vy*dt
   impulse*=Math.exp(-dt*3);phase+=dt
  }
- if(p<2){if(p<1.84)current(zones[0],phase);opening.style.visibility="visible"}else opening.style.visibility="hidden"
- if(p>.99&&p<3.2)current(zones[1],phase,true)
+ if(p<1.96){current(zones[0],phase);opening.style.visibility="visible"}else opening.style.visibility="hidden"
+ if(p>1.08&&p<3.2)current(zones[1],phase,true)
  if(dirty||rain>0&&rain<1){
   const height=zones[2].h
-  const progress=clamp((innerHeight-gate.getBoundingClientRect().top+height)/(innerHeight+height))
-  rain=progress;transition(zones[2],rain,phase)
+  const top=gate.getBoundingClientRect().top
+  const progress=clamp((innerHeight-top+height)/(innerHeight+height))
+  rain=progress;transition(zones[2],rain,phase,top)
  }
  dirty=false
 }
