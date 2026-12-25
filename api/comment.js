@@ -1,6 +1,6 @@
 const { Pool }=require('pg')
 const {createHmac}=require('node:crypto')
-const origins=['https://www.ggpqq.cn','https://ggpqq.cn','https://kangjunshu.github.io']
+const origins=['https://kangjs.cc','https://www.ggpqq.cn','https://ggpqq.cn','https://kangjunshu.github.io']
 let db,init
 const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 function show(r){
@@ -48,3 +48,4 @@ module.exports=async(req,res)=>{
  res.json({errno:0,count:cnt.n,totalPages:Math.ceil(cnt.roots/size),currentPage:page,pageSize:size,data})
  }catch(e){console.error('guestbook',e.code||'db');fail(503,'留言服务暂时不可用')}
 }
+
