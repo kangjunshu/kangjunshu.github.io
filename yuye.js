@@ -50,24 +50,153 @@ addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(dlg.open)closeMenu(true);openMenu(true)}
 })
 addEventListener('pagehide',()=>closeMenu(true))
-const studioLink=$('#studio'),studioVeil=$('#studio-veil')
-let studioLeaving=false
+const studioLink=$('#studio'),studioVeil=$('#studio-veil'),studioCanvas=$('#studio-veil-canvas'),studioCtx=studioCanvas?studioCanvas.getContext('2d'):null
+let studioLeaving=false,studioVeilRAF=0
+const sClamp=v=>v<0?0:v>1?1:v
+const sSmooth=v=>{const t=sClamp(v);return t*t*(3-2*t)}
+const sMix=(a,b,t)=>[Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)]
+function sBridge(src,dst,t){
+ const u=sSmooth(t),srcDark=(src[0]+src[1]+src[2])<360,dstDark=(dst[0]+dst[1]+dst[2])<360
+ if(!srcDark&&dstDark){
+  if(u<.32)return sMix(src,[200,220,242],u/.32)
+  if(u<.70)return sMix([200,220,242],[21,34,56],(u-.32)/.38)
+  return sMix([21,34,56],dst,(u-.70)/.30)
+ }
+ if(srcDark&&dstDark){
+  if(u<.5)return sMix(src,[13,19,29],u/.5)
+  return sMix([13,19,29],dst,(u-.5)/.5)
+ }
+ return sMix(src,dst,u)
+}
+function sizeStudioVeil(){
+ if(!studioCanvas||!studioCtx)return{w:0,h:0}
+ const dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight
+ const tw=Math.round(w*dpr),th=Math.round(h*dpr)
+ if(studioCanvas.width!==tw||studioCanvas.height!==th){studioCanvas.width=tw;studioCanvas.height=th}
+ studioCtx.setTransform(dpr,0,0,dpr,0,0)
+ return{w,h}
+}
+function clearStudioVeil(){
+ if(studioVeilRAF){cancelAnimationFrame(studioVeilRAF);studioVeilRAF=0}
+ if(studioCtx&&studioCanvas){studioCtx.setTransform(1,0,0,1,0,0);studioCtx.clearRect(0,0,studioCanvas.width,studioCanvas.height)}
+}
+function drawStudioCloud(ctx,w,h,cx,cy,scale,alpha,phase,lightTone){
+ if(alpha<=.004)return
+ const base=Math.min(w,h)*(w<700?.26:.19)*scale,isLight=lightTone>.5
+ ctx.save();ctx.translate(cx,cy)
+ const puffs=[
+  [-.52,.05,.92,.44,.85,.2,isLight?[125,198,250]:[56,189,248],isLight?.26:.22],
+  [.48,-.06,.88,.42,.72,1.7,isLight?[146,184,248]:[59,130,246],isLight?.24:.20],
+  [-.10,-.14,.78,.40,.95,3.1,isLight?[186,224,255]:[165,180,252],isLight?.26:.16],
+  [.16,.14,.82,.36,.68,4.3,isLight?[255,255,255]:[224,242,254],isLight?.42:.18],
+  [0,0,.62,.32,1.1,2.4,isLight?[255,255,255]:[248,252,255],isLight?.50:.24]
+ ]
+ for(const [ox,oy,rx0,ry0,sp,ph,c,a] of puffs){
+  const px=(ox+Math.sin(phase*sp+ph)*.14)*base,py=(oy+Math.cos(phase*sp*.8+ph)*.08)*base
+  ctx.save();ctx.translate(px,py);ctx.scale(rx0*base,ry0*base)
+  const rg=ctx.createRadialGradient(0,0,0,0,0,1)
+  rg.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${(alpha*a).toFixed(3)})`)
+  rg.addColorStop(.55,`rgba(${c[0]},${c[1]},${c[2]},${(alpha*a*.42).toFixed(3)})`)
+  rg.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`)
+  ctx.fillStyle=rg;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
+ ctx.lineCap='round';ctx.lineJoin='round'
+ const ribbons=[
+  [1.18,.15,2.5,-.06,2.6,12,1.8,0,isLight?[56,152,255]:[56,189,248],.82],
+  [1.02,.13,2.9,.05,2.0,10,1.5,2.1,isLight?[37,99,235]:[224,242,254],.72],
+  [.88,.11,3.3,0,1.5,8,2.2,4.0,isLight?[129,140,248]:[165,180,252],.62]
+ ]
+ for(const [span,amp,freq,oy,lw,gl,sp,ph,col,a] of ribbons){
+  const half=base*span*.82,g=ctx.createLinearGradient(-half,0,half,0)
+  g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},0)`)
+  g.addColorStop(.28,`rgba(${col[0]},${col[1]},${col[2]},${(alpha*a*.7).toFixed(3)})`)
+  g.addColorStop(.5,`rgba(${isLight?255:248},${isLight?255:252},255,${(alpha*(isLight?.92:.95)).toFixed(3)})`)
+  g.addColorStop(.72,`rgba(${col[0]},${col[1]},${col[2]},${(alpha*a*.7).toFixed(3)})`)
+  g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`)
+  const trace=()=>{
+   ctx.beginPath()
+   for(let i=0;i<=36;i++){
+    const t=i/36,x=-half+t*half*2,env=Math.sin(t*Math.PI)
+    const y=(oy+Math.sin(t*Math.PI*freq-phase*sp+ph)*amp+Math.cos(t*Math.PI*1.4+phase*1.1)*.04)*base*(.45+.55*env)
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+   }
+  }
+  trace();ctx.strokeStyle=g;ctx.lineWidth=gl;ctx.globalAlpha=.16;ctx.stroke()
+  trace();ctx.lineWidth=lw;ctx.globalAlpha=1;ctx.stroke()
+ }
+ ctx.restore()
+}
 if(studioLink){
  studioLink.addEventListener('click',e=>{
   if(studioLeaving||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   e.preventDefault()
   studioLeaving=true
-  if(reduce.matches||!studioVeil){location.assign(studioLink.href);return}
-  studioVeil.classList.add('is-enter')
+  const isNight=dark(),targetUrl=`https://kangjunshu.github.io/yuye-studio/?from=home&homeMode=${isNight?'dark':'light'}`
+  if(reduce.matches||!studioVeil||!studioCanvas||!studioCtx){location.assign(targetUrl);return}
+  clearStudioVeil()
+  const srcRGB=isNight?[20,22,25]:[255,255,255],dstRGB=[5,6,8]
+  const dur=isNight?480:560,t0=performance.now()
+  studioVeil.classList.add('is-active')
   $('#portfolio')?.classList.add('is-studio-leaving')
-  setTimeout(()=>location.assign(studioLink.href),430)
- })
- addEventListener('pageshow',()=>{
-  studioLeaving=false
-  studioVeil?.classList.remove('is-enter')
-  $('#portfolio')?.classList.remove('is-studio-leaving')
+  const step=now=>{
+   const u=sClamp((now-t0)/dur),{w,h}=sizeStudioVeil()
+   const rgb=sBridge(srcRGB,dstRGB,u)
+   const bgA=sSmooth(u/.45)
+   studioCtx.clearRect(0,0,w,h)
+   if(bgA>.004){studioCtx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${bgA.toFixed(3)})`;studioCtx.fillRect(0,0,w,h)}
+   const lightTone=(rgb[0]+rgb[1]+rgb[2])/765
+   const cloudA=Math.sin(u*Math.PI)*.78
+   drawStudioCloud(studioCtx,w,h,w*.5,h*.5,.84+u*.24,cloudA,u*3.2,lightTone)
+   if(u<1)studioVeilRAF=requestAnimationFrame(step)
+   else location.assign(targetUrl)
+  }
+  studioVeilRAF=requestAnimationFrame(step)
  })
 }
+if(root.classList.contains('from-studio')&&studioVeil&&studioCanvas&&studioCtx){
+ try{history.replaceState(null,'','#portfolio')}catch{}
+ root.classList.add('free')
+ const arrTarget=$('#portfolio')
+ arrTarget?.classList.add('is-studio-arriving')
+ studioVeil.classList.add('is-active','is-clearing')
+ requestAnimationFrame(()=>{scrollTo({top:arrTarget?.offsetTop||0,behavior:'instant'});sync?.()})
+ if(reduce.matches){
+  root.classList.remove('from-studio');studioVeil.classList.remove('is-active','is-clearing');arrTarget?.classList.remove('is-studio-arriving')
+ }else{
+  const rgb=dark()?[20,22,25]:[255,255,255],lightTone=dark()?0:1
+  const holdMs=180,fadeMs=500,total=holdMs+fadeMs,t0=performance.now()
+  let revealed=false
+  const stepIn=now=>{
+   const elapsed=now-t0,u=sClamp(elapsed/total)
+   const d=elapsed<=holdMs?0:sClamp((elapsed-holdMs)/fadeMs)
+   const {w,h}=sizeStudioVeil()
+   const bgA=1-sSmooth(d)
+   studioCtx.clearRect(0,0,w,h)
+   if(bgA>.004){studioCtx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${bgA.toFixed(3)})`;studioCtx.fillRect(0,0,w,h)}
+   const cloudScale=1+.24*sSmooth(d),cloudY=h*.5-18*sSmooth(d),cloudA=1-sSmooth(d)
+   drawStudioCloud(studioCtx,w,h,w*.5,cloudY,cloudScale,cloudA,2.6+u*3.4,lightTone)
+   if(!revealed&&elapsed>=holdMs){revealed=true;arrTarget?.classList.add('is-in')}
+   if(elapsed<total)studioVeilRAF=requestAnimationFrame(stepIn)
+   else{
+    clearStudioVeil()
+    root.classList.remove('from-studio')
+    studioVeil.classList.remove('is-active','is-clearing')
+    arrTarget?.classList.remove('is-studio-arriving','is-in')
+   }
+  }
+  studioVeilRAF=requestAnimationFrame(stepIn)
+ }
+}
+addEventListener('pageshow',e=>{
+ studioLeaving=false
+ $('#portfolio')?.classList.remove('is-studio-leaving')
+ if(e.persisted){
+  clearStudioVeil()
+  root.classList.remove('from-studio')
+  studioVeil?.classList.remove('is-active','is-clearing')
+  $('#portfolio')?.classList.remove('is-studio-arriving','is-in')
+ }
+})
 if($('#list')){
  const tabs=all('[data-filter]')
  function choose(){
@@ -158,7 +287,7 @@ const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-di
 function updateTime(){$('time').textContent='北海　'+clock.format(new Date())}
 updateTime();setInterval(updateTime,1000)
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=Math.PI
-const zones=all('canvas').map(el=>({el,ctx:el.getContext('2d')}))
+const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map(el=>({el,ctx:el.getContext('2d')}))
 let x=.6,y=.4,tx=x,ty=y,vx=0,vy=0,impulse=0,p=0,end=0,phase=0,restoring=false,prepared=false,navTimer,leaving=false,dirty=true
 const frame=$('#next'),homeTitle=document.title,same=new URL(dest).origin===location.origin
 const parked=()=>root.classList.contains('parked')
@@ -689,10 +818,10 @@ if(reelStage){
    const tx=sgn*(Math.min(absD,1)*firstStep+Math.max(0,absD-1)*outerStep)
    const focus=Math.exp(-(absD*absD)*2.15)
    const insetX=(1-focus)*maxInsetX
-   const insetY=(1-focus)*5.5
+   const insetY=(1-focus)*9.5
    const rad=12+4*focus
-   const scale=reduce.matches?(.92+.08*focus):(.90+.10*focus)
-   const op=Math.max(0.42,0.45+0.55*focus)
+   const scale=reduce.matches?(.86+.14*focus):(.82+.18*focus)
+   const op=Math.max(0.36,0.36+0.64*focus)
    const isCenter=i===centerIdx&&absD<0.35
    const tilt=isCenter&&!reduce.matches&&!dragging&&(Math.abs(tiltRX)>0.02||Math.abs(tiltRY)>0.02)
     ?` perspective(1200px) rotateY(${tiltRY.toFixed(2)}deg) rotateX(${tiltRX.toFixed(2)}deg)`:''
