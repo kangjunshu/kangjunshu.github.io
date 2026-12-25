@@ -548,3 +548,62 @@ figure .reel-poster-bot small{font-size:11.5px}
  header::before{transition:none}
  .reel-stage{cursor:default}
 }
+
+/* === v16: uniform CJK typography, true multi-layer frosted glass header, clean mobile lead === */
+
+/* 1. Uniform CJK typography (avoid incomplete 447-glyph river.woff subset fallback) */
+:root{--cjk:-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--serif:DM,var(--cjk)}
+body{font:400 16px/1.8 DM,var(--cjk)}
+.plane h1,#hero h1,h2,#links a{font-family:DM,var(--cjk);font-weight:500;-webkit-text-stroke:0}
+.skip,nav a:first-child,#hero em{font-family:Tall,DM,sans-serif;font-weight:400;-webkit-text-stroke:0}
+.reel-caption strong,.reel-caption strong b{font-weight:500}
+@media(max-width:700px){
+ .lead{font-size:16px;line-height:1.85;letter-spacing:.01em}
+}
+
+/* 2. True multi-layer progressive frosted glass header (hhan.me-style) */
+header::before{display:none!important;content:none!important}
+.nav-blur{
+ position:absolute;inset:0 0 -36px 0;z-index:-1;pointer-events:none;opacity:0;
+ background:linear-gradient(to bottom,color-mix(in srgb,var(--paper) 54%,transparent) 0%,color-mix(in srgb,var(--paper) 20%,transparent) 55%,transparent 100%);
+ transition:opacity .3s ease;
+}
+.scrolled .nav-blur,.catalog .nav-blur{opacity:1}
+.nav-blur i{position:absolute;inset:0;pointer-events:none;display:block}
+.nav-blur i:nth-child(1){
+ backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 100%);
+}
+.nav-blur i:nth-child(2){
+ backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 68%,transparent 88%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 68%,transparent 88%);
+}
+.nav-blur i:nth-child(3){
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,transparent 74%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 50%,transparent 74%);
+}
+.nav-blur i:nth-child(4){
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 32%,transparent 58%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 32%,transparent 58%);
+}
+.nav-blur i:nth-child(5){
+ backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 16%,transparent 42%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 16%,transparent 42%);
+}
+nav button,#close{
+ backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
+ background:color-mix(in srgb,var(--paper) 56%,transparent);
+ box-shadow:inset 0 1px 0 #ffffffd9,inset 0 -1px 0 #00000008,0 2px 8px #0000000a,inset 0 0 0 1px var(--line);
+}
+[data-mode=dark] nav button,[data-mode=dark] #close{
+ background:color-mix(in srgb,var(--paper) 50%,transparent);
+ box-shadow:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #00000040,0 4px 14px #0000003d,inset 0 0 0 1px #ffffff1f;
+}
+#mode{background:color-mix(in srgb,var(--paper) 56%,transparent)}
+[data-mode=dark] #mode{background:color-mix(in srgb,var(--paper) 50%,transparent)}
+@media(prefers-reduced-motion:reduce){.nav-blur{transition:none}}
