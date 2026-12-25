@@ -339,3 +339,11 @@ h2 a svg.icon{margin-top:3px}
 .home.parked #pull{height:100dvh}
 .home #enter{position:relative}
 .home #enter:after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:100%;border-radius:2px;background:var(--blue);transform:scaleX(var(--pull,0));transform-origin:left;opacity:var(--hint,0);transition:opacity .18s,transform .16s}
+.home #portfolio footer{position:relative;--cue-space:calc(76px + env(safe-area-inset-bottom,0px));padding-bottom:calc(var(--gap) + var(--cue-space))}
+.home.parked #portfolio footer{padding-bottom:var(--cue-space)}
+.blog-cue{position:absolute;inset:48px 0 auto;display:flex;justify-content:center;align-items:center;gap:5px;font:400 12px/18px DM,Body,sans-serif;letter-spacing:.06em;color:var(--muted);pointer-events:none;opacity:0;transition:opacity .24s ease}
+.parked .blog-cue{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .parked .blog-cue svg{animation:cue-float 2.4s ease-in-out infinite}
+ @keyframes cue-float{0%,100%{transform:translateY(-1px)}50%{transform:translateY(2px)}}
+}
