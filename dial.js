@@ -58,10 +58,13 @@ for(const panel of document.querySelectorAll('.dial')){
  const groups=[['创作',[0,1,2,3]],['往来',[4,5]]]
  const host=harbour.parentElement
  for(const [name,indices] of groups){
-  const fold=document.createElement('details'), label=document.createElement('summary'),nav=harbour.cloneNode(false)
+  const fold=document.createElement('details'), label=document.createElement('summary'), body=document.createElement('div'), nav=harbour.cloneNode(false), badge=document.createElement('em')
   fold.className='harbour-fold'
   nav.setAttribute('aria-label',name)
-  label.textContent=name
+  body.className='harbour-fold-body'
+  badge.className='harbour-count'
+  badge.textContent=String(indices.length)
+  label.append(name,badge)
   for(const i of indices){
    const link=links[i]
    if(!link)continue
@@ -71,7 +74,32 @@ for(const panel of document.querySelectorAll('.dial')){
    link.replaceChildren(labels[i],hint)
    nav.append(link)
   }
-  fold.append(label,nav)
+  body.append(nav)
+  fold.append(label,body)
+  let animating=false
+  label.addEventListener('click',e=>{
+   e.preventDefault()
+   if(animating)return
+   const opening=!fold.open
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    fold.open=opening;fold.classList.toggle('is-open',opening);return
+   }
+   animating=true
+   if(opening){
+    fold.open=true
+    fold.classList.add('is-open')
+    const h=body.scrollHeight
+    body.style.overflow='hidden'
+    const a=body.animate([{height:'0px',opacity:0,transform:'translateY(-4px)'},{height:h+'px',opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.22,.72,.22,1)'})
+    a.onfinish=a.oncancel=()=>{body.style.overflow='';animating=false}
+   }else{
+    fold.classList.remove('is-open')
+    const h=body.scrollHeight
+    body.style.overflow='hidden'
+    const a=body.animate([{height:h+'px',opacity:1,transform:'translateY(0)'},{height:'0px',opacity:0,transform:'translateY(-4px)'}],{duration:230,easing:'cubic-bezier(.4,0,.2,1)'})
+    a.onfinish=a.oncancel=()=>{fold.open=false;body.style.overflow='';animating=false}
+   }
+  })
   harbour.before(fold)
  }
  harbour.remove()
