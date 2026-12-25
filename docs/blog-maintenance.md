@@ -62,9 +62,9 @@ excerpt: "一句可以单独读懂的摘要。"
 | `blog/index.html` 及分页 | 最新文章排序、标题、摘要、封面和跳转。生成的博客首页需映射至这里 |
 | `categories/`、`tags/`、`archives/` | 分类标签页、年/月归档、数量与分页，按实际变动同步 |
 | `search.json` | 一篇文章一个规范路径。更新正文摘要、标签、分类与 anchors，标题 id 和偏移量与新的纯文本一致 |
-| `index.html`、`selected.html`、`projects.html`、`writing.html` | 个人站四页共用 `yuye.css?v=coast17`、`yuye.js?v=coast17`、全屏菜单 `#links` 与站内搜索 `#data`。改栏目、短片、项目或文章入口时需同步四页 `#data` |
+| `index.html`、`selected.html`、`projects.html`、`writing.html` | 个人站四页共用 `yuye.css?v=coast18`、`yuye.js?v=coast18`、全屏菜单 `#links` 与站内搜索 `#data`。改栏目、短片、项目或文章入口时需同步四页 `#data` |
 | `about/index.html` | 个人自序与公共留言板 `#comments`。改文案时同步 `<meta name="description">`、`og:description`、JSON-LD、`article:modified_time`、`更新于` 及 `search.json` 对应条目 |
-| 博客共用资源引用 | 改 `extras.css` 或 `dial.js` 后，同步全部 49 个引用页面中的查询版本号（当前为 `v=2512d`） |
+| 博客共用资源引用 | 改 `extras.css` 或 `dial.js` 后，同步全部 49 个引用页面中的查询版本号（当前为 `v=2512e`） |
 | 文章正文 | 比较直接访问和站内跳转。面包屑“主页”“文章”回 `/blog/`，目录锚点必须能定位 |
 
 根目录的 `/galgame.html`、`/sea.html`、`/rail.html`、`/eaves.html` 有历史路径映射。保留对旧链接的兼容。站点根路径和博客首页都能让读者进入文章，测试时两条路线都要走。

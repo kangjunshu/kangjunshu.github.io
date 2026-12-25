@@ -76,28 +76,38 @@ for(const panel of document.querySelectorAll('.dial')){
   }
   body.append(nav)
   fold.append(label,body)
-  let animating=false
+  let currentAnim=null,navAnim=null
   label.addEventListener('click',e=>{
    e.preventDefault()
-   if(animating)return
-   const opening=!fold.open
+   const opening=!fold.classList.contains('is-open')
    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(currentAnim){currentAnim.cancel();currentAnim=null}
+    if(navAnim){navAnim.cancel();navAnim=null}
     fold.open=opening;fold.classList.toggle('is-open',opening);return
    }
-   animating=true
+   const startH=fold.open?body.getBoundingClientRect().height:0
+   if(currentAnim){currentAnim.cancel();currentAnim=null}
+   if(navAnim){navAnim.cancel();navAnim=null}
    if(opening){
     fold.open=true
     fold.classList.add('is-open')
-    const h=body.scrollHeight
-    body.style.overflow='hidden'
-    const a=body.animate([{height:'0px',opacity:0,transform:'translateY(-4px)'},{height:h+'px',opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.22,.72,.22,1)'})
-    a.onfinish=a.oncancel=()=>{body.style.overflow='';animating=false}
+    const endH=nav.getBoundingClientRect().height
+    const a=body.animate([{height:startH+'px'},{height:endH+'px'}],{duration:280,easing:'cubic-bezier(.22,.72,.22,1)'})
+    const na=nav.animate([{opacity:startH>0?.7:0,transform:'translateY(-4px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.22,.72,.22,1)'})
+    currentAnim=a;navAnim=na
+    a.onfinish=()=>{if(currentAnim===a){currentAnim=null;navAnim=null}}
    }else{
     fold.classList.remove('is-open')
-    const h=body.scrollHeight
-    body.style.overflow='hidden'
-    const a=body.animate([{height:h+'px',opacity:1,transform:'translateY(0)'},{height:'0px',opacity:0,transform:'translateY(-4px)'}],{duration:230,easing:'cubic-bezier(.4,0,.2,1)'})
-    a.onfinish=a.oncancel=()=>{fold.open=false;body.style.overflow='';animating=false}
+    const a=body.animate([{height:startH+'px'},{height:'0px'}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})
+    const na=nav.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-4px)'}],{duration:190,easing:'ease-out',fill:'forwards'})
+    currentAnim=a;navAnim=na
+    a.onfinish=()=>{
+     if(currentAnim===a){
+      fold.open=false
+      a.cancel();na.cancel()
+      currentAnim=null;navAnim=null
+     }
+    }
    }
   })
   harbour.before(fold)
