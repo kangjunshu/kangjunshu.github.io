@@ -178,7 +178,7 @@ function handover(){
  inside=true
  if(location.hash==='#blog'&&!history.state?.yuyeBlog)history.replaceState({yuyeBlog:true,direct:true},'',location.href)
  if(location.hash!=='#blog'){
-   history.replaceState({...history.state,returnY:gate.offsetTop-innerHeight},'',location.href)
+   history.replaceState({...history.state,returnY:runway()},'',location.href)
  }
  if(location.hash!=='#blog')history.pushState({yuyeBlog:true},'','#blog')
  document.title=frame.contentDocument.title
@@ -242,7 +242,7 @@ function sync(){
  $('header').style.opacity=ease((p-1.56)/.44)*(1-ease(end*3))
  $('header').inert=end>.3
  if(inside&&end<.985&&location.hash==="#blog"&&!backing){if(history.state?.direct){history.replaceState(null,'','#portfolio');undo()}else{backing=true;history.back()}}
- if(end>.997&&!inside&&!restoring&&!leaving&&!dlg.open){
+ if(end>.997&&!turning&&!inside&&!restoring&&!leaving&&!dlg.open){
    if(frame.classList.contains('ready')){clearTimeout(navTimer);handover()}
    else if(!waiting){waiting=true;navTimer=setTimeout(()=>{waiting=false;handover()},1800)}
  }else{clearTimeout(navTimer);waiting=false}
@@ -265,12 +265,96 @@ addEventListener('pageshow',e=>{
  }
  requestAnimationFrame(()=>{restoring=false;size()})
 })
+// One vertical gesture commits a whole scene. Leave the long reading sections native.
+let turning=null,contact=null,wheelTail=0,freeIntent=0
+const runway=()=>gate.offsetTop-innerHeight-zones[2].h
+function beginTurn(target){
+ if(turning||inside||dlg.open||leaving)return
+ freeIntent=0
+ const blog=target===gate
+ if(blog)prepare()
+ const from=scrollY
+ const start=performance.now()
+ const duration=reduce.matches?0:blog?1820:target===main?930:820
+ const trip=turning={target}
+ root.style.scrollSnapType='none'
+ function move(now){
+  if(turning!==trip)return
+  if(leaving||dlg.open){cancelTurn();return}
+  const t=duration?clamp((now-start)/duration):1
+  // Give the final narrowing and glints time to read.
+  const at=blog?gate.offsetTop:target===main?main.offsetTop:target===$('#second')?zones[0].h:0
+  const u=blog?ease(t)*.76+.24*t:ease(t)
+  scrollTo(0,from+(at-from)*u)
+  pending=true
+  if(t<1)requestAnimationFrame(move)
+  else cancelTurn()
+ }
+ requestAnimationFrame(move)
+}
+function cancelTurn(){
+ turning=null;freeIntent=0;root.style.scrollSnapType=''
+}
+addEventListener('pagehide',cancelTurn)
+addEventListener('popstate',cancelTurn)
+function destination(dir){
+ const y=scrollY,h=zones[0].h
+ if(y<main.offsetTop-2)return dir>0?(y<h*.5?$('#second'):main):(y>1.5*h?$('#second'):opening)
+ if(dir<0&&y<=main.offsetTop+2)return $('#second')
+ if(dir>0&&y>=runway()-3)return gate
+}
+function bypass(e){
+ return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,details[open]')
+}
+function take(e){
+ if(e.cancelable)e.preventDefault()
+}
+addEventListener('wheel',e=>{
+ if(e.ctrlKey||bypass(e)||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
+ const now=performance.now()
+ if(turning||now<wheelTail){take(e);wheelTail=now+145;return}
+ const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+ const target=destination(Math.sign(delta))||(delta>0&&scrollY+delta>=runway()&&runway()-scrollY<innerHeight*.35?gate:null)
+ if(target){take(e);wheelTail=now+145;beginTurn(target)}
+ else freeIntent=e.deltaY>0?now+500:0
+},{passive:false})
+addEventListener('touchstart',e=>{
+ contact=null
+ if(e.touches.length!==1||bypass(e))return
+ const {clientX:x,clientY:y}=e.touches[0]
+ contact={x,y,used:!!turning}
+},{passive:true})
+addEventListener('touchmove',e=>{
+ if(!contact||e.touches.length!==1)return
+ if(contact.used||turning){take(e);return}
+ const dx=contact.x-e.touches[0].clientX,dy=contact.y-e.touches[0].clientY
+ if(!dy||Math.abs(dx)>Math.abs(dy))return
+ const target=destination(Math.sign(dy))
+ if(target&&e.cancelable){take(e);contact.used=true;beginTurn(target)}
+ else freeIntent=dy>0?performance.now()+1500:0
+},{passive:false})
+for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{contact=null},{passive:true})
+addEventListener('keydown',e=>{
+ if(bypass(e)||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('button,a,summary'))return
+ const dir=['PageDown','ArrowDown',' '].includes(e.key)?1:['PageUp','ArrowUp'].includes(e.key)?-1:0
+ if(!dir)return
+ const target=destination(e.shiftKey?-dir:dir)
+ if(target||turning){take(e);if(!turning&&!e.repeat)beginTurn(target)}
+ else freeIntent=dir>0?performance.now()+800:0
+})
+addEventListener('scroll',()=>{
+ if(!turning&&!inside&&!restoring&&performance.now()<freeIntent&&scrollY>=runway()&&scrollY<gate.offsetTop-2){
+  if(contact)contact.used=true
+  beginTurn(gate)
+ }
+},{passive:true})
+
 for(let a of [$('.skip'),advance,$('#enter')])a.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
- if(a.id==='enter'&&reduce.matches)return
+ if(a.id==='enter')return
  e.preventDefault()
- const target=a.id==='enter'?gate:$(a.hash)
- target.scrollIntoView({behavior:reduce.matches?'instant':'smooth',block:'start'})
+ const target=$(a.hash)
+ beginTurn(target)
 }
 function halo(c,cx,cy,rx,ry,color,tilt=0){
  c.save();c.translate(cx,cy);c.rotate(tilt);c.scale(rx,ry)
