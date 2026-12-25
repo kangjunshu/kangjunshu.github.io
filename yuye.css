@@ -369,12 +369,16 @@ header::before{
 #portfolio .files details[open] > summary .down{transform:rotate(180deg)}
 
 /* 3. Default 1-row preview inside 求学 & 工具 drawers */
-#portfolio .files details.has-preview > summary{display:block;padding:18px 0 16px;width:100%}
+#portfolio .files details.has-preview > summary{display:block;padding:19px 0;width:100%}
 #portfolio .files details.has-preview[open] > summary{padding:19px 0}
 .sum-top{display:flex;align-items:center;gap:11px;width:100%;font-weight:500;color:var(--ink)}
 .sum-top .down{margin-left:auto;color:var(--muted);width:17px;height:17px;flex:none}
 .sum-preview{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
-#portfolio .files details.has-preview[open] .sum-preview{display:none}
+#portfolio .files details.has-preview[open]:not(.restoring) .sum-preview{display:none}
+#portfolio .files details.has-preview.restoring{position:relative}
+#portfolio .files details.has-preview.restoring > .inside{
+ position:absolute;left:22px;right:22px;pointer-events:none;
+}
 .school-preview{display:flex;align-items:center;gap:11px;font-size:14px;color:var(--ink);font-weight:400;line-height:1.45}
 .school-preview img{width:30px;height:30px;object-fit:contain;border-radius:50%;flex:none}
 .school-preview small{display:block;font-size:12px;color:var(--muted);margin-top:1px;font-weight:400}
@@ -535,6 +539,9 @@ figure .reel-poster-bot small{font-size:11.5px}
 
 @media(max-width:700px){
  #portfolio .files .schools{gap:16px}
+ #portfolio .files details.has-preview > summary,
+ #portfolio .files details.has-preview[open] > summary{padding:16px 0}
+ #portfolio .files details.has-preview.restoring > .inside{left:17px;right:17px}
  .reel-track{height:clamp(182px,48vw,224px)}
  .reel-card{width:clamp(240px,70vw,290px);border-radius:14px}
  .reel-bar{flex-direction:column;align-items:flex-start;gap:12px}
@@ -613,14 +620,6 @@ nav button,#close{
 #portfolio .files details.has-preview{display:flex;flex-direction:column}
 .sum-preview{min-height:44px;display:flex;align-items:center}
 .school-preview,.tool-preview{width:100%}
-
-/* 4. Monochrome school emblems (original artwork preserved intact) */
-.school-preview img,#portfolio .files .schools img{
- filter:grayscale(1) contrast(1.06);opacity:.76;transition:filter .25s,opacity .25s;
-}
-[data-mode=dark] .school-preview img,[data-mode=dark] #portfolio .files .schools img{
- filter:grayscale(1) brightness(1.18) contrast(1.05);opacity:.84;
-}
 
 /* 5. Reel carousel: remove blue active border, add misty bottom gradient & editorial motion */
 .reel-card{border:1px solid var(--line);box-shadow:0 12px 28px -12px #0f254412}

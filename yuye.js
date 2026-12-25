@@ -68,45 +68,75 @@ for(const panel of all('.files')){
   if(busy)return
   busy=true
   const wide=!narrow.matches
+  const isPreview=d.classList.contains('has-preview')
   const cell=[...panel.children].find(a=>a===d||a.contains(d))
   const other=[...panel.children].find(a=>a!==cell)
   const start=d.getBoundingClientRect(),right=cell!==panel.firstElementChild
   const sumEl=d.querySelector('summary')
-  let closed=d._closedH
-  if(!d.open){closed=d.offsetHeight;d._closedH=closed}
-  if(!closed){
-   const wasOpen=d.open
-   d.open=false
-   closed=d.offsetHeight||sumEl.offsetHeight+2
-   d.open=wasOpen
-  }
+  const body=[...d.children].slice(1)
   const half=(panel.clientWidth-16)/2
   const options={duration:reduce.matches?0:open?510:410,easing:'cubic-bezier(.22,.72,.22,1)'}
-  if(wide){
-   if(open){panel.classList.add('expanded');cell.classList.add('chosen');other.inert=true}
-   other.animate([{opacity:open?1:0},{opacity:open?0:1}],{duration:reduce.matches?0:190,delay:open||reduce.matches?0:220,fill:'backwards'})
+  const childAnims=[]
+  let closed,full
+  if(open){
+   closed=isPreview?d.offsetHeight:sumEl.offsetHeight+2
+   if(wide){
+    panel.classList.add('expanded');cell.classList.add('chosen');other.inert=true
+    childAnims.push(other.animate([{opacity:1},{opacity:0}],{duration:reduce.matches?0:190,fill:'forwards'}))
+   }
+   d.open=true
+   d.classList.add('moving')
+   full=d.offsetHeight
+  }else{
+   full=d.offsetHeight
+   const insideTop=body[0]?body[0].getBoundingClientRect().top-d.getBoundingClientRect().top:64
+   const insideW=body[0]?body[0].offsetWidth:0
+   d.classList.add('moving')
+   if(isPreview){
+    d.classList.add('restoring')
+    if(body[0]){body[0].style.top=insideTop+'px';body[0].style.width=insideW+'px'}
+    d.style.width=(wide?half:start.width)+'px'
+    const intrinsicClosed=d.offsetHeight
+    d.style.width=''
+    closed=wide?Math.max(intrinsicClosed,other.offsetHeight):intrinsicClosed
+    if(wide)other.style.minHeight=closed+'px'
+    const prevEl=d.querySelector('.sum-preview')
+    if(prevEl&&!reduce.matches){
+     childAnims.push(prevEl.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,delay:140,easing:'cubic-bezier(.22,.72,.22,1)',fill:'both'}))
+    }
+   }else{
+    closed=sumEl.offsetHeight+2
+   }
+   if(wide){
+    childAnims.push(other.animate([{opacity:0},{opacity:1}],{duration:reduce.matches?0:190,delay:reduce.matches?0:220,fill:'both'}))
+   }
   }
-  if(open)d.open=true
-  d.classList.add('moving')
-  const full=d.offsetHeight
   const a={height:closed+'px',width:(wide?half:start.width)+'px'}
   const b={height:full+'px',width:(wide?panel.clientWidth:start.width)+'px'}
   if(wide&&right)d.style.marginLeft='auto'
-  const body=[...d.children].slice(1)
   for(const el of body){
-   el.style.width=el.offsetWidth+'px'
-   el.animate([{opacity:open?0:1},{opacity:open?1:0}],{duration:reduce.matches?0:240,delay:open&&!reduce.matches?125:0,fill:'backwards'})
+   if(!el.style.width)el.style.width=el.offsetWidth+'px'
+   if(!reduce.matches){
+    childAnims.push(el.animate([{opacity:open?0:1},{opacity:open?1:0}],{
+     duration:open?240:isPreview?180:220,
+     delay:open?125:0,
+     easing:open?'ease':'ease-out',
+     fill:open?'backwards':'forwards'
+    }))
+   }
   }
   await d.animate(open?[a,b]:[b,a],options).finished.catch(()=>{})
-  body.forEach(el=>el.style.width='')
-  d.style.marginLeft=''
-  d.classList.remove('moving')
   d.open=open
+  d.classList.remove('moving','restoring')
+  d.style.marginLeft=''
+  body.forEach(el=>{el.style.width='';el.style.top=''})
+  if(wide)other.style.minHeight=''
   if(!open||narrow.matches){
    panel.classList.remove('expanded')
    cell.classList.remove('chosen')
    other.inert=false
   }
+  childAnims.forEach(an=>an.cancel())
   busy=false
  }
  for(const d of pairs)d.querySelector('summary').onclick=e=>{e.preventDefault();expand(d,!d.open)}
