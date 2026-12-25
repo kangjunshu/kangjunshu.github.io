@@ -633,7 +633,7 @@ html.from-studio #studio-veil.is-clearing{background:transparent}
 #portfolio.is-studio-arriving.is-in{opacity:1;transform:none;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .56s cubic-bezier(.22,1,.36,1)}
 
 /* Upgraded horizontal camera-shutter aperture carousel with ambient color-bleed glow */
-.reel-stage{--film-width:clamp(260px,34vw,480px);padding-block:clamp(14px,1.8vw,24px) clamp(6px,1vw,12px)}
+.reel-stage{--film-width:clamp(240px,29vw,400px);padding-block:clamp(10px,1.4vw,18px) clamp(4px,.8vw,10px)}
 .reel-amb{
  position:absolute;inset:-18px 0 -22px;z-index:0;pointer-events:none;overflow:hidden;
  -webkit-mask-image:radial-gradient(ellipse 38% 48% at 50% 50%,#000 0%,rgba(0,0,0,.42) 44%,transparent 78%);
@@ -647,7 +647,7 @@ html.from-studio #studio-veil.is-clearing{background:transparent}
 [data-mode=dark] .reel-amb-img.is-on{opacity:.24}
 .reel-viewport{position:relative;z-index:1}
 .reel-track{height:calc(var(--film-width) * .5625)}
-#film .reel-caption{margin:clamp(18px,2vw,26px) auto clamp(26px,3vw,38px)}
+#film .reel-caption{margin:clamp(14px,1.6vw,22px) auto clamp(24px,2.8vw,34px)}
 .reel-card{
  border-radius:0;
  clip-path:inset(0% 0% 0% 0% round 16px);
@@ -664,7 +664,7 @@ html.from-studio #studio-veil.is-clearing{background:transparent}
  .reel-card.is-active::after{animation:reel-light .9s cubic-bezier(.22,.65,.32,1) both}
 }
 @media(max-width:700px){
- .reel-stage{--film-width:clamp(236px,68vw,300px);padding-block:10px 4px}
+ .reel-stage{--film-width:clamp(220px,64vw,276px);padding-block:8px 4px}
  .reel-amb{
   inset:-12px 0 -14px;
   -webkit-mask-image:radial-gradient(ellipse 58% 48% at 50% 50%,#000 0%,rgba(0,0,0,.42) 44%,transparent 78%);

@@ -742,6 +742,8 @@ size();requestAnimationFrame(tick)
 // Horizontal camera-shutter aperture carousel with ambient color-bleed glow (pure JS + RAF)
 const reelStage=$('.reel-stage')
 if(reelStage){
+ const track=$('.reel-track',reelStage)
+ all('.reel-card',track).forEach(el=>{const cl=el.cloneNode(true);cl.setAttribute('aria-hidden','true');track.append(cl)})
  const cards=all('.reel-card',reelStage)
  const count=cards.length
  const capBox=$('.reel-caption',reelStage.parentElement)
@@ -757,9 +759,9 @@ if(reelStage){
   const w=cards[0]?.offsetWidth||440
   painted=NaN;cardW=w
   const mob=innerWidth<700
-  const sliceVis=w*(mob?0.42:0.34)
-  const gap=mob?14:22
-  step=sliceVis+gap+90
+  const gap=mob?12:18
+  const visW=w*(mob?0.44:0.52)*(reduce.matches?0.86:0.82)
+  step=visW+gap+90
  }
  function updateCaption(idx){
   if(idx===activeIdx)return
@@ -815,11 +817,12 @@ if(reelStage){
   if(painted===pos&&!tiltMoving&&Math.abs(skew)<0.02)return
   painted=pos
   const mob=innerWidth<700
-  const gap=mob?14:22
-  const sliceVis=cardW*(mob?0.42:0.34)
-  const firstStep=cardW*0.5+gap+sliceVis*0.5
-  const outerStep=sliceVis+gap
-  const maxInsetX=mob?27:32
+  const gap=mob?12:18
+  const maxInsetX=mob?28:24
+  const outerScale=reduce.matches?0.86:0.82
+  const visOuterW=cardW*(1-maxInsetX*0.02)*outerScale
+  const firstStep=cardW*0.5+gap+visOuterW*0.5
+  const outerStep=visOuterW+gap
   const isNight=dark()
   const half=count/2
   const centerIdx=mod(Math.round(pos),count)
@@ -827,7 +830,7 @@ if(reelStage){
    const d=mod(i-pos+half,count)-half
    const absD=Math.abs(d)
    const el=cards[i]
-   if(absD>2.9){el.style.visibility='hidden';continue}
+   if(absD>5.8){el.style.visibility='hidden';continue}
    el.style.visibility='visible'
    const sgn=Math.sign(d)
    const tx=sgn*(Math.min(absD,1)*firstStep+Math.max(0,absD-1)*outerStep)
@@ -836,7 +839,7 @@ if(reelStage){
    const insetY=(1-focus)*9.5
    const rad=12+4*focus
    const scale=reduce.matches?(.86+.14*focus):(.82+.18*focus)
-   const op=Math.max(0.36,0.36+0.64*focus)
+   const op=Math.max(0.40,0.40+0.60*focus)
    const isCenter=i===centerIdx&&absD<0.35
    const tilt=isCenter&&!reduce.matches&&!dragging&&(Math.abs(tiltRX)>0.02||Math.abs(tiltRY)>0.02)
     ?` perspective(1200px) rotateY(${tiltRY.toFixed(2)}deg) rotateX(${tiltRX.toFixed(2)}deg)`:''
