@@ -50,6 +50,24 @@ addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(dlg.open)closeMenu(true);openMenu(true)}
 })
 addEventListener('pagehide',()=>closeMenu(true))
+const studioLink=$('#studio'),studioVeil=$('#studio-veil')
+let studioLeaving=false
+if(studioLink){
+ studioLink.addEventListener('click',e=>{
+  if(studioLeaving||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  studioLeaving=true
+  if(reduce.matches||!studioVeil){location.assign(studioLink.href);return}
+  studioVeil.classList.add('is-enter')
+  $('#portfolio')?.classList.add('is-studio-leaving')
+  setTimeout(()=>location.assign(studioLink.href),430)
+ })
+ addEventListener('pageshow',()=>{
+  studioLeaving=false
+  studioVeil?.classList.remove('is-enter')
+  $('#portfolio')?.classList.remove('is-studio-leaving')
+ })
+}
 if($('#list')){
  const tabs=all('[data-filter]')
  function choose(){
@@ -580,21 +598,27 @@ function issue(){if(location.hash==='#print')$('#print').open=true; if(location.
 issue();addEventListener('hashchange',issue)
 size();requestAnimationFrame(tick)
 
-// David Guba-inspired full-bleed curved-lens showcase carousel (pure JS + RAF)
+// Horizontal camera-shutter aperture carousel with ambient color-bleed glow (pure JS + RAF)
 const reelStage=$('.reel-stage')
 if(reelStage){
  const cards=all('.reel-card',reelStage)
  const count=cards.length
  const capBox=$('.reel-caption',reelStage.parentElement)
+ const ambA=$('#reel-amb-a'),ambB=$('#reel-amb-b')
+ let ambToggle=false
  let followFocus=false
  const cardImgs=cards.map(el=>el.querySelector('img'))
  let pos=0,target=0,vel=0,velSmooth=0,dragging=false,locked=false,startX=0,startY=0,lastX=0,lastT=0,hovering=false,focused=false
- let activeIdx=-1,moved=false,cardW=360,step=396,driftAt=performance.now()
+ let activeIdx=-1,moved=false,cardW=480,step=360,driftAt=performance.now()
+ let tiltRX=0,tiltRY=0,tiltTX=0,tiltTY=0
  const mod=(n,m)=>((n%m)+m)%m
  function measureReel(){
-  const w=cards[0]?.offsetWidth||340
+  const w=cards[0]?.offsetWidth||440
   painted=NaN;cardW=w
-  step=w*(innerWidth<700?1.08:1.06)
+  const mob=innerWidth<700
+  const sliceVis=w*(mob?0.42:0.34)
+  const gap=mob?14:22
+  step=sliceVis+gap+90
  }
  function updateCaption(idx){
   if(idx===activeIdx)return
@@ -602,6 +626,12 @@ if(reelStage){
   activeIdx=idx
   const c=cards[idx]
   capBox.textContent=c.dataset.title
+  if(ambA&&ambB&&cardImgs[idx]){
+   ambToggle=!ambToggle
+   const next=ambToggle?ambA:ambB,prev=ambToggle?ambB:ambA
+   next.src=cardImgs[idx].getAttribute('src')
+   next.classList.add('is-on');prev.classList.remove('is-on')
+  }
   if(followFocus&&reelStage.contains(document.activeElement))c.focus({preventScroll:true})
   followFocus=false
   if(!first&&capBox&&!reduce.matches){
@@ -632,42 +662,71 @@ if(reelStage){
    pos+=(target-pos)*(reduce.matches?1:1-Math.pow(.89,dt/16.67))
    if(Math.abs(target-pos)<0.0008)pos=target
   }
-  if(painted===pos)return
-  painted=pos
+  tiltRX+=(tiltTX-tiltRX)*0.12
+  tiltRY+=(tiltTY-tiltRY)*0.12
+  const tiltMoving=Math.abs(tiltTX-tiltRX)>0.01||Math.abs(tiltTY-tiltRY)>0.01
   const instVel=pos-prevPos
   velSmooth+=(instVel-velSmooth)*.22
-  const skew=reduce.matches?0:Math.max(-2.4,Math.min(2.4,-velSmooth*8))
+  const skew=reduce.matches?0:Math.max(-3.8,Math.min(3.8,-velSmooth*11))
+  if(painted===pos&&!tiltMoving&&Math.abs(skew)<0.02)return
+  painted=pos
+  const mob=innerWidth<700
+  const gap=mob?14:22
+  const sliceVis=cardW*(mob?0.42:0.34)
+  const firstStep=cardW*0.5+gap+sliceVis*0.5
+  const outerStep=sliceVis+gap
+  const maxInsetX=mob?27:32
+  const isNight=dark()
   const half=count/2
+  const centerIdx=mod(Math.round(pos),count)
   for(let i=0;i<count;i++){
-   let d=mod(i-pos+half,count)-half
+   const d=mod(i-pos+half,count)-half
    const absD=Math.abs(d)
-   const focus=Math.exp(-(absD*absD)*1.05)
-   const scale=reduce.matches?(.92+.1*focus):(.83+.29*focus)
-   const tx=d*step*(0.96+0.06*(1-focus))
-   const ty=reduce.matches?0:(1-focus)*6
-   const ry=reduce.matches?0:Math.max(-2,Math.min(2,d))*-4
-   const op=Math.max(0.32,0.50+0.50*focus)
    const el=cards[i]
-   el.style.transform=`translate(-50%,-50%) perspective(1100px) translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotateY(${ry.toFixed(2)}deg) skewX(${skew.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+   if(absD>2.9){el.style.visibility='hidden';continue}
+   el.style.visibility='visible'
+   const sgn=Math.sign(d)
+   const tx=sgn*(Math.min(absD,1)*firstStep+Math.max(0,absD-1)*outerStep)
+   const focus=Math.exp(-(absD*absD)*2.15)
+   const insetX=(1-focus)*maxInsetX
+   const insetY=(1-focus)*5.5
+   const rad=12+4*focus
+   const scale=reduce.matches?(.92+.08*focus):(.90+.10*focus)
+   const op=Math.max(0.42,0.45+0.55*focus)
+   const isCenter=i===centerIdx&&absD<0.35
+   const tilt=isCenter&&!reduce.matches&&!dragging&&(Math.abs(tiltRX)>0.02||Math.abs(tiltRY)>0.02)
+    ?` perspective(1200px) rotateY(${tiltRY.toFixed(2)}deg) rotateX(${tiltRX.toFixed(2)}deg)`:''
+   el.style.clipPath=`inset(${insetY.toFixed(2)}% ${insetX.toFixed(2)}% ${insetY.toFixed(2)}% ${insetX.toFixed(2)}% round ${rad.toFixed(1)}px)`
+   el.style.transform=`translate(-50%,-50%) translate3d(${tx.toFixed(1)}px,0,0)${tilt} skewX(${skew.toFixed(2)}deg) scale(${scale.toFixed(3)})`
    el.style.opacity=op.toFixed(3)
    el.style.zIndex=String(Math.round(focus*100))
    const im=cardImgs[i]
-   if(im&&!reduce.matches){
-    const px=-Math.max(-2,Math.min(2,d))*18
-    const imScale=1.05+0.08*(1-focus)
-    im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(${imScale.toFixed(3)})`
+   if(im){
+    if(!reduce.matches){
+     const px=-Math.max(-2,Math.min(2,d))*28
+     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.1)`
+    }
+    im.style.filter=absD<0.08?'none':(isNight
+     ?`saturate(${(.30+.70*focus).toFixed(2)}) brightness(${(.56+.44*focus).toFixed(2)})`
+     :`saturate(${(.45+.55*focus).toFixed(2)}) brightness(${(.86+.14*focus).toFixed(2)})`)
    }
   }
-  updateCaption(mod(Math.round(pos),count))
+  updateCaption(centerIdx)
  }
  reelStage.addEventListener('dragstart',e=>e.preventDefault())
  reelStage.addEventListener('pointerdown',e=>{
   if(e.button!==0&&e.pointerType==='mouse')return
   dragging=true;locked=false;moved=false
+  tiltTX=0;tiltTY=0
   startX=lastX=e.clientX;startY=e.clientY;lastT=performance.now();vel=0
   driftAt=performance.now()
  })
  addEventListener('pointermove',e=>{
+  if(hovering&&!dragging&&!reduce.matches&&e.pointerType==='mouse'){
+   const r=reelStage.getBoundingClientRect()
+   tiltTY=((e.clientX-r.left)/r.width-0.5)*9
+   tiltTX=-((e.clientY-r.top)/r.height-0.5)*7
+  }
   if(!dragging)return
   const dx=e.clientX-startX,dy=e.clientY-startY
   if(!locked){
@@ -702,7 +761,7 @@ if(reelStage){
   driftAt=performance.now()
  },{passive:false})
  reelStage.addEventListener('pointerenter',()=>hovering=true)
- reelStage.addEventListener('pointerleave',()=>hovering=false)
+ reelStage.addEventListener('pointerleave',()=>{hovering=false;tiltTX=0;tiltTY=0})
  reelStage.parentElement.addEventListener('focusin',()=>focused=true)
  reelStage.parentElement.addEventListener('focusout',()=>focused=false)
  cards.forEach((el,i)=>el.addEventListener('click',e=>{
