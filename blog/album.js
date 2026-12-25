@@ -21,9 +21,22 @@
   if(running&&visible&&!document.hidden&&!view.open)timer=setTimeout(()=>step(1),6800)
  }
  function step(by){
-  index=(index+by+slides.length)%slides.length
+  const old=slides[index]
+  do {
+   index=(index+by+slides.length)%slides.length
+  } while(by && index!==slides.indexOf(old) && slides[index].complete && !slides[index].naturalWidth)
   const img=slides[index]
-  slides.forEach(x=>x.classList.toggle('current',x===img))
+  if(img!==old){
+   slides.forEach(x=>{
+    x.getAnimations().forEach(a=>a.cancel())
+    x.classList.toggle('previous',x===old)
+    x.classList.toggle('current',x===img)
+   })
+   if(!reduce.matches && !view.open){
+    img.animate([{opacity:0,transform:'scale(1.035)'},{opacity:1,offset:.68},{opacity:1,transform:'scale(1)'}],{duration:1120,easing:'cubic-bezier(.25,.55,.25,1)'})
+    caption.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{delay:240,duration:440,fill:'backwards'})
+   }
+  }
   caption.textContent=img.dataset.line
   photo.setAttribute('aria-label','放大图片，'+img.alt)
   if(view.open){
