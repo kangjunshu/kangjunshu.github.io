@@ -65,41 +65,43 @@ addEventListener('pagehide',()=>closeMenu(true))
   vctx.clearRect(0,0,w,h)
   const t=(Date.now()%60000)/1000,mobile=w<700,u=Math.min(w,h)
   const crest=X=>h*.50+u*(.10*Math.sin(t*.55+(X/w)*2.2)-.34*(X/w-.5))
-  const hues=['#7569ff','#3a86ff','#29d4ff','#63a8ff','#9aa6ff']
-  for(let k=0;k<5;k++){
-   const b=k/4,dy=(b-.5)*u*.32,hue=hues[k]
+  const hues=['#7569ff','#3a86ff','#45d4ff']
+  for(let k=0;k<3;k++){
+   const b=k/2,dy=(b-.5)*u*.18,hue=hues[k]
    const g=vctx.createLinearGradient(0,0,w,0)
    g.addColorStop(0,hue+'00')
-   g.addColorStop(.5+.22*Math.sin(t*.7+b*5.5),hue+'c8')
+   g.addColorStop(.5+.18*Math.sin(t*.6+b*4.2),hue+'a6')
    g.addColorStop(1,hue+'00')
    vctx.strokeStyle=g
-   for(let j=0;j<3;j++){
-    vctx.globalAlpha=mobile?.14:.11
-    vctx.lineWidth=u*(.014+.028*j)
+   for(let j=0;j<2;j++){
+    vctx.globalAlpha=mobile?.07:.055
+    vctx.lineWidth=u*(.024+.042*j)
     vctx.beginPath()
     for(let i=-1;i<=48;i++){
      const X=w*i/47
-     vctx.lineTo(X,crest(X)+dy*(.7+.2*Math.cos(i/12+t*.5))+u*.028*Math.sin(i/14+t*.75+b*4.5))
+     vctx.lineTo(X,crest(X)+dy*(.75+.2*Math.cos(i/12+t*.45))+u*.022*Math.sin(i/14+t*.65+b*3.8))
     }
     vctx.stroke()
    }
   }
-  const step=mobile?14:16,row=mobile?17:19,letters='010110Y0U101E01',flow=t*18
-  vctx.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
+  const step=mobile?20:24,row=mobile?22:26,letters='010110Y0U101E01',flow=t*14
+  vctx.font=(mobile?'10':'11.5')+'px ui-monospace,Menlo,monospace'
   vctx.textAlign='center';vctx.textBaseline='middle'
-  vctx.fillStyle='#c8f0ff'
+  vctx.fillStyle='#cfefff'
   for(let i=-1;i<w/step+1;i++){
    const X=i*step+(flow%step),f=X/w,base=crest(X)
-   const shift=.14*(base-crest(0))
-   for(let j=-Math.ceil(u*.18/row);j<h/row+Math.ceil(u*.18/row);j++){
+   const edgeX=Math.sin(Math.min(1,Math.max(0,f))*Math.PI)
+   if(edgeX<.06)continue
+   const shift=.12*(base-crest(0))
+   for(let j=-Math.ceil(u*.12/row);j<h/row+Math.ceil(u*.12/row);j++){
     const Y=j*row+shift
-    const fade=Math.exp(-(((Y-base)/(u*.22))**2))
-    if(fade<.08)continue
+    const fade=Math.exp(-(((Y-base)/(u*.095))**2))
+    if(fade<.12)continue
     const seed=(i-Math.floor(flow/step))*79+j*409
-    const strength=fade*(.42+.18*Math.sin(seed+t*1.6))
-    if(strength<.07)continue
-    vctx.globalAlpha=Math.min(.78,strength)
-    vctx.fillText(letters[Math.abs(seed+Math.floor(t*.5+f*3))%letters.length],X,Y)
+    const strength=fade*edgeX*(.20+.12*Math.sin(seed+t*1.4))
+    if(strength<.04)continue
+    vctx.globalAlpha=Math.min(.30,strength)
+    vctx.fillText(letters[Math.abs(seed+Math.floor(t*.42+f*3))%letters.length],X,Y)
    }
   }
   vctx.globalAlpha=1
@@ -117,6 +119,7 @@ addEventListener('pagehide',()=>closeMenu(true))
   stopBreeze()
   root.classList.remove('from-studio')
   veil?.classList.remove('is-active','incoming','outgoing')
+  $('#portfolio')?.classList.remove('is-veil-out')
  }
  function glide(out,url){
   if(!veil||reduce.matches||!veil.getAnimations){
@@ -127,6 +130,7 @@ addEventListener('pagehide',()=>closeMenu(true))
   startBreeze()
   veil.classList.remove('incoming','outgoing')
   veil.classList.add('is-active',out?'outgoing':'incoming')
+  if(out)$('#portfolio')?.classList.add('is-veil-out')
   const animation=veil.getAnimations().find(a=>a.animationName===(out?'veil-cover':'veil-reveal'))
   const done=()=>{
    if(out)location.assign(url)
@@ -706,11 +710,9 @@ if(reelStage){
   const w=cards[0]?.offsetWidth||440
   painted=NaN;cardW=w
   const mob=innerWidth<700
-  const gap=mob?14:20
-  const maxInsetX=mob?27:30
-  const outerScale=reduce.matches?0.86:0.82
-  const visOuterW=w*(1-maxInsetX*0.02)*outerScale
-  step=visOuterW+gap+90
+  const gap=mob?16:28
+  const outerScale=reduce.matches?0.88:0.84
+  step=w*outerScale+gap+60
  }
  function updateCaption(idx){
   if(idx===activeIdx)return
@@ -759,20 +761,19 @@ if(reelStage){
   const tiltMoving=Math.abs(tiltTX-tiltRX)>0.01||Math.abs(tiltTY-tiltRY)>0.01
   const stepVel=(pos-prevPos)*(16.67/Math.max(8,dt))*16
   if(!reduce.matches){
-   if(Math.abs(stepVel)>0.03)skewSmooth=Math.max(-6.5,Math.min(6.5,-stepVel*4.8))
+   if(Math.abs(stepVel)>0.03)skewSmooth=Math.max(-5.5,Math.min(5.5,-stepVel*4.2))
    else skewSmooth=Math.abs(skewSmooth)>0.02?skewSmooth*.84:0
   }else skewSmooth=0
   const skew=skewSmooth
   if(painted===pos&&!tiltMoving&&Math.abs(skew)<0.02)return
   painted=pos
   const mob=innerWidth<700
-  const gap=mob?14:20
-  const maxInsetX=mob?27:30
-  const outerScale=reduce.matches?0.86:0.82
-  const firstFocus=Math.exp(-2.15)
+  const gap=mob?16:28
+  const outerScale=reduce.matches?0.88:0.84
+  const firstFocus=Math.exp(-1.9)
   const firstScale=outerScale+(1-outerScale)*firstFocus
-  const visFirstW=cardW*(1-(1-firstFocus)*maxInsetX*0.02)*firstScale
-  const visOuterW=cardW*(1-maxInsetX*0.02)*outerScale
+  const visFirstW=cardW*firstScale
+  const visOuterW=cardW*outerScale
   const firstStep=cardW*0.5+gap+visFirstW*0.5
   const secondStep=visFirstW*0.5+gap+visOuterW*0.5
   const outerStep=visOuterW+gap
@@ -783,28 +784,24 @@ if(reelStage){
    const d=mod(i-pos+half,count)-half
    const absD=Math.abs(d)
    const el=cards[i]
-   if(absD>5.6){el.style.visibility='hidden';continue}
+   if(absD>3.5){el.style.visibility='hidden';continue}
    el.style.visibility='visible'
    const sgn=Math.sign(d)
    const tx=sgn*(absD<=1?absD*firstStep:absD<=2?firstStep+(absD-1)*secondStep:firstStep+secondStep+(absD-2)*outerStep)
-   const focus=Math.exp(-(absD*absD)*2.15)
-   const insetX=(1-focus)*maxInsetX
-   const insetY=(1-focus)*9.5
-   const rad=12+4*focus
+   const focus=Math.exp(-(absD*absD)*1.9)
    const scale=outerScale+(1-outerScale)*focus
-   const op=Math.max(0.36,0.36+0.64*focus)
+   const op=Math.max(0.42,0.42+0.58*focus)
    const isCenter=i===centerIdx&&absD<0.35
    const tilt=isCenter&&!reduce.matches&&!dragging&&(Math.abs(tiltRX)>0.02||Math.abs(tiltRY)>0.02)
     ?` perspective(1200px) rotateY(${tiltRY.toFixed(2)}deg) rotateX(${tiltRX.toFixed(2)}deg)`:''
-   el.style.clipPath=absD<0.015?'none':`inset(${insetY.toFixed(2)}% ${insetX.toFixed(2)}% ${insetY.toFixed(2)}% ${insetX.toFixed(2)}% round ${rad.toFixed(1)}px)`
    el.style.transform=`translate(-50%,-50%) translate3d(${tx.toFixed(1)}px,0,0)${tilt} skewX(${skew.toFixed(2)}deg) scale(${scale.toFixed(3)})`
    el.style.opacity=op.toFixed(3)
    el.style.zIndex=String(Math.round(focus*100))
    const im=cardImgs[i]
    if(im){
     if(!reduce.matches){
-     const px=-Math.max(-2,Math.min(2,d))*Math.min(26,cardW*0.052)
-     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.14)`
+     const px=-Math.max(-1.5,Math.min(1.5,d))*Math.min(14,cardW*0.032)
+     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.07)`
     }
     im.style.filter=absD<0.08?'none':(isNight
      ?`saturate(${(.30+.70*focus).toFixed(2)}) brightness(${(.56+.44*focus).toFixed(2)})`

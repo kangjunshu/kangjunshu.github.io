@@ -617,39 +617,48 @@ nav button,#close{
 
 
 #studio-veil{
- position:fixed;inset:-22% 0;z-index:999;pointer-events:none;visibility:hidden;overflow:hidden;
+ position:fixed;inset:-24% 0;z-index:999;pointer-events:none;visibility:hidden;overflow:hidden;
  background:
-  radial-gradient(ellipse 90% 55% at 22% 72%,#1d57b8 0%,transparent 64%),
-  radial-gradient(ellipse 85% 55% at 78% 28%,#1084b8 0%,transparent 60%),
-  #081326;
- -webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.6) 10%,#000 20%,#000 80%,rgba(0,0,0,.6) 90%,transparent 100%);
- mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.6) 10%,#000 20%,#000 80%,rgba(0,0,0,.6) 90%,transparent 100%)
+  radial-gradient(ellipse 86% 52% at 24% 70%,#1b4b99 0%,transparent 66%),
+  radial-gradient(ellipse 82% 50% at 78% 30%,#1478a8 0%,transparent 62%),
+  #0b1628;
+ -webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.32) 14%,#000 30%,#000 72%,rgba(0,0,0,.32) 88%,transparent 100%);
+ mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.32) 14%,#000 30%,#000 72%,rgba(0,0,0,.32) 88%,transparent 100%)
 }
 #studio-veil.is-active,html.from-studio #studio-veil{visibility:visible;pointer-events:auto}
 #studio-veil::before,#studio-veil::after{content:"";position:absolute;inset:0}
 #studio-veil::before{
  display:none;
  background:
-  radial-gradient(ellipse 64% 26% at 54% 48%,#a6ebffbb 0%,transparent 72%),
-  radial-gradient(ellipse 68% 36% at 72% 40%,#29bce6cc 0%,transparent 68%),
-  radial-gradient(ellipse 62% 38% at 32% 58%,#3c78f5d4 0%,transparent 70%),
-  radial-gradient(ellipse 52% 32% at 22% 40%,#6f62f299 0%,transparent 68%);
- filter:blur(22px);
- animation:prism-drift 2.4s ease-in-out infinite alternate;
+  radial-gradient(ellipse 66% 24% at 54% 48%,#b4ecff8a 0%,transparent 74%),
+  radial-gradient(ellipse 70% 34% at 74% 42%,#3abce899 0%,transparent 70%),
+  radial-gradient(ellipse 64% 36% at 30% 56%,#477ff0a6 0%,transparent 72%),
+  radial-gradient(ellipse 54% 30% at 20% 40%,#7c72f26b 0%,transparent 70%);
+ filter:blur(28px);
+ animation:prism-drift 3.4s ease-in-out infinite alternate;
  animation-delay:var(--prism-time,0s)
 }
 #studio-veil.is-active::before,html.from-studio #studio-veil::before{display:block}
-#studio-veil::after{background:radial-gradient(ellipse 75% 40% at 50% 50%,#e0f4ff26 0%,transparent 74%)}
+#studio-veil::after{background:radial-gradient(ellipse 72% 38% at 50% 50%,#e6f5ff1a 0%,transparent 76%)}
 #studio-veil .veil-breeze{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
-#studio-veil.outgoing{animation:veil-cover .42s cubic-bezier(.43,0,.19,1) both}
-#studio-veil.incoming{animation:veil-reveal .51s cubic-bezier(.45,0,.18,1) both}
-@keyframes veil-cover{from{transform:translate3d(0,86%,0)}to{transform:translate3d(0,0,0)}}
-@keyframes veil-reveal{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-86%,0)}}
-@keyframes prism-drift{from{transform:translate3d(-8%,9%,0) scale(1.18)}to{transform:translate3d(12%,-10%,0) scale(1.35)}}
+#studio-veil.outgoing{animation:veil-cover .78s cubic-bezier(.32,.72,0,1) both}
+#studio-veil.incoming{animation:veil-reveal .86s cubic-bezier(.22,1,.36,1) both}
+#portfolio.is-veil-out{transform:translate3d(0,-16px,0) scale(.992);opacity:.78;transition:transform .72s cubic-bezier(.32,.72,0,1),opacity .62s ease}
+@keyframes veil-cover{
+ 0%{transform:translate3d(0,96%,0);opacity:0}
+ 38%{opacity:1}
+ 100%{transform:translate3d(0,0,0);opacity:1}
+}
+@keyframes veil-reveal{
+ 0%{transform:translate3d(0,0,0);opacity:1}
+ 18%{transform:translate3d(0,-3%,0);opacity:1}
+ 100%{transform:translate3d(0,-96%,0);opacity:0}
+}
+@keyframes prism-drift{from{transform:translate3d(-6%,7%,0) scale(1.16)}to{transform:translate3d(9%,-8%,0) scale(1.30)}}
 @media(prefers-reduced-motion:reduce){#studio-veil{display:none}}
 
-/* Upgraded horizontal camera-shutter aperture carousel matching yuye-studio #works (compact height) */
-.reel-stage{--film-width:clamp(260px,33vw,460px);padding-block:clamp(14px,1.8vw,24px) clamp(8px,1vw,14px)}
+/* Upgraded horizontal uncropped 16:9 carousel with generous whitespace */
+.reel-stage{--film-width:clamp(260px,31vw,440px);padding-block:clamp(14px,1.8vw,22px) clamp(8px,1vw,14px)}
 .reel-amb{
  position:absolute;inset:-24px 0 -28px;z-index:0;pointer-events:none;overflow:hidden;
  -webkit-mask-image:radial-gradient(ellipse 46% 52% at 50% 50%,#000 0%,rgba(0,0,0,.45) 45%,transparent 80%);
@@ -659,15 +668,15 @@ nav button,#close{
  position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;
  filter:blur(56px) saturate(1.35);opacity:0;transition:opacity .7s ease;will-change:opacity;
 }
-.reel-amb-img.is-on{opacity:.16}
-[data-mode=dark] .reel-amb-img.is-on{opacity:.24}
+.reel-amb-img.is-on{opacity:.15}
+[data-mode=dark] .reel-amb-img.is-on{opacity:.22}
 .reel-viewport{position:relative;z-index:1}
 .reel-track{height:calc(var(--film-width) * .5625)}
 #film .reel-caption{margin:clamp(18px,2vw,24px) auto clamp(28px,3vw,40px)}
 .reel-card{
- border-radius:16px;
- clip-path:inset(0% 0% 0% 0% round 16px);
- will-change:transform,clip-path,opacity;
+ border-radius:14px;
+ overflow:hidden;
+ will-change:transform,opacity;
  transition:box-shadow .35s ease;
 }
 .reel-card.is-active{
@@ -686,7 +695,7 @@ nav button,#close{
  .reel-card.is-active::after{animation:reel-light .9s cubic-bezier(.22,.65,.32,1) both}
 }
 @media(max-width:700px){
- .reel-stage{--film-width:clamp(240px,70vw,304px);padding-block:10px 6px}
+ .reel-stage{--film-width:clamp(248px,72vw,310px);padding-block:10px 6px}
  .reel-amb{
   inset:-14px 0 -16px;
   -webkit-mask-image:radial-gradient(ellipse 62% 50% at 50% 50%,#000 0%,rgba(0,0,0,.45) 45%,transparent 80%);
