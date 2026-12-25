@@ -16,10 +16,10 @@
 
 | 范围 | 文件 | 说明 |
 | --- | --- | --- |
-| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `v=coast29`；顶栏 `#studio` 相机图标对齐其他图标尺寸，选集 1:1 移植 `yuye-studio` 的可见环境色光晕与速度斜切滑动，过渡采用抽象虹光光谱云 |
+| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`writing.html`、`yuye.css`、`yuye.js` | 主页 `coast30`，二级页 `coast29`；顶栏 `#studio` 相机图标对齐其他图标尺寸，选集取封面原色投影，相机双向流光 |
 | 媒体与校徽 | `beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`、`media/film-01~06.webp` | 4 枚透明底圆形校徽 + 6 张 1280px 16:9 短片封面（43–139 KB，均 <1 MB） |
 | 博客列表与栏目 | `blog/`、`categories/`、`tags/`、`wiki/`、`archives/` | 沿用 Stellar 主题规范；右栏 `海边来信` 无外链，左侧 `欢迎` 已精简 |
-| 博客共用脚本样式 | `dial.js`、`extras.css` | `v=2512f`；电台、五栏指示器、右栏 `索引` 单层高度动画与三段 `海边来信` |
+| 博客共用脚本样式 | `dial.js`、`extras.css` | 博客首页样式 `2512g`，其余 `2512f`；电台、五栏指示器、右栏 `索引` 单层高度动画与三段 `海边来信` |
 | 正文与检索 | 各文章路径、`search.json` | 仅改文章时须保留 `</article>` 后评论区 |
 | 评论与部署 | `guestbook.js`、`waline.js`、`waline.css`、`api/comment.js`、`vercel.json`、`package.json` | PostgreSQL `yuye_messages`，勿传密钥到前端 |
 
@@ -32,7 +32,9 @@
 - 开场两幕保留现有画布、色彩与时长。到达主页后，向下滚动直接进入正常阅读，惯性事件不能不断延长锁定。验证时鼠标停在同一处连续滚动两幕，继续下滚。页尾仍须重新起手并越过阈值才能进入博客。
 - 只在 `#hero h1` 恢复上一版 DM / Body 的中文排印，英文沿用 Tall。勿用全局字重修正一个字标。
 - 求学、工具、影像、采编共用 `summary + .inside`，收起只显示标题。不要在动画中切换预览行或改为绝对定位。检查两个方向、移动端堆叠和收起前后的实际边界。
-- 首页与二级页共用 `coast29`。顶栏深浅色按钮左侧 `#studio` 圆形器材入口图标统一为 `19px / stroke-width: 1.5`，使用独立 `#studio-veil-canvas` 实现白转黑/黑转黑平滑色桥与抽象虹光光谱云过渡，并在从 `yuye-studio` 返回时（`?from=studio#portfolio`）直达 `#portfolio` 接续虹光散开；`pageshow` 仅在 `e.persisted` 时重置入场状态。六部短片轮播 1:1 移植副页水平光圈快门动画、主题自适应 `.reel-amb` 环境色光晕（浅色 `.18` / 深色 `.24`，收束贴合主片）、速度驱动斜切滑动（`skewX` ±6.5°）与片内视差；字体、抽屉、开场两幕与博客过渡均维持原状。
+- 相机入口对应独立仓库 `yuye-studio`。主站 coast30 与器材页 v12 共用同一深蓝过渡帧，CSS 只变换透明度与位置。返回地址 `?from=studio#portfolio` 入场后清理参数。手势阈值不动，减少动态效果时直达。修改时同时核对两个源站和浏览器返回。
+- 选集保留六部短片，封面受 clip-path 裁切，投影放在独立的 .reel-amb 内，随封面原图交叉淡化，禁止把亮线加回去。
+- 博客欢迎与关于页分别按站主提供的十九岁、十八岁两个文本维护。修改自序要同步 search.json。电台出处与换台按钮共用网格底行。主页改版手记的四级标题保留中文 id，目录 href 按 Stellar 的 encodeURI 规则编码。
 - 博客首页「欢迎」及电台出处用纯文字，保留调频和换台。右侧索引只对外层内容高度做动画，反向时取当前高度。边框沿用 Stellar 中性色，键盘焦点要可见。共用资源的查询版本须在所有引用它们的页面同步更新，文章正文不变。
 - 回归时在桌面、手机连续切换创作和往来，核对末帧、快速反向、减少动态效果、返回定位。不要向线上评论区写测试数据。
 

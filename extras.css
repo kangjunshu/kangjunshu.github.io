@@ -327,3 +327,11 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 #rightbar-region .harbour-fold .harbour a:hover,#rightbar-region .harbour-fold .harbour a:focus-visible{
  background:var(--theme-a10);color:var(--text)
 }
+
+/* Keep the source and the station switch in the layout, including at large text sizes. */
+.site-shell .dial{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px}
+.site-shell .dial :is(.station,input,q){grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.site-shell .dial .station{flex-wrap:wrap}
+.site-shell .dial .source-title{float:none;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+.site-shell .dial button{position:static;white-space:nowrap}
+#rightbar-region .coastnote{background:var(--card,transparent);border:1px solid var(--block-border,color-mix(in srgb,var(--text-p1) 10%,transparent))}

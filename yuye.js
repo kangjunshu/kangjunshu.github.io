@@ -50,165 +50,49 @@ addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(dlg.open)closeMenu(true);openMenu(true)}
 })
 addEventListener('pagehide',()=>closeMenu(true))
-const studioLink=$('#studio'),studioVeil=$('#studio-veil'),studioCanvas=$('#studio-veil-canvas'),studioCtx=studioCanvas?studioCanvas.getContext('2d'):null
-let studioLeaving=false,studioVeilRAF=0
-const sClamp=v=>v<0?0:v>1?1:v
-const sSmooth=v=>{const t=sClamp(v);return t*t*(3-2*t)}
-const sMix=(a,b,t)=>[Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)]
-function sBridge(src,dst,t){
- const u=sSmooth(t),srcDark=(src[0]+src[1]+src[2])<360,dstDark=(dst[0]+dst[1]+dst[2])<360
- if(!srcDark&&dstDark){
-  if(u<.32)return sMix(src,[200,220,242],u/.32)
-  if(u<.70)return sMix([200,220,242],[21,34,56],(u-.32)/.38)
-  return sMix([21,34,56],dst,(u-.70)/.30)
- }
- if(srcDark&&dstDark){
-  if(u<.5)return sMix(src,[13,19,29],u/.5)
-  return sMix([13,19,29],dst,(u-.5)/.5)
- }
- return sMix(src,dst,u)
-}
-function sizeStudioVeil(){
- if(!studioCanvas||!studioCtx)return{w:0,h:0}
- const dpr=Math.min(devicePixelRatio||1,1.5),w=innerWidth,h=innerHeight
- const tw=Math.round(w*dpr),th=Math.round(h*dpr)
- if(studioCanvas.width!==tw||studioCanvas.height!==th){studioCanvas.width=tw;studioCanvas.height=th}
- studioCtx.setTransform(dpr,0,0,dpr,0,0)
- return{w,h}
-}
-function clearStudioVeil(){
- if(studioVeilRAF){cancelAnimationFrame(studioVeilRAF);studioVeilRAF=0}
- if(studioCtx&&studioCanvas){studioCtx.setTransform(1,0,0,1,0,0);studioCtx.clearRect(0,0,studioCanvas.width,studioCanvas.height)}
-}
-function drawPrismCloud(ctx,w,h,cx,cy,scale,alpha,phase,lightTone){
- if(alpha<=.004)return
- const isLight=lightTone>.5,mobile=w<700
- const spanW=Math.min(w*(mobile?.92:.78),760)*scale
- const spanH=Math.min(h*(mobile?.22:.24),210)*scale
- const palette=['#475aff','#3986ff','#04c6fa','#36e7c0','#ffcd61','#ff8198','#ac6bff','#475aff']
- const stops=ctx.createLinearGradient(cx-spanW*.5,cy,cx+spanW*.5,cy)
- const offset=(.98-.09*phase+100)%1*7
- for(let i=0;i<=40;i++){
-  const n=(i/40*4.8+offset)%7,k=Math.floor(n),f=n-k
-  const rgb=[1,3,5].map(j=>{
-   const a=parseInt(palette[k].slice(j,j+2),16),b=parseInt(palette[k+1].slice(j,j+2),16)
-   return Math.round(a+(b-a)*f)
-  })
-  const edgeFade=Math.pow(Math.sin((i/40)*Math.PI),1.6)
-  stops.addColorStop(i/40,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${edgeFade.toFixed(3)})`)
- }
- const N=mobile?42:64,pts=[]
- for(let j=0;j<=N;j++){
-  const u=j/N,env=Math.pow(Math.sin(u*Math.PI),1.35)
-  const v=u*5.2-phase*2.1
-  const y=cy+(.18*Math.sin(v)+.08*Math.sin(v*1.55+phase*1.1))*spanH*env
-  const sp=.52*spanH*env*(.46+.54*Math.cos(3.4*u-phase*1.55+.35))
-  const bend=.14*spanH*env*Math.sin(v+phase*.8)
-  pts.push([cx+(u-.5)*spanW,y,sp,bend,env])
- }
- const trace=(a,lw,col,al)=>{
-  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.globalAlpha=al;ctx.beginPath()
-  for(let i=0;i<pts.length;i++){
-   const [X,Y,S,B]=pts[i]
-   const yy=Y+a*S+B*(1-a*a)
-   if(i===0)ctx.moveTo(X,yy);else ctx.lineTo(X,yy)
-  }
-  ctx.stroke()
- }
- ctx.save();ctx.lineCap='round';ctx.lineJoin='round'
- // 8 layered soft atmospheric rainbow halo passes
- for(let j=8;j>=1;j--){
-  trace(0,spanH*j*.095,stops,alpha*(isLight?.046:.058)*(1-j*.085))
- }
- // 38 silky translucent fiber strands
- const strands=38
- for(let i=0;i<=strands;i++){
-  const a=i/strands*2-1
-  const wStr=(isLight?1.05:1.15)+i%4*.22
-  trace(a,wStr,stops,alpha*(isLight?.26:.34)*(.42+.58*(1-a*a))*(.72+.28*Math.cos(5.2*a-phase*2.6)))
- }
- // 3 shimmering white silk filaments through core
- for(let j=0;j<3;j++){
-  const a=.78*Math.sin(phase*1.9+j*2.09)
-  const wGrad=ctx.createLinearGradient(cx-spanW*.5,cy,cx+spanW*.5,cy)
-  wGrad.addColorStop(0,'rgba(255,255,255,0)')
-  wGrad.addColorStop(.5,`rgba(255,255,255,${(alpha*(isLight?.52:.72)).toFixed(3)})`)
-  wGrad.addColorStop(1,'rgba(255,255,255,0)')
-  trace(a,1.25,wGrad,1)
- }
- ctx.restore()
-}
-if(studioLink){
- studioLink.addEventListener('click',e=>{
-  if(studioLeaving||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-  e.preventDefault()
-  studioLeaving=true
-  const isNight=dark(),targetUrl=`https://kangjunshu.github.io/yuye-studio/?from=home&homeMode=${isNight?'dark':'light'}`
-  if(reduce.matches||!studioVeil||!studioCanvas||!studioCtx){location.assign(targetUrl);return}
-  clearStudioVeil()
-  const srcRGB=isNight?[20,22,25]:[255,255,255],dstRGB=[5,6,8]
-  const dur=isNight?480:560,t0=performance.now()
-  studioVeil.classList.add('is-active')
-  $('#portfolio')?.classList.add('is-studio-leaving')
-  const step=now=>{
-   const u=sClamp((now-t0)/dur),{w,h}=sizeStudioVeil()
-   const rgb=sBridge(srcRGB,dstRGB,u)
-   const bgA=sSmooth(u/.45)
-   studioCtx.clearRect(0,0,w,h)
-   if(bgA>.004){studioCtx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${bgA.toFixed(3)})`;studioCtx.fillRect(0,0,w,h)}
-   const lightTone=(rgb[0]+rgb[1]+rgb[2])/765
-   const cloudA=Math.sin(u*Math.PI)*.92
-   drawPrismCloud(studioCtx,w,h,w*.5,h*.5,.88+u*.22,cloudA,u*2.8,lightTone)
-   if(u<1)studioVeilRAF=requestAnimationFrame(step)
-   else location.assign(targetUrl)
-  }
-  studioVeilRAF=requestAnimationFrame(step)
- })
-}
-if(root.classList.contains('from-studio')&&studioVeil&&studioCanvas&&studioCtx){
- try{history.replaceState(null,'','#portfolio')}catch{}
- root.classList.add('free')
- const arrTarget=$('#portfolio')
- arrTarget?.classList.add('is-studio-arriving')
- studioVeil.classList.add('is-active','is-clearing')
- requestAnimationFrame(()=>{scrollTo({top:arrTarget?.offsetTop||0,behavior:'instant'});sync?.()})
- if(reduce.matches){
-  root.classList.remove('from-studio');studioVeil.classList.remove('is-active','is-clearing');arrTarget?.classList.remove('is-studio-arriving')
- }else{
-  const rgb=dark()?[20,22,25]:[255,255,255],lightTone=dark()?0:1
-  const holdMs=180,fadeMs=500,total=holdMs+fadeMs,t0=performance.now()
-  let revealed=false
-  const stepIn=now=>{
-   const elapsed=now-t0,u=sClamp(elapsed/total)
-   const d=elapsed<=holdMs?0:sClamp((elapsed-holdMs)/fadeMs)
-   const {w,h}=sizeStudioVeil()
-   const bgA=1-sSmooth(d)
-   studioCtx.clearRect(0,0,w,h)
-   if(bgA>.004){studioCtx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${bgA.toFixed(3)})`;studioCtx.fillRect(0,0,w,h)}
-   const cloudScale=1+.22*sSmooth(d),cloudY=h*.5-18*sSmooth(d),cloudA=1-sSmooth(d)
-   drawPrismCloud(studioCtx,w,h,w*.5,cloudY,cloudScale,cloudA,2.2+u*2.6,lightTone)
-   if(!revealed&&elapsed>=holdMs){revealed=true;arrTarget?.classList.add('is-in')}
-   if(elapsed<total)studioVeilRAF=requestAnimationFrame(stepIn)
-   else{
-    clearStudioVeil()
-    root.classList.remove('from-studio')
-    studioVeil.classList.remove('is-active','is-clearing')
-    arrTarget?.classList.remove('is-studio-arriving','is-in')
-   }
-  }
-  studioVeilRAF=requestAnimationFrame(stepIn)
- }
-}
-addEventListener('pageshow',e=>{
- studioLeaving=false
- $('#portfolio')?.classList.remove('is-studio-leaving')
- if(e.persisted){
-  clearStudioVeil()
+{
+ const veil=$('#studio-veil'),link=$('#studio')
+
+ function resetVeil(){
   root.classList.remove('from-studio')
-  studioVeil?.classList.remove('is-active','is-clearing')
-  $('#portfolio')?.classList.remove('is-studio-arriving','is-in')
+  veil?.classList.remove('is-active','incoming','outgoing')
  }
-})
+ function glide(out,url){
+  if(!veil||reduce.matches||!veil.getAnimations){
+   resetVeil()
+   if(out)location.assign(url)
+   return
+  }
+  veil.classList.remove('incoming','outgoing')
+  veil.classList.add('is-active',out?'outgoing':'incoming')
+  const animation=veil.getAnimations().find(a=>a.animationName===(out?'veil-cover':'veil-reveal'))
+  const done=()=>{
+   if(out)location.assign(url)
+   else if(!veil.classList.contains('outgoing'))resetVeil()
+  }
+  if(animation)animation.finished.then(done,()=>{if(out)done()})
+  else done()
+ }
+
+ link?.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  if(veil?.classList.contains('outgoing'))return
+  const dest=new URL(link.href)
+  dest.searchParams.set('homeMode',dark()?'dark':'light')
+  glide(true,dest.href)
+ })
+ if(root.classList.contains('from-studio')){
+  history.replaceState(null,'',location.pathname+'#portfolio')
+  root.classList.add('free')
+  requestAnimationFrame(()=>{
+   scrollTo({top:$('#portfolio').offsetTop,behavior:'instant'})
+   sync()
+   glide(false)
+  })
+ }
+ addEventListener('pageshow',e=>{if(e.persisted)resetVeil()})
+}
 if($('#list')){
  const tabs=all('[data-filter]')
  function choose(){
@@ -416,7 +300,7 @@ function sync(){
  frame.style.borderRadius=edge+'px '+edge+'px 0 0'
  $('header').style.opacity=ease((p-1.56)/.44)*(1-ease(end*3))
  $('header').inert=end>.3
- if(inside&&end<.985&&location.hash==="#blog"&&!backing){if(history.state?.direct){history.replaceState(null,'','#portfolio');undo()}else{backing=true;history.back()}}
+ if(inside&&end<.985&&location.hash==="#blog"&&!backing){if(history.state?.direct){history.replaceState(null,'',location.pathname+'#portfolio');undo()}else{backing=true;history.back()}}
  if(end>.997&&!turning&&!inside&&!restoring&&!leaving&&!dlg.open){
    if(frame.classList.contains('ready')){clearTimeout(navTimer);handover()}
    else if(!waiting){waiting=true;navTimer=setTimeout(()=>{waiting=false;handover()},1800)}
@@ -759,7 +643,7 @@ if(reelStage){
   const w=cards[0]?.offsetWidth||440
   painted=NaN;cardW=w
   const mob=innerWidth<700
-  const sliceVis=w*(mob?0.42:0.34)
+  const sliceVis=w*(mob?0.48:0.40)
   const gap=mob?14:22
   step=sliceVis+gap+90
  }
@@ -818,10 +702,10 @@ if(reelStage){
   painted=pos
   const mob=innerWidth<700
   const gap=mob?14:22
-  const sliceVis=cardW*(mob?0.42:0.34)
+  const sliceVis=cardW*(mob?0.48:0.40)
   const firstStep=cardW*0.5+gap+sliceVis*0.5
   const outerStep=sliceVis+gap
-  const maxInsetX=mob?27:32
+  const maxInsetX=mob?26:30
   const isNight=dark()
   const half=count/2
   const centerIdx=mod(Math.round(pos),count)
@@ -835,7 +719,7 @@ if(reelStage){
    const tx=sgn*(Math.min(absD,1)*firstStep+Math.max(0,absD-1)*outerStep)
    const focus=Math.exp(-(absD*absD)*2.15)
    const insetX=(1-focus)*maxInsetX
-   const insetY=(1-focus)*9.5
+   const insetY=(1-focus)*6
    const rad=12+4*focus
    const scale=reduce.matches?(.86+.14*focus):(.82+.18*focus)
    const op=Math.max(0.36,0.36+0.64*focus)
@@ -849,8 +733,8 @@ if(reelStage){
    const im=cardImgs[i]
    if(im){
     if(!reduce.matches){
-     const px=-Math.max(-2,Math.min(2,d))*34
-     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.12)`
+     const px=-Math.max(-2,Math.min(2,d))*12
+     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.05)`
     }
     im.style.filter=absD<0.08?'none':(isNight
      ?`saturate(${(.30+.70*focus).toFixed(2)}) brightness(${(.56+.44*focus).toFixed(2)})`
