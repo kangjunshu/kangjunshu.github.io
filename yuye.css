@@ -452,7 +452,7 @@ header::before{
 #portfolio #print .media-meta small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #portfolio #print .media-row .icon{width:15px;height:15px;color:var(--blue);flex:none;transition:transform .25s}
 #portfolio #print .media-row:hover .icon{transform:translate(3px,-2px)}
-#portfolio .files .media-note{display:flex;align-items:center;justify-content:space-between;padding:13px 0 15px;font-size:13px;color:var(--muted);border-top:0}
+#portfolio .files .media-note{display:flex;align-items:center;justify-content:flex-end;padding:13px 0 15px;font-size:13px;color:var(--muted);border-top:0}
 #portfolio #print .media-note a{display:inline-flex;align-items:center;gap:4px;margin:0;color:var(--accent);font-size:13px}
 #portfolio #print .media-note svg{width:14px;height:14px}
 
@@ -617,45 +617,68 @@ nav button,#close{
 
 
 #studio-veil{
- position:fixed;inset:-24% 0;z-index:999;pointer-events:none;visibility:hidden;overflow:hidden;
- background:
-  radial-gradient(ellipse 86% 52% at 24% 70%,#1b4b99 0%,transparent 66%),
-  radial-gradient(ellipse 82% 50% at 78% 30%,#1478a8 0%,transparent 62%),
-  #0b1628;
- -webkit-mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.32) 14%,#000 30%,#000 72%,rgba(0,0,0,.32) 88%,transparent 100%);
- mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.32) 14%,#000 30%,#000 72%,rgba(0,0,0,.32) 88%,transparent 100%)
+ position:fixed;inset:0;z-index:999;pointer-events:none;visibility:hidden;
+ background:#0a0c10;will-change:transform
 }
 #studio-veil.is-active,html.from-studio #studio-veil{visibility:visible;pointer-events:auto}
-#studio-veil::before,#studio-veil::after{content:"";position:absolute;inset:0}
-#studio-veil::before{
- display:none;
- background:
-  radial-gradient(ellipse 66% 24% at 54% 48%,#b4ecff8a 0%,transparent 74%),
-  radial-gradient(ellipse 70% 34% at 74% 42%,#3abce899 0%,transparent 70%),
-  radial-gradient(ellipse 64% 36% at 30% 56%,#477ff0a6 0%,transparent 72%),
-  radial-gradient(ellipse 54% 30% at 20% 40%,#7c72f26b 0%,transparent 70%);
- filter:blur(28px);
- animation:prism-drift 3.4s ease-in-out infinite alternate;
- animation-delay:var(--prism-time,0s)
-}
-#studio-veil.is-active::before,html.from-studio #studio-veil::before{display:block}
-#studio-veil::after{background:radial-gradient(ellipse 72% 38% at 50% 50%,#e6f5ff1a 0%,transparent 76%)}
-#studio-veil .veil-breeze{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
-#studio-veil.outgoing{animation:veil-cover .78s cubic-bezier(.32,.72,0,1) both}
-#studio-veil.incoming{animation:veil-reveal .86s cubic-bezier(.22,1,.36,1) both}
-#portfolio.is-veil-out{transform:translate3d(0,-16px,0) scale(.992);opacity:.78;transition:transform .72s cubic-bezier(.32,.72,0,1),opacity .62s ease}
+#studio-veil.outgoing{animation:veil-cover .62s cubic-bezier(.76,0,.24,1) both}
+#studio-veil.incoming{animation:veil-reveal .68s cubic-bezier(.76,0,.24,1) both}
+#portfolio.is-veil-out{transform:translate3d(0,-18px,0);opacity:.72;transition:transform .62s cubic-bezier(.76,0,.24,1),opacity .52s ease}
 @keyframes veil-cover{
- 0%{transform:translate3d(0,96%,0);opacity:0}
- 38%{opacity:1}
- 100%{transform:translate3d(0,0,0);opacity:1}
+ from{transform:translate3d(0,100%,0)}
+ to{transform:translate3d(0,0,0)}
 }
 @keyframes veil-reveal{
- 0%{transform:translate3d(0,0,0);opacity:1}
- 18%{transform:translate3d(0,-3%,0);opacity:1}
- 100%{transform:translate3d(0,-96%,0);opacity:0}
+ from{transform:translate3d(0,0,0)}
+ to{transform:translate3d(0,-100%,0)}
 }
-@keyframes prism-drift{from{transform:translate3d(-6%,7%,0) scale(1.16)}to{transform:translate3d(9%,-8%,0) scale(1.30)}}
 @media(prefers-reduced-motion:reduce){#studio-veil{display:none}}
+
+/* === coast35: stacked always-open about cards (no school emblems) === */
+.about-stack{display:grid;gap:16px}
+.about-card{
+ border:1px solid var(--line);border-radius:16px;padding:22px 24px 24px;
+ background:var(--surface)
+}
+.about-head{
+ display:flex;align-items:center;justify-content:flex-start;gap:11px;
+ margin:0 0 18px;font-size:17px;font-weight:500;line-height:1.4;color:var(--ink)
+}
+.about-head .cat-icon{
+ width:19px;height:19px;color:var(--muted);flex:none;stroke-width:1.5;fill:none
+}
+.about-card .schools{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:18px 28px;margin:0;align-items:start
+}
+.about-card .schools p{font-size:15px;line-height:1.5;color:var(--ink)}
+.about-card .schools small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.about-card .tools{
+ list-style:none;display:flex;flex-wrap:wrap;gap:9px;margin:0
+}
+.about-card .tools li{
+ display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+ border:1px solid var(--line);background:var(--paper);color:var(--ink);
+ font-size:12.5px;font-weight:400;line-height:1.35;white-space:nowrap;flex:none;
+ transition:border-color .2s,background .2s
+}
+[data-mode=dark] .about-card .tools li{background:color-mix(in srgb,var(--soft) 84%,var(--paper))}
+.about-card .tools li:hover{border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.about-card .tools li svg{
+ width:14px;height:14px;flex:none;color:var(--ink);opacity:.86;border-radius:0;transform:none
+}
+@media(max-width:700px){
+ .about-stack{gap:12px}
+ .about-card{padding:18px 17px 20px;border-radius:14px}
+ .about-head{font-size:16px;margin-bottom:14px}
+ .about-card .schools{grid-template-columns:1fr;gap:14px}
+ .about-card .tools{display:flex;flex-wrap:wrap;gap:8px}
+ .about-card .tools li{flex-direction:row;font-size:12.5px;white-space:nowrap}
+ .about-card .tools li svg{width:14px;height:14px}
+}
+@media(max-width:365px){
+ .about-card .tools li{font-size:12px}
+}
 
 /* Upgraded horizontal uncropped 16:9 carousel with generous whitespace */
 .reel-stage{--film-width:clamp(260px,31vw,440px);padding-block:clamp(14px,1.8vw,22px) clamp(8px,1vw,14px)}

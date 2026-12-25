@@ -51,72 +51,8 @@ addEventListener('keydown',e=>{
 })
 addEventListener('pagehide',()=>closeMenu(true))
 {
- const veil=$('#studio-veil'),link=$('#studio')
- const vc=veil?.querySelector('.veil-breeze'),vctx=vc?.getContext('2d')
- let vraf=0
-
- function paintVeil(){
-  if(!veil||!vc||!vctx)return
-  const w=veil.offsetWidth||innerWidth,h=veil.offsetHeight||innerHeight
-  const dpr=Math.min(devicePixelRatio||1,1.35)
-  const tw=Math.round(w*dpr),th=Math.round(h*dpr)
-  if(vc.width!==tw||vc.height!==th){vc.width=tw;vc.height=th}
-  vctx.setTransform(dpr,0,0,dpr,0,0)
-  vctx.clearRect(0,0,w,h)
-  const t=(Date.now()%60000)/1000,mobile=w<700,u=Math.min(w,h)
-  const crest=X=>h*.50+u*(.10*Math.sin(t*.55+(X/w)*2.2)-.34*(X/w-.5))
-  const hues=['#7569ff','#3a86ff','#45d4ff']
-  for(let k=0;k<3;k++){
-   const b=k/2,dy=(b-.5)*u*.18,hue=hues[k]
-   const g=vctx.createLinearGradient(0,0,w,0)
-   g.addColorStop(0,hue+'00')
-   g.addColorStop(.5+.18*Math.sin(t*.6+b*4.2),hue+'a6')
-   g.addColorStop(1,hue+'00')
-   vctx.strokeStyle=g
-   for(let j=0;j<2;j++){
-    vctx.globalAlpha=mobile?.07:.055
-    vctx.lineWidth=u*(.024+.042*j)
-    vctx.beginPath()
-    for(let i=-1;i<=48;i++){
-     const X=w*i/47
-     vctx.lineTo(X,crest(X)+dy*(.75+.2*Math.cos(i/12+t*.45))+u*.022*Math.sin(i/14+t*.65+b*3.8))
-    }
-    vctx.stroke()
-   }
-  }
-  const step=mobile?20:24,row=mobile?22:26,letters='010110Y0U101E01',flow=t*14
-  vctx.font=(mobile?'10':'11.5')+'px ui-monospace,Menlo,monospace'
-  vctx.textAlign='center';vctx.textBaseline='middle'
-  vctx.fillStyle='#cfefff'
-  for(let i=-1;i<w/step+1;i++){
-   const X=i*step+(flow%step),f=X/w,base=crest(X)
-   const edgeX=Math.sin(Math.min(1,Math.max(0,f))*Math.PI)
-   if(edgeX<.06)continue
-   const shift=.12*(base-crest(0))
-   for(let j=-Math.ceil(u*.12/row);j<h/row+Math.ceil(u*.12/row);j++){
-    const Y=j*row+shift
-    const fade=Math.exp(-(((Y-base)/(u*.095))**2))
-    if(fade<.12)continue
-    const seed=(i-Math.floor(flow/step))*79+j*409
-    const strength=fade*edgeX*(.20+.12*Math.sin(seed+t*1.4))
-    if(strength<.04)continue
-    vctx.globalAlpha=Math.min(.30,strength)
-    vctx.fillText(letters[Math.abs(seed+Math.floor(t*.42+f*3))%letters.length],X,Y)
-   }
-  }
-  vctx.globalAlpha=1
- }
- function startBreeze(){
-  if(vraf||!vctx||reduce.matches)return
-  const loop=()=>{paintVeil();vraf=requestAnimationFrame(loop)}
-  paintVeil();vraf=requestAnimationFrame(loop)
- }
- function stopBreeze(){
-  if(vraf){cancelAnimationFrame(vraf);vraf=0}
-  if(vctx&&vc){vctx.setTransform(1,0,0,1,0,0);vctx.clearRect(0,0,vc.width,vc.height)}
- }
+ const veil=$('#studio-veil'),studioLinks=all('[data-studio-link]')
  function resetVeil(){
-  stopBreeze()
   root.classList.remove('from-studio')
   veil?.classList.remove('is-active','incoming','outgoing')
   $('#portfolio')?.classList.remove('is-veil-out')
@@ -127,7 +63,6 @@ addEventListener('pagehide',()=>closeMenu(true))
    if(out)location.assign(url)
    return
   }
-  startBreeze()
   veil.classList.remove('incoming','outgoing')
   veil.classList.add('is-active',out?'outgoing':'incoming')
   if(out)$('#portfolio')?.classList.add('is-veil-out')
@@ -140,16 +75,15 @@ addEventListener('pagehide',()=>closeMenu(true))
   else done()
  }
 
- link?.addEventListener('click',e=>{
+ studioLinks.forEach(a=>a.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   e.preventDefault()
   if(veil?.classList.contains('outgoing'))return
-  const dest=new URL(link.href)
+  const dest=new URL(a.href)
   dest.searchParams.set('homeMode',dark()?'dark':'light')
   glide(true,dest.href)
- })
+ }))
  if(root.classList.contains('from-studio')){
-  startBreeze()
   history.replaceState(null,'',location.pathname+'#portfolio')
   root.classList.add('free')
   requestAnimationFrame(()=>{
