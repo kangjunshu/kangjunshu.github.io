@@ -635,7 +635,7 @@ nav button,#close{
 @media(prefers-reduced-motion:reduce){#studio-veil{display:none}}
 
 /* === coast35: stacked always-open about cards (no school emblems) === */
-.about-stack{display:grid;gap:16px}
+.about-stack{display:grid;gap:24px}
 .about-card{
  border:1px solid var(--line);border-radius:16px;padding:22px 24px 24px;
  background:var(--surface)
@@ -668,7 +668,7 @@ nav button,#close{
  width:14px;height:14px;flex:none;color:var(--ink);opacity:.86;border-radius:0;transform:none
 }
 @media(max-width:700px){
- .about-stack{gap:12px}
+ .about-stack{gap:18px}
  .about-card{padding:18px 17px 20px;border-radius:14px}
  .about-head{font-size:16px;margin-bottom:14px}
  .about-card .schools{grid-template-columns:1fr;gap:14px}
