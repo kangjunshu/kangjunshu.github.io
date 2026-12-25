@@ -643,9 +643,11 @@ if(reelStage){
   const w=cards[0]?.offsetWidth||440
   painted=NaN;cardW=w
   const mob=innerWidth<700
-  const sliceVis=w*(mob?0.48:0.40)
-  const gap=mob?14:22
-  step=sliceVis+gap+90
+  const gap=mob?14:20
+  const maxInsetX=mob?27:30
+  const outerScale=reduce.matches?0.86:0.82
+  const visOuterW=w*(1-maxInsetX*0.02)*outerScale
+  step=visOuterW+gap+90
  }
  function updateCaption(idx){
   if(idx===activeIdx)return
@@ -701,11 +703,16 @@ if(reelStage){
   if(painted===pos&&!tiltMoving&&Math.abs(skew)<0.02)return
   painted=pos
   const mob=innerWidth<700
-  const gap=mob?14:22
-  const sliceVis=cardW*(mob?0.48:0.40)
-  const firstStep=cardW*0.5+gap+sliceVis*0.5
-  const outerStep=sliceVis+gap
-  const maxInsetX=mob?26:30
+  const gap=mob?14:20
+  const maxInsetX=mob?27:30
+  const outerScale=reduce.matches?0.86:0.82
+  const firstFocus=Math.exp(-2.15)
+  const firstScale=outerScale+(1-outerScale)*firstFocus
+  const visFirstW=cardW*(1-(1-firstFocus)*maxInsetX*0.02)*firstScale
+  const visOuterW=cardW*(1-maxInsetX*0.02)*outerScale
+  const firstStep=cardW*0.5+gap+visFirstW*0.5
+  const secondStep=visFirstW*0.5+gap+visOuterW*0.5
+  const outerStep=visOuterW+gap
   const isNight=dark()
   const half=count/2
   const centerIdx=mod(Math.round(pos),count)
@@ -713,28 +720,28 @@ if(reelStage){
    const d=mod(i-pos+half,count)-half
    const absD=Math.abs(d)
    const el=cards[i]
-   if(absD>3.6){el.style.visibility='hidden';continue}
+   if(absD>5.6){el.style.visibility='hidden';continue}
    el.style.visibility='visible'
    const sgn=Math.sign(d)
-   const tx=sgn*(Math.min(absD,1)*firstStep+Math.max(0,absD-1)*outerStep)
+   const tx=sgn*(absD<=1?absD*firstStep:absD<=2?firstStep+(absD-1)*secondStep:firstStep+secondStep+(absD-2)*outerStep)
    const focus=Math.exp(-(absD*absD)*2.15)
    const insetX=(1-focus)*maxInsetX
-   const insetY=(1-focus)*6
+   const insetY=(1-focus)*9.5
    const rad=12+4*focus
-   const scale=reduce.matches?(.86+.14*focus):(.82+.18*focus)
+   const scale=outerScale+(1-outerScale)*focus
    const op=Math.max(0.36,0.36+0.64*focus)
    const isCenter=i===centerIdx&&absD<0.35
    const tilt=isCenter&&!reduce.matches&&!dragging&&(Math.abs(tiltRX)>0.02||Math.abs(tiltRY)>0.02)
     ?` perspective(1200px) rotateY(${tiltRY.toFixed(2)}deg) rotateX(${tiltRX.toFixed(2)}deg)`:''
-   el.style.clipPath=`inset(${insetY.toFixed(2)}% ${insetX.toFixed(2)}% ${insetY.toFixed(2)}% ${insetX.toFixed(2)}% round ${rad.toFixed(1)}px)`
+   el.style.clipPath=absD<0.015?'none':`inset(${insetY.toFixed(2)}% ${insetX.toFixed(2)}% ${insetY.toFixed(2)}% ${insetX.toFixed(2)}% round ${rad.toFixed(1)}px)`
    el.style.transform=`translate(-50%,-50%) translate3d(${tx.toFixed(1)}px,0,0)${tilt} skewX(${skew.toFixed(2)}deg) scale(${scale.toFixed(3)})`
    el.style.opacity=op.toFixed(3)
    el.style.zIndex=String(Math.round(focus*100))
    const im=cardImgs[i]
    if(im){
     if(!reduce.matches){
-     const px=-Math.max(-2,Math.min(2,d))*12
-     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.05)`
+     const px=-Math.max(-2,Math.min(2,d))*Math.min(26,cardW*0.052)
+     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.14)`
     }
     im.style.filter=absD<0.08?'none':(isNight
      ?`saturate(${(.30+.70*focus).toFixed(2)}) brightness(${(.56+.44*focus).toFixed(2)})`
