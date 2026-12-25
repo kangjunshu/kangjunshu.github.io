@@ -9,13 +9,15 @@ for(const panel of document.querySelectorAll('.dial')){
  const $=s=>panel.querySelector(s),slider=$('input')
  function tune(){
  const [f,line,name,url]=channels[slider.value]
- $('output').textContent=f
+ panel.style.setProperty('--pos',slider.value*25+'%')
+ $('output').textContent='FM '+f
  slider.setAttribute('aria-valuetext',f+' '+name)
  $('q').textContent=line
- $('a').textContent='读《'+name+'》 ↗'
+ $('a').textContent='读《'+name+'》'
  $('a').href=url
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('q').animate?.([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],220)
  }
+ $('button').textContent='换台'
  slider.oninput=tune
  $('button').onclick=()=>{slider.value=(Number(slider.value)+1)%channels.length;tune()}
  tune()
@@ -102,5 +104,18 @@ for(const panel of document.querySelectorAll('.dial')){
    if(e.target.closest('a[href],button.lucky-page'))reset()
  },true)
 })()
-;(()=>{document.querySelectorAll('a.brand-image,a.brand-title').forEach(a=>a.setAttribute('href','/blog/'));document.querySelectorAll('a[href="/about/"],a[href="/about"]').forEach(a=>a.setAttribute('href','https://www.ggpqq.cn/about/'))})()
-;(()=>{if(!/^\/blog\/?$/.test(location.pathname))return;const host=document.querySelector('.lucky-page')?.parentElement||[...document.querySelectorAll('button')].find(b=>b.textContent.includes('随阅'))?.parentElement;if(!host||document.querySelector('.back-home-btn'))return;const a=document.createElement('a');a.className='back-home-btn';a.href='https://kangjs.cc/#portfolio';a.textContent='返回主页';a.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:.6rem;padding:.7rem;border-radius:12px;background:var(--card,#fff);color:inherit;text-decoration:none;font-size:.9rem';host.appendChild(a)})()
+
+;(()=>{
+ document.querySelectorAll('a.brand-image,a.brand-title,#breadcrumb a[href="/"]').forEach(a=>a.href='/blog/')
+ if(!/^\/blog\/?$/.test(location.pathname))return
+ document.body.classList.add('yuye-index')
+ const lucky=document.querySelector('#rightbar-region .lucky-page')
+ if(!lucky)return
+ const group=document.createElement('div'),a=document.createElement('a')
+ group.className='harbour-actions'
+ a.href='/#portfolio'
+ a.className='back-home-btn'
+ a.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10H3zM10 20v-7h4v7"/></svg>主页'
+ lucky.before(group)
+ group.append(lucky,a)
+})()

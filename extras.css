@@ -267,10 +267,24 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 
 /* 文章标题去阴影（桌面端） */
 .site-main .article.banner .content .bottom .title{text-shadow:none}
-/* 右侧栏间距收紧 */
-.l_right .widget{margin-bottom:.6rem}
-.l_right .widget .widget-header{padding:.6rem .8rem .3rem}
-.l_right .widget .widget-body{padding:.3rem .8rem .7rem}
-/* 展开平滑动画 */
-details .folding-content,.widget details>div{transition:opacity .35s ease,transform .35s ease}
-select{transition:all .25s ease}
+
+.yuye-index #rightbar-region .coastnote p{line-height:1.82;margin-bottom:.87rem}
+.yuye-index #rightbar-region .coastnote{padding-bottom:.5rem}
+.yuye-index #rightbar-region .harbour-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 20px}
+.yuye-index #rightbar-region .harbour-actions :is(.lucky-page,.back-home-btn){
+ display:flex;align-items:center;justify-content:center;gap:7px;height:43px;min-height:43px;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:13px;font:inherit;font-size:14px;text-decoration:none;color:var(--text-p1);background:var(--theme-a10,#e6f6ff);transition:background .2s
+}
+.yuye-index #rightbar-region .harbour-actions :is(a,button):hover{background:var(--theme-a20,#cef0ff)}
+.site-shell .dial{position:relative;padding:15px 14px;border-radius:16px;background:linear-gradient(140deg,var(--theme-a10,#def6ff),transparent 90%);border:1px solid var(--theme-a10)}
+.site-shell .dial .station{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:14px}
+.site-shell .dial output{font-size:13px;font-weight:550;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.site-shell .dial input{display:block;box-sizing:border-box;width:100%;height:30px;margin:8px 0 12px;cursor:pointer;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 5%) left bottom/100% 4px no-repeat;color:color-mix(in srgb,var(--text-p1) 23%,transparent);accent-color:var(--theme)}
+.site-shell .dial q{display:block;min-height:5.4em;quotes:none;font-size:14px;line-height:1.8;margin:0 0 10px;text-align:left}
+.site-shell .dial a{font-size:13px;line-height:32px}
+.site-shell .dial button{position:absolute;inset:auto 12px 15px auto;width:auto;margin:0;font-size:13px;padding:0 11px;height:32px;line-height:32px;border-radius:10px;background:var(--theme-a10);color:var(--text-p1);cursor:pointer}
+.site-shell .dial a{display:inline-block;float:none;padding:0;vertical-align:middle}
+.site-shell .dial input{appearance:none;background:transparent}
+.site-shell .dial input::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(to right,var(--theme) var(--pos),var(--theme-a20,#d0edf9) var(--pos))}
+.site-shell .dial input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--theme);margin-top:-5px;box-shadow:0 0 0 3px var(--theme-a10)}
+.site-shell .dial input::-moz-range-track{height:4px;background:var(--theme-a20,#d0edf9)}
+.site-shell .dial input::-moz-range-progress{background:var(--theme)}

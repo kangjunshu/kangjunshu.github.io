@@ -1,4 +1,4 @@
-@font-face{font-family:Body;src:url(air.woff);font-display:swap}
+@font-face{font-family:Body;src:url(river.woff);font-display:swap}
 @font-face{font-family:Book;src:url(book.woff);font-display:swap}
 @font-face{font-family:Latin;src:url(latin.woff);font-display:swap}
 @font-face{font-family:DM;src:url(dm-sans.woff);font-display:swap}
@@ -69,7 +69,7 @@ h2 i{width:9px;height:9px;background:radial-gradient(ellipse at 27% 29%,var(--aq
 .stills img{width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:13px}
 details{margin-top:28px}
 summary{list-style:none;gap:10px;color:var(--muted);font-size:14px;padding:8px 0;width:fit-content}
-summary::-webkit-details-marker{display:none}details[open] svg{transform:rotate(180deg)}
+summary::-webkit-details-marker{display:none}details[open] summary .down{transform:rotate(180deg)}
 .row{justify-content:space-between;gap:18px;padding:21px 0;border-bottom:1px solid var(--line);font-size:18px}
 .row small{margin-left:auto;font-size:13px;color:var(--muted)}
 .row svg,h3 svg{color:var(--muted);transition:transform .3s}
@@ -299,3 +299,31 @@ dialog.closing #links a,dialog.closing :is(#search input,#results a){animation:h
  .filters sup{font-size:10px}
 }
 #hero>div{opacity:var(--caption,0)}
+.catalog main,.catalog header{border-radius:0}
+#portfolio .tools svg{transform:none}
+#portfolio .files{position:relative}
+#portfolio .files details{max-height:min(74svh,710px);overflow:auto;scrollbar-width:thin;scroll-padding-top:65px}
+#portfolio .files summary{position:sticky;top:0;z-index:1}
+#portfolio details[open] summary{background:var(--paper)}
+#portfolio .files details.moving{overflow:hidden;min-width:0}
+#portfolio .files .inside{animation:none}
+@media(min-width:701px){
+ #portfolio .files.expanded{display:block}
+ #portfolio .files.expanded>:not(.chosen){position:absolute;top:0;width:calc(50% - 8px);opacity:0;pointer-events:none}
+ #portfolio .files.expanded>:last-child:not(.chosen){right:0}
+ #portfolio .files .chosen{position:relative;z-index:1}
+ #portfolio .files.expanded .schools,#portfolio .files.expanded .tools{grid-template-columns:repeat(2,1fr)}
+ #portfolio .files.expanded .tools{grid-template-columns:repeat(5,1fr)}
+}
+h2 a{display:inline-flex;align-items:flex-start;gap:4px}
+h2 a svg.icon,.grid h3 svg.icon,#portfolio .row svg.icon{width:16px;height:16px;color:var(--blue);stroke-width:1.5;filter:drop-shadow(0 0 3px #2196f33d)}
+h2 a svg.icon{margin-top:3px}
+.home{--gap:clamp(230px,42svh,530px)}
+#spectrum{width:100%;left:0;right:0;bottom:calc(100% + 8px);margin:0}
+#portfolio footer{padding-bottom:calc(var(--gap) + 60px)}
+@media(max-width:700px){
+ .home{--gap:40svh}
+ #portfolio footer{gap:18px}
+ #portfolio .files details{max-height:68svh}
+ #silk{mask-image:linear-gradient(#000 48%,transparent 86%)}
+}
