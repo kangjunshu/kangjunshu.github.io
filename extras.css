@@ -267,3 +267,7 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 
 /* 文章标题去阴影（桌面端） */
 .site-main .article.banner .content .bottom .title{text-shadow:none}
+/* 右侧栏间距收紧 */
+.l_right .widget{margin-bottom:.6rem}
+.l_right .widget .widget-header{padding:.6rem .8rem .3rem}
+.l_right .widget .widget-body{padding:.3rem .8rem .7rem}
