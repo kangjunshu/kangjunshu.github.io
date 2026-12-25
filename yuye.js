@@ -68,69 +68,42 @@ for(const panel of all('.files')){
   if(busy)return
   busy=true
   const wide=!narrow.matches
-  const isPreview=d.classList.contains('has-preview')
   const cell=[...panel.children].find(a=>a===d||a.contains(d))
   const other=[...panel.children].find(a=>a!==cell)
   const start=d.getBoundingClientRect(),right=cell!==panel.firstElementChild
-  const sumEl=d.querySelector('summary')
   const body=[...d.children].slice(1)
-  const half=(panel.clientWidth-16)/2
-  const options={duration:reduce.matches?0:open?510:410,easing:'cubic-bezier(.22,.72,.22,1)'}
+  const options={duration:reduce.matches?0:open?510:410,easing:'cubic-bezier(.22,.72,.22,1)',fill:'both'}
   const childAnims=[]
-  let closed,full
-  if(open){
-   closed=isPreview?d.offsetHeight:sumEl.offsetHeight+2
-   if(wide){
-    panel.classList.add('expanded');cell.classList.add('chosen');other.inert=true
-    childAnims.push(other.animate([{opacity:1},{opacity:0}],{duration:reduce.matches?0:190,fill:'forwards'}))
-   }
-   d.open=true
-   d.classList.add('moving')
-   full=d.offsetHeight
-  }else{
-   full=d.offsetHeight
-   const insideTop=body[0]?body[0].getBoundingClientRect().top-d.getBoundingClientRect().top:64
-   const insideW=body[0]?body[0].offsetWidth:0
-   d.classList.add('moving')
-   if(isPreview){
-    d.classList.add('restoring')
-    if(body[0]){body[0].style.top=insideTop+'px';body[0].style.width=insideW+'px'}
-    d.style.width=(wide?half:start.width)+'px'
-    const intrinsicClosed=d.offsetHeight
-    d.style.width=''
-    closed=wide?Math.max(intrinsicClosed,other.offsetHeight):intrinsicClosed
-    if(wide)other.style.minHeight=closed+'px'
-    const prevEl=d.querySelector('.sum-preview')
-    if(prevEl&&!reduce.matches){
-     childAnims.push(prevEl.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,delay:140,easing:'cubic-bezier(.22,.72,.22,1)',fill:'both'}))
-    }
-   }else{
-    closed=sumEl.offsetHeight+2
-   }
-   if(wide){
-    childAnims.push(other.animate([{opacity:0},{opacity:1}],{duration:reduce.matches?0:190,delay:reduce.matches?0:220,fill:'both'}))
-   }
+  const half=(panel.getBoundingClientRect().width-parseFloat(getComputedStyle(panel).columnGap))/2
+  const closed=open?start.height:d.querySelector('summary').getBoundingClientRect().height+2
+  if(wide){
+   if(open){panel.classList.add('expanded');cell.classList.add('chosen');other.inert=true}
+   childAnims.push(other.animate([{opacity:open?1:0},{opacity:open?0:1}],{duration:reduce.matches?0:190,delay:open||reduce.matches?0:200,fill:'both'}))
+   if(right)d.style.marginLeft='auto'
   }
+  d.classList.add('moving')
+  d.open=true
+  const full=d.getBoundingClientRect()
   const a={height:closed+'px',width:(wide?half:start.width)+'px'}
-  const b={height:full+'px',width:(wide?panel.clientWidth:start.width)+'px'}
-  if(wide&&right)d.style.marginLeft='auto'
+  const b={height:full.height+'px',width:full.width+'px'}
   for(const el of body){
-   if(!el.style.width)el.style.width=el.offsetWidth+'px'
+   el.style.width=el.getBoundingClientRect().width+'px'
    if(!reduce.matches){
     childAnims.push(el.animate([{opacity:open?0:1},{opacity:open?1:0}],{
-     duration:open?240:isPreview?180:220,
+     duration:open?240:190,
      delay:open?125:0,
      easing:open?'ease':'ease-out',
      fill:open?'backwards':'forwards'
     }))
    }
   }
-  await d.animate(open?[a,b]:[b,a],options).finished.catch(()=>{})
+  const motion=d.animate(open?[a,b]:[b,a],options)
+  await motion.finished.catch(()=>{})
+  motion.cancel()
   d.open=open
-  d.classList.remove('moving','restoring')
+  d.classList.remove('moving')
   d.style.marginLeft=''
   body.forEach(el=>{el.style.width='';el.style.top=''})
-  if(wide)other.style.minHeight=''
   if(!open||narrow.matches){
    panel.classList.remove('expanded')
    cell.classList.remove('chosen')
@@ -362,7 +335,9 @@ function take(e){
 addEventListener('wheel',e=>{
  if(e.ctrlKey||bypass(e)||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
  const now=performance.now()
- if(turning||now<wheelTail){take(e);wheelTail=now+145;return}
+ // Never renew the tail with each inertial event. Reading can resume on arrival.
+ if(turning){take(e);wheelTail=now+145;return}
+ if(now<wheelTail&&!(e.deltaY>0&&scrollY>=main.offsetTop-1&&scrollY<runway()-3)){take(e);return}
  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
  const target=destination(Math.sign(delta))
  if(target===gate){
@@ -613,7 +588,6 @@ if(reelStage){
  const capTitle=$('.reel-caption strong b',reelStage.parentElement)
  const capSub=$('.reel-caption p',reelStage.parentElement)
  const capBox=$('.reel-caption',reelStage.parentElement)
- const progressFill=$('.reel-progress span',reelStage.parentElement)
  const counter=$('.reel-controls output',reelStage.parentElement)
  const prevBtn=$('.reel-prev',reelStage.parentElement)
  const nextBtn=$('.reel-next',reelStage.parentElement)
@@ -625,7 +599,7 @@ if(reelStage){
  const pad2=n=>String(n).padStart(2,'0')
  function measureReel(){
   const w=cards[0]?.offsetWidth||340
-  cardW=w
+  painted=NaN;cardW=w
   step=w*(innerWidth<700?1.08:1.06)
  }
  function updateCaption(idx){
@@ -638,22 +612,36 @@ if(reelStage){
   if(capSub)capSub.textContent=c.dataset.sub||''
   if(watchLink)watchLink.href=c.href
   if(counter)counter.textContent=pad2(idx+1)+' / '+pad2(count)
-  if(progressFill)progressFill.style.width=((idx+1)/count*100).toFixed(2)+'%'
   if(!first&&capBox&&!reduce.matches){
    capBox.animate?.([{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)'})
   }
-  cards.forEach((el,i)=>el.classList.toggle('is-active',i===idx))
+  cards.forEach((el,i)=>{
+   el.classList.toggle('is-active',i===idx)
+   el.tabIndex=i===idx?0:-1
+   if(i===idx)el.setAttribute('aria-current','true')
+   else el.removeAttribute('aria-current')
+  })
  }
  function snapTo(i){target=Math.round(i);driftAt=performance.now()}
+ let inView=false,frame=0,previous=0,painted=NaN
+ const observer=new IntersectionObserver(([entry])=>{
+  inView=entry.isIntersecting
+  if(inView&&!frame){previous=0;driftAt=performance.now();frame=requestAnimationFrame(renderReel)}
+ },{rootMargin:'90px 0px'})
  function renderReel(ms){
-  requestAnimationFrame(renderReel)
-  if(document.hidden)return
+  frame=0
+  if(!inView)return
+  frame=requestAnimationFrame(renderReel)
+  const dt=previous?Math.min(48,ms-previous):16.67
+  previous=ms
   const prevPos=pos
   if(!dragging){
    if(!reduce.matches&&!hovering&&!focused&&ms-driftAt>4600){target+=1;driftAt=ms}
-   pos+=(target-pos)*(reduce.matches?1:.11)
+   pos+=(target-pos)*(reduce.matches?1:1-Math.pow(.89,dt/16.67))
    if(Math.abs(target-pos)<0.0008)pos=target
   }
+  if(painted===pos)return
+  painted=pos
   const instVel=pos-prevPos
   velSmooth+=(instVel-velSmooth)*.22
   const skew=reduce.matches?0:Math.max(-2.4,Math.min(2.4,-velSmooth*8))
@@ -664,8 +652,8 @@ if(reelStage){
    const focus=Math.exp(-(absD*absD)*1.05)
    const scale=reduce.matches?(.92+.1*focus):(.83+.29*focus)
    const tx=d*step*(0.96+0.06*(1-focus))
-   const ty=reduce.matches?0:(1-focus)*14
-   const ry=reduce.matches?0:Math.max(-2,Math.min(2,d))*-9
+   const ty=reduce.matches?0:(1-focus)*6
+   const ry=reduce.matches?0:Math.max(-2,Math.min(2,d))*-4
    const op=Math.max(0.32,0.50+0.50*focus)
    const el=cards[i]
    el.style.transform=`translate(-50%,-50%) perspective(1100px) translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotateY(${ry.toFixed(2)}deg) skewX(${skew.toFixed(2)}deg) scale(${scale.toFixed(3)})`
@@ -733,6 +721,6 @@ if(reelStage){
  prevBtn?.addEventListener('click',()=>snapTo(Math.round(target)-1))
  nextBtn?.addEventListener('click',()=>snapTo(Math.round(target)+1))
  addEventListener('resize',measureReel)
- measureReel();requestAnimationFrame(renderReel)
+ measureReel();observer.observe(reelStage)
 }
 })()

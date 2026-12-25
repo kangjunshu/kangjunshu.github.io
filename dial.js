@@ -1,20 +1,20 @@
 (()=>{
 const channels=[
-['88.2','有些日子没有名字。后来记住它们的，往往只是一阵风，一片偏蓝的天。','铁轨边','/rail.html'],
-['93.4','有人出海，有人等候，有人归来。一天过去，又是一天。','向海而生','/sea.html'],
-['98.6','别在心里念了。念出来，我听着。','念白','/galgame.html#nian'],
-['102.1','所幸，同檐未必同路，咫尺亦可山海。','檐下有山海','/eaves.html'],
-['106.7','以上，就是我们广播室关掉空调以后的声音。','青春荏苒','/galgame.html#qing']]
+['88.2','有些日子没有名字。后来记住它们的，往往只是一阵风，一片偏蓝的天。','铁轨边'],
+['93.4','有人出海，有人等候，有人归来。一天过去，又是一天。','向海而生'],
+['98.6','别在心里念了。念出来，我听着。','念白'],
+['102.1','所幸，同檐未必同路，咫尺亦可山海。','檐下有山海'],
+['106.7','以上，就是我们广播室关掉空调以后的声音。','青春荏苒']]
 for(const panel of document.querySelectorAll('.dial')){
  const $=s=>panel.querySelector(s),slider=$('input')
  function tune(){
- const [f,line,name,url]=channels[slider.value]
+ const [f,line,name]=channels[slider.value]
  panel.style.setProperty('--pos',slider.value*25+'%')
  $('output').textContent='FM '+f
  slider.setAttribute('aria-valuetext',f+' '+name)
  $('q').textContent=line
- $('a').textContent='读《'+name+'》'
- $('a').href=url
+ const source=$('.source-title')||$('a')
+ if(source)source.textContent='《'+name+'》'
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('q').animate?.([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],220)
  }
  $('button').textContent='换台'
@@ -76,38 +76,28 @@ for(const panel of document.querySelectorAll('.dial')){
   }
   body.append(nav)
   fold.append(label,body)
-  let currentAnim=null,navAnim=null
+  // Animate one clipping box. Keep the nav in normal flow, even on reversal.
+  let motion
   label.addEventListener('click',e=>{
    e.preventDefault()
    const opening=!fold.classList.contains('is-open')
+   const from=fold.open?body.getBoundingClientRect().height:0
+   motion?.cancel()
+   fold.open=true
+   fold.classList.toggle('is-open',opening)
+   body.inert=!opening
    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-    if(currentAnim){currentAnim.cancel();currentAnim=null}
-    if(navAnim){navAnim.cancel();navAnim=null}
-    fold.open=opening;fold.classList.toggle('is-open',opening);return
+    fold.open=opening
+    return
    }
-   const startH=fold.open?body.getBoundingClientRect().height:0
-   if(currentAnim){currentAnim.cancel();currentAnim=null}
-   if(navAnim){navAnim.cancel();navAnim=null}
-   if(opening){
-    fold.open=true
-    fold.classList.add('is-open')
-    const endH=nav.getBoundingClientRect().height
-    const a=body.animate([{height:startH+'px'},{height:endH+'px'}],{duration:280,easing:'cubic-bezier(.22,.72,.22,1)'})
-    const na=nav.animate([{opacity:startH>0?.7:0,transform:'translateY(-4px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.22,.72,.22,1)'})
-    currentAnim=a;navAnim=na
-    a.onfinish=()=>{if(currentAnim===a){currentAnim=null;navAnim=null}}
-   }else{
-    fold.classList.remove('is-open')
-    const a=body.animate([{height:startH+'px'},{height:'0px'}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})
-    const na=nav.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-4px)'}],{duration:190,easing:'ease-out',fill:'forwards'})
-    currentAnim=a;navAnim=na
-    a.onfinish=()=>{
-     if(currentAnim===a){
-      fold.open=false
-      a.cancel();na.cancel()
-      currentAnim=null;navAnim=null
-     }
-    }
+   const to=opening?body.getBoundingClientRect().height:0
+   const anim=motion=body.animate([{height:from+'px'},{height:to+'px'}],
+    {duration:opening?290:230,easing:'cubic-bezier(.25,.7,.25,1)',fill:'both'})
+   anim.onfinish=()=>{
+    if(anim!==motion)return
+    fold.open=opening
+    anim.cancel()
+    motion=null
    }
   })
   harbour.before(fold)
@@ -117,7 +107,7 @@ for(const panel of document.querySelectorAll('.dial')){
  lucky.type='button'
  lucky.className='lucky-page'
  lucky.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-10)"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-linecap="round" stroke-width="2.8" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg>随阅'
- const pages=['/rail.html','/sea.html','/eaves.html','/galgame.html','/xian/','/sibe/','/fuyou/','/paper/','/wiki/ywzw/guang.html']
+ const pages=['/rail.html','/sea.html','/eaves.html','/galgame.html','/xian/','/sibe/','/fuyou/','/paper/']
  lucky.onclick=()=>{
    let last
    try{last=sessionStorage.getItem('yuye.lastPage')}catch{}
