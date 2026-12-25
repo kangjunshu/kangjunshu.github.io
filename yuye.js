@@ -80,49 +80,61 @@ function clearStudioVeil(){
  if(studioVeilRAF){cancelAnimationFrame(studioVeilRAF);studioVeilRAF=0}
  if(studioCtx&&studioCanvas){studioCtx.setTransform(1,0,0,1,0,0);studioCtx.clearRect(0,0,studioCanvas.width,studioCanvas.height)}
 }
-function drawStudioCloud(ctx,w,h,cx,cy,scale,alpha,phase,lightTone){
+function drawPrismCloud(ctx,w,h,cx,cy,scale,alpha,phase,lightTone){
  if(alpha<=.004)return
- const base=Math.min(w,h)*(w<700?.26:.19)*scale,isLight=lightTone>.5
- ctx.save();ctx.translate(cx,cy)
- const puffs=[
-  [-.52,.05,.92,.44,.85,.2,isLight?[125,198,250]:[56,189,248],isLight?.26:.22],
-  [.48,-.06,.88,.42,.72,1.7,isLight?[146,184,248]:[59,130,246],isLight?.24:.20],
-  [-.10,-.14,.78,.40,.95,3.1,isLight?[186,224,255]:[165,180,252],isLight?.26:.16],
-  [.16,.14,.82,.36,.68,4.3,isLight?[255,255,255]:[224,242,254],isLight?.42:.18],
-  [0,0,.62,.32,1.1,2.4,isLight?[255,255,255]:[248,252,255],isLight?.50:.24]
- ]
- for(const [ox,oy,rx0,ry0,sp,ph,c,a] of puffs){
-  const px=(ox+Math.sin(phase*sp+ph)*.14)*base,py=(oy+Math.cos(phase*sp*.8+ph)*.08)*base
-  ctx.save();ctx.translate(px,py);ctx.scale(rx0*base,ry0*base)
-  const rg=ctx.createRadialGradient(0,0,0,0,0,1)
-  rg.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${(alpha*a).toFixed(3)})`)
-  rg.addColorStop(.55,`rgba(${c[0]},${c[1]},${c[2]},${(alpha*a*.42).toFixed(3)})`)
-  rg.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`)
-  ctx.fillStyle=rg;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ const isLight=lightTone>.5,mobile=w<700
+ const spanW=Math.min(w*(mobile?.92:.78),760)*scale
+ const spanH=Math.min(h*(mobile?.22:.24),210)*scale
+ const palette=['#475aff','#3986ff','#04c6fa','#36e7c0','#ffcd61','#ff8198','#ac6bff','#475aff']
+ const stops=ctx.createLinearGradient(cx-spanW*.5,cy,cx+spanW*.5,cy)
+ const offset=(.98-.09*phase+100)%1*7
+ for(let i=0;i<=40;i++){
+  const n=(i/40*4.8+offset)%7,k=Math.floor(n),f=n-k
+  const rgb=[1,3,5].map(j=>{
+   const a=parseInt(palette[k].slice(j,j+2),16),b=parseInt(palette[k+1].slice(j,j+2),16)
+   return Math.round(a+(b-a)*f)
+  })
+  const edgeFade=Math.pow(Math.sin((i/40)*Math.PI),1.6)
+  stops.addColorStop(i/40,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${edgeFade.toFixed(3)})`)
  }
- ctx.lineCap='round';ctx.lineJoin='round'
- const ribbons=[
-  [1.18,.15,2.5,-.06,2.6,12,1.8,0,isLight?[56,152,255]:[56,189,248],.82],
-  [1.02,.13,2.9,.05,2.0,10,1.5,2.1,isLight?[37,99,235]:[224,242,254],.72],
-  [.88,.11,3.3,0,1.5,8,2.2,4.0,isLight?[129,140,248]:[165,180,252],.62]
- ]
- for(const [span,amp,freq,oy,lw,gl,sp,ph,col,a] of ribbons){
-  const half=base*span*.82,g=ctx.createLinearGradient(-half,0,half,0)
-  g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},0)`)
-  g.addColorStop(.28,`rgba(${col[0]},${col[1]},${col[2]},${(alpha*a*.7).toFixed(3)})`)
-  g.addColorStop(.5,`rgba(${isLight?255:248},${isLight?255:252},255,${(alpha*(isLight?.92:.95)).toFixed(3)})`)
-  g.addColorStop(.72,`rgba(${col[0]},${col[1]},${col[2]},${(alpha*a*.7).toFixed(3)})`)
-  g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`)
-  const trace=()=>{
-   ctx.beginPath()
-   for(let i=0;i<=36;i++){
-    const t=i/36,x=-half+t*half*2,env=Math.sin(t*Math.PI)
-    const y=(oy+Math.sin(t*Math.PI*freq-phase*sp+ph)*amp+Math.cos(t*Math.PI*1.4+phase*1.1)*.04)*base*(.45+.55*env)
-    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
-   }
+ const N=mobile?42:64,pts=[]
+ for(let j=0;j<=N;j++){
+  const u=j/N,env=Math.pow(Math.sin(u*Math.PI),1.35)
+  const v=u*5.2-phase*2.1
+  const y=cy+(.18*Math.sin(v)+.08*Math.sin(v*1.55+phase*1.1))*spanH*env
+  const sp=.52*spanH*env*(.46+.54*Math.cos(3.4*u-phase*1.55+.35))
+  const bend=.14*spanH*env*Math.sin(v+phase*.8)
+  pts.push([cx+(u-.5)*spanW,y,sp,bend,env])
+ }
+ const trace=(a,lw,col,al)=>{
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.globalAlpha=al;ctx.beginPath()
+  for(let i=0;i<pts.length;i++){
+   const [X,Y,S,B]=pts[i]
+   const yy=Y+a*S+B*(1-a*a)
+   if(i===0)ctx.moveTo(X,yy);else ctx.lineTo(X,yy)
   }
-  trace();ctx.strokeStyle=g;ctx.lineWidth=gl;ctx.globalAlpha=.16;ctx.stroke()
-  trace();ctx.lineWidth=lw;ctx.globalAlpha=1;ctx.stroke()
+  ctx.stroke()
+ }
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round'
+ // 8 layered soft atmospheric rainbow halo passes
+ for(let j=8;j>=1;j--){
+  trace(0,spanH*j*.095,stops,alpha*(isLight?.046:.058)*(1-j*.085))
+ }
+ // 38 silky translucent fiber strands
+ const strands=38
+ for(let i=0;i<=strands;i++){
+  const a=i/strands*2-1
+  const wStr=(isLight?1.05:1.15)+i%4*.22
+  trace(a,wStr,stops,alpha*(isLight?.26:.34)*(.42+.58*(1-a*a))*(.72+.28*Math.cos(5.2*a-phase*2.6)))
+ }
+ // 3 shimmering white silk filaments through core
+ for(let j=0;j<3;j++){
+  const a=.78*Math.sin(phase*1.9+j*2.09)
+  const wGrad=ctx.createLinearGradient(cx-spanW*.5,cy,cx+spanW*.5,cy)
+  wGrad.addColorStop(0,'rgba(255,255,255,0)')
+  wGrad.addColorStop(.5,`rgba(255,255,255,${(alpha*(isLight?.52:.72)).toFixed(3)})`)
+  wGrad.addColorStop(1,'rgba(255,255,255,0)')
+  trace(a,1.25,wGrad,1)
  }
  ctx.restore()
 }
@@ -145,8 +157,8 @@ if(studioLink){
    studioCtx.clearRect(0,0,w,h)
    if(bgA>.004){studioCtx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${bgA.toFixed(3)})`;studioCtx.fillRect(0,0,w,h)}
    const lightTone=(rgb[0]+rgb[1]+rgb[2])/765
-   const cloudA=Math.sin(u*Math.PI)*.78
-   drawStudioCloud(studioCtx,w,h,w*.5,h*.5,.84+u*.24,cloudA,u*3.2,lightTone)
+   const cloudA=Math.sin(u*Math.PI)*.92
+   drawPrismCloud(studioCtx,w,h,w*.5,h*.5,.88+u*.22,cloudA,u*2.8,lightTone)
    if(u<1)studioVeilRAF=requestAnimationFrame(step)
    else location.assign(targetUrl)
   }
@@ -173,8 +185,8 @@ if(root.classList.contains('from-studio')&&studioVeil&&studioCanvas&&studioCtx){
    const bgA=1-sSmooth(d)
    studioCtx.clearRect(0,0,w,h)
    if(bgA>.004){studioCtx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${bgA.toFixed(3)})`;studioCtx.fillRect(0,0,w,h)}
-   const cloudScale=1+.24*sSmooth(d),cloudY=h*.5-18*sSmooth(d),cloudA=1-sSmooth(d)
-   drawStudioCloud(studioCtx,w,h,w*.5,cloudY,cloudScale,cloudA,2.6+u*3.4,lightTone)
+   const cloudScale=1+.22*sSmooth(d),cloudY=h*.5-18*sSmooth(d),cloudA=1-sSmooth(d)
+   drawPrismCloud(studioCtx,w,h,w*.5,cloudY,cloudScale,cloudA,2.2+u*2.6,lightTone)
    if(!revealed&&elapsed>=holdMs){revealed=true;arrTarget?.classList.add('is-in')}
    if(elapsed<total)studioVeilRAF=requestAnimationFrame(stepIn)
    else{
@@ -737,7 +749,7 @@ if(reelStage){
  let ambToggle=false
  let followFocus=false
  const cardImgs=cards.map(el=>el.querySelector('img'))
- let pos=0,target=0,vel=0,velSmooth=0,dragging=false,locked=false,startX=0,startY=0,lastX=0,lastT=0,hovering=false,focused=false
+ let pos=0,target=0,vel=0,skewSmooth=0,dragging=false,locked=false,startX=0,startY=0,lastX=0,lastT=0,hovering=false,focused=false
  let activeIdx=-1,moved=false,cardW=480,step=360,driftAt=performance.now()
  let tiltRX=0,tiltRY=0,tiltTX=0,tiltTY=0
  const mod=(n,m)=>((n%m)+m)%m
@@ -788,15 +800,18 @@ if(reelStage){
   const prevPos=pos
   if(!dragging){
    if(!reduce.matches&&!hovering&&!focused&&ms-driftAt>4600){target+=1;driftAt=ms}
-   pos+=(target-pos)*(reduce.matches?1:1-Math.pow(.89,dt/16.67))
+   pos+=(target-pos)*(reduce.matches?1:1-Math.pow(.87,dt/16.67))
    if(Math.abs(target-pos)<0.0008)pos=target
   }
   tiltRX+=(tiltTX-tiltRX)*0.12
   tiltRY+=(tiltTY-tiltRY)*0.12
   const tiltMoving=Math.abs(tiltTX-tiltRX)>0.01||Math.abs(tiltTY-tiltRY)>0.01
-  const instVel=pos-prevPos
-  velSmooth+=(instVel-velSmooth)*.22
-  const skew=reduce.matches?0:Math.max(-3.8,Math.min(3.8,-velSmooth*11))
+  const stepVel=(pos-prevPos)*(16.67/Math.max(8,dt))*16
+  if(!reduce.matches){
+   if(Math.abs(stepVel)>0.03)skewSmooth=Math.max(-6.5,Math.min(6.5,-stepVel*4.8))
+   else skewSmooth=Math.abs(skewSmooth)>0.02?skewSmooth*.84:0
+  }else skewSmooth=0
+  const skew=skewSmooth
   if(painted===pos&&!tiltMoving&&Math.abs(skew)<0.02)return
   painted=pos
   const mob=innerWidth<700
@@ -832,8 +847,8 @@ if(reelStage){
    const im=cardImgs[i]
    if(im){
     if(!reduce.matches){
-     const px=-Math.max(-2,Math.min(2,d))*28
-     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.1)`
+     const px=-Math.max(-2,Math.min(2,d))*34
+     im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(1.12)`
     }
     im.style.filter=absD<0.08?'none':(isNight
      ?`saturate(${(.30+.70*focus).toFixed(2)}) brightness(${(.56+.44*focus).toFixed(2)})`
