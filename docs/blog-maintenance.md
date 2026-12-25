@@ -62,7 +62,9 @@ excerpt: "一句可以单独读懂的摘要。"
 | `blog/index.html` 及分页 | 最新文章排序、标题、摘要、封面和跳转。生成的博客首页需映射至这里 |
 | `categories/`、`tags/`、`archives/` | 分类标签页、年/月归档、数量与分页，按实际变动同步 |
 | `search.json` | 一篇文章一个规范路径。更新正文摘要、标签、分类与 anchors，标题 id 和偏移量与新的纯文本一致 |
-| `index.html` 和 `projects.html` | 仅在需要更新近作、项目或个人站搜索时改。两页各有自己的 JSON 数据块 `#data` |
+| `index.html`、`selected.html`、`projects.html`、`writing.html` | 个人站四页共用 `yuye.css?v=coast15`、`yuye.js?v=coast15`、全屏菜单 `#links` 与站内搜索 `#data`。改栏目、短片、项目或文章入口时需同步四页 `#data` |
+| `about/index.html` | 个人自序与公共留言板 `#comments`。改文案时同步 `<meta name="description">`、`og:description`、JSON-LD、`article:modified_time`、`更新于` 及 `search.json` 对应条目 |
+| 博客共用资源引用 | 改 `extras.css` 或 `dial.js` 后，同步全部 49 个引用页面中的查询版本号（当前为 `v=2512d`） |
 | 文章正文 | 比较直接访问和站内跳转。面包屑“主页”“文章”回 `/blog/`，目录锚点必须能定位 |
 
 根目录的 `/galgame.html`、`/sea.html`、`/rail.html`、`/eaves.html` 有历史路径映射。保留对旧链接的兼容。站点根路径和博客首页都能让读者进入文章，测试时两条路线都要走。
@@ -120,3 +122,36 @@ curl -fsS -D - -o /dev/null \
 - 回滚时，只撤销对应改动。独立提交可在干净工作树中用 `git revert <提交号>`。混合提交先比较差异，再逐段恢复。不要靠回滚整站来修单篇文章，也不要联动删除评论数据。
 
 每次交接留下目标页面、变更文件、来源分支、线上提交、已完成的测试和仍有差异的地方。注明是否真的测试了写入和真机，方便下一位按证据继续。
+
+## 五、2026-12-25 改版记录与现状说明
+
+以下变动均在 `main` 本地维护（尚未回写 `hexo-stellar-2-source`，整站构建前须先对照避免覆盖）：
+
+### 5.1 个人站（`yuye.css?v=coast15`、`yuye.js?v=coast15`）
+
+| 模块 | 当前实现 | 后续维护要点 |
+| --- | --- | --- |
+| 顶栏渐进虚化 | `header::before` 使用渐变背景 + `blur(22px) saturate(150%)` + `mask-image`（`66%` 渐隐） | 深浅色共用 `var(--paper)` 自动适配，勿在 `header` 上再叠纯色实底 |
+| 小传与校徽 | 新版两句文案；`求学` / `工具` 抽屉收起时默认显示单行预览（`.has-preview`） | 四枚透明底圆形校徽：`beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`（均位于根目录） |
+| 工具徽章 | 17 项单色 `currentColor` 线性 SVG 胶囊（参考 `hhan.me`，含 Adobe 系列、Final Cut Pro、达芬奇、可画、剪映、反重力、Codex、豆包、Muse、WorkBuddy、DeepSeek Harness） | 无需维护双套彩图；新增工具时保持 `14px` 描边图标与 `white-space: nowrap` |
+| 分类抽屉图标 | 6 只抽屉各用独立线性图标（`.cat-icon`） | 展开时只旋转 `.down` 下拉箭头，禁止旋转 `.cat-icon` 或工具图标 |
+| 短片全宽轮播 | `#film` 下 `.reel-stage`（借鉴 `davidguba.com` 中心放大透镜曲线，纯 JS + RAF 无限循环） | 兼容竖向滚动、横滑触控板、拖拽惯性、按钮切换与 `prefers-reduced-motion`；不新增 `<canvas>` |
+| 紧凑影像抽屉 | `#print` 改为 `84×56`（手机 `72×48`）缩略图单行列表，收纳《向海而生》《放学以后》《檐下有山海》 | 覆盖旧 `#print img` / `#print a` 需保持 `#portfolio #print .media-row` 选择器优先级 |
+| 联系区 `#contact` | 近作之下、页尾之上；2×2 卡片（手机单列），统一圆底单色图标 | GitHub `@kangjunshu`、`mailto:aqua-seven@foxmail.com`、QQ 链接、抖音主页 |
+| 二级目录页 | 新增 `selected.html`（`全部 9` / `短片 6` / `摄影 3`）与 `writing.html`（`全部 9` / `手记 3` / `随笔 5` / `研究 1`），与 `projects.html` 同规范 | 个人站主页 `选集` / `项目` / `近作` 标题右上角均带斜箭头跳转对应二级页；四页 `#links` 与 `#data` 保持同步 |
+
+**短片作品集（6 部，均已上线至本地，封面 `media/film-01~06.webp`，1280px 16:9，单张 43–139 KB）**：
+1. 《在场》— 北海艺术设计学院 · 第27个中国记者节短片（`03:40`）· `https://www.douyin.com/video/7704967754818647801`
+2. 《循光》— 驻马店市第三高级中学 · 2026 校园宣传短片（`05:53`）· `https://www.douyin.com/video/7643778874521931043`
+3. 《求索》— 驻马店市第三高级中学 · 2025 校园宣传短片（`04:55`）· `https://www.douyin.com/video/7507226054604360995`
+4. 《循光而来，如约相见》第 1 期 — 驻马店市第三高级中学 · 新生注册报到记录（`01:42`）· `https://www.douyin.com/video/7666091699336236338`
+5. 《循光而来，如约相见》第 2 期 — 驻马店市第三高级中学 · 新生入班报道纪实（`01:15`）· `https://www.douyin.com/video/7677157239023891131`
+6. 《循光而来，如约相见》第 3 期 — 星川Yori · 北海艺术设计学院航拍篇（`01:13`）· `https://www.douyin.com/video/7681310667651898033`
+
+### 5.2 博客侧栏与自序页（`extras.css?v=2512d`、`dial.js?v=2512d`）
+
+- **左侧 `欢迎`**（仅 `blog/index.html`）：精简为两段，保留 `<div class="dial">` 电台滑块与 `/galgame.html` 链接。
+- **右侧 `海边来信`（`.coastnote`）**：批量同步全部 24 个列表页（`blog/`、`categories/`、`tags/`、`archives/`、`wiki/`），改为两句纯文字短句，**移除超链接**；样式沿用 `--block` 与 `--block-border`。
+- **右侧 `索引` 折叠栏**：`dial.js` 为 `创作`（4）、`往来`（2）增加数量角标 `.harbour-count`，并使用 Web Animations API 实现高度 + 透明度手风琴展开/收起动画（自动尊重 `prefers-reduced-motion`）；箭头旋转状态由 `.is-open` 控制，收起动画期间不抢跑。
+- **关于 / 自序页（`about/index.html`）**：正文改写为文风化版本（引用段落 + 自述，保留顶部头像、末尾 `.tag-plugin.navbar` 与 `</article>` 后的 Waline 评论区），`meta description`、`og:description`、JSON-LD、`更新于` 及 `search.json` 已同步更新。
+- **查询版本号一致性**：所有 49 个引用 `/extras.css` 和 `/dial.js` 的博客 HTML 已统一升级至 `?v=2512d`；后续调整共用样式或脚本时需同步升级避免浏览器命中旧缓存。
