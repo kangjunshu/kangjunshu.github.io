@@ -264,3 +264,6 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 #rightbar-region .harbour-fold .harbour{padding:0 0 .4rem}
 #rightbar-region .harbour-fold .harbour a{font-size:.86rem;border-top:1px solid color-mix(in srgb,var(--text-p1) 7%,transparent)}
 #rightbar-region .lucky-page{padding:0 .9rem}
+
+/* 文章标题去阴影（桌面端） */
+.site-main .article.banner .content .bottom .title{text-shadow:none}
