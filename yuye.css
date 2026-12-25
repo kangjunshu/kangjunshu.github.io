@@ -332,3 +332,10 @@ h2 a svg.icon{margin-top:3px}
 .home #spectrum{bottom:100%;width:100%;height:var(--gap)}
 @media(max-width:700px){.home{--gap:54svh}}
 @media(prefers-reduced-motion:reduce){.home{--gap:10svh}}
+
+/* Stop inertial scrolling at the footer. Keep the blog laid out for preloading. */
+.home.parked #portfolio footer{padding-bottom:60px}
+.home.parked #gate{height:0;overflow:clip;visibility:hidden}
+.home.parked #pull{height:100dvh}
+.home #enter{position:relative}
+.home #enter:after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:100%;border-radius:2px;background:var(--blue);transform:scaleX(var(--pull,0));transform-origin:left;opacity:var(--hint,0);transition:opacity .18s,transform .16s}

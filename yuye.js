@@ -132,6 +132,9 @@ const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=M
 const zones=all('canvas').map(el=>({el,ctx:el.getContext('2d')}))
 let x=.6,y=.4,tx=x,ty=y,vx=0,vy=0,impulse=0,p=0,end=0,phase=0,restoring=false,prepared=false,navTimer,leaving=false,dirty=true
 const frame=$('#next'),homeTitle=document.title,same=new URL(dest).origin===location.origin
+const parked=()=>root.classList.contains('parked')
+function park(value){root.classList.toggle('parked',value)}
+park(location.hash!=='#blog')
 let waiting=false,inside=false,backing=false
 function prepare(){
  if(prepared)return
@@ -188,12 +191,12 @@ function handover(){
  if(history.state?.readingY)frame.contentWindow.scrollTo(0,history.state.readingY)
 }
 function undo(){
- inside=false;main.inert=false;opening.inert=false
+ inside=false;park(true);main.inert=false;opening.inert=false
  frame.inert=true;frame.tabIndex=-1;frame.classList.remove('live')
  document.title=homeTitle
 }
 addEventListener('popstate',()=>{
- if(location.hash==='#blog'){restoring=false;scrollTo(0,gate.offsetTop);sync();return}
+ if(location.hash==='#blog'){park(false);restoring=false;scrollTo(0,gate.offsetTop);sync();return}
  if(!inside&&!backing&&end<.98)return
  restoring=true;undo()
  if(!backing)requestAnimationFrame(()=>{
@@ -207,16 +210,17 @@ addEventListener('popstate',()=>{
 function size(){
  for(const z of zones){
   let r=Math.min(devicePixelRatio,innerWidth<700?1.18:1.5)
-  if(z.w===z.el.offsetWidth&&z.h===z.el.offsetHeight)continue;z.w=z.el.offsetWidth;z.h=z.el.offsetHeight;z.el.width=z.w*r;z.el.height=z.h*r;z.ctx.setTransform(r,0,0,r,0,0)
+  if(z.w===z.el.offsetWidth&&z.h===z.el.offsetHeight)continue;z.paintAt=0;z.w=z.el.offsetWidth;z.h=z.el.offsetHeight;z.el.width=z.w*r;z.el.height=z.h*r;z.ctx.setTransform(r,0,0,r,0,0)
  }
  sync()
 }
 function sync(){
- const h=$('#second').offsetHeight
+ const h=zones[0].h
  p=scrollY/h
- const Y=main.offsetTop
+ const Y=main.offsetTop, r=gate.getBoundingClientRect(),locked=parked()
  root.classList.toggle('free',scrollY>=Y-1)
  main.classList.toggle('scrolled',scrollY>Y+70)
+ if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
  advance.href=p<.55?'#second':'#portfolio'
  const arrival=ease((p-1.08)/.86)
  root.style.setProperty('--arrival',arrival)
@@ -233,8 +237,8 @@ function sync(){
     s.style.opacity=1-q;s.style.transform='translateY('+(reduce.matches?0:q*(i&&p<1?28:-28))+'px)'
   }))
  }
- const r=gate.getBoundingClientRect()
- end=clamp((innerHeight-r.top)/r.height)
+ }
+ end=locked?0:clamp((innerHeight-r.top)/r.height)
 
  if(r.top<innerHeight*2.15)prepare()
  const edge=30*(1-ease((end-.66)/.34))
@@ -259,20 +263,28 @@ addEventListener('pageshow',e=>{
  restoring=e.persisted||performance.getEntriesByType('navigation')[0]?.type==='back_forward'
  leaving=false
  if(location.hash==='#blog'&&!inside){
-  restoring=false;root.classList.add('free');prepare()
+  park(false);restoring=false;root.classList.add('free');prepare()
   requestAnimationFrame(()=>{scrollTo(0,gate.offsetTop);size()})
   return
  }
  requestAnimationFrame(()=>{restoring=false;size()})
 })
 // One vertical gesture commits a whole scene. Leave the long reading sections native.
-let turning=null,contact=null,wheelTail=0,freeIntent=0
-const runway=()=>gate.offsetTop-innerHeight-zones[2].h
+let turning=null,contact=null,wheelTail=0,wheelSum=0,wheelAt=0,awayAt=-Infinity,resetTimer
+const entry=$('#enter')
+function hint(n){
+ clearTimeout(resetTimer)
+ entry.style.setProperty('--pull',clamp(n))
+ entry.style.setProperty('--hint',n>0?1:0)
+ if(n)resetTimer=setTimeout(()=>hint(0),450)
+}
+const threshold=()=>Math.min(104,Math.max(64,innerHeight*.10))
+const runway=()=>gate.offsetTop-innerHeight-(parked()?0:zones[2].h)
 function beginTurn(target){
  if(turning||inside||dlg.open||leaving)return
- freeIntent=0
+ hint(0);wheelSum=0
  const blog=target===gate
- if(blog)prepare()
+ if(blog){park(false);prepare()}
  const from=scrollY
  const start=performance.now()
  const duration=reduce.matches?0:blog?1820:target===main?930:820
@@ -287,13 +299,12 @@ function beginTurn(target){
   const u=blog?ease(t)*.76+.24*t:ease(t)
   scrollTo(0,from+(at-from)*u)
   pending=true
-  if(t<1)requestAnimationFrame(move)
-  else cancelTurn()
+  if(t===1)cancelTurn()
  }
- requestAnimationFrame(move)
+ trip.move=move
 }
 function cancelTurn(){
- turning=null;freeIntent=0;root.style.scrollSnapType=''
+ turning=null;root.style.scrollSnapType=''
 }
 addEventListener('pagehide',cancelTurn)
 addEventListener('popstate',cancelTurn)
@@ -314,15 +325,23 @@ addEventListener('wheel',e=>{
  const now=performance.now()
  if(turning||now<wheelTail){take(e);wheelTail=now+145;return}
  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
- const target=destination(Math.sign(delta))||(delta>0&&scrollY+delta>=runway()&&runway()-scrollY<innerHeight*.35?gate:null)
+ const target=destination(Math.sign(delta))
+ if(target===gate){
+  take(e)
+  // Discard momentum left over from reading. Count only a new wheel burst.
+  if(now-awayAt<160){awayAt=now;return}
+  if(now-wheelAt>230)wheelSum=0
+  wheelAt=now;wheelSum+=delta
+  hint(wheelSum/128)
+  if(wheelSum<128)return
+ }else{awayAt=now;wheelSum=0}
  if(target){take(e);wheelTail=now+145;beginTurn(target)}
- else freeIntent=e.deltaY>0?now+500:0
 },{passive:false})
 addEventListener('touchstart',e=>{
  contact=null
  if(e.touches.length!==1||bypass(e))return
  const {clientX:x,clientY:y}=e.touches[0]
- contact={x,y,used:!!turning}
+ contact={x,y,used:!!turning,atEnd:scrollY>=runway()-3}
 },{passive:true})
 addEventListener('touchmove',e=>{
  if(!contact||e.touches.length!==1)return
@@ -330,25 +349,25 @@ addEventListener('touchmove',e=>{
  const dx=contact.x-e.touches[0].clientX,dy=contact.y-e.touches[0].clientY
  if(!dy||Math.abs(dx)>Math.abs(dy))return
  const target=destination(Math.sign(dy))
- if(target&&e.cancelable){take(e);contact.used=true;beginTurn(target)}
- else freeIntent=dy>0?performance.now()+1500:0
+ if(target===gate){
+  if(!contact.atEnd)return
+  take(e)
+  hint(dy/threshold())
+  if(dy<threshold())return
+  contact.used=true;beginTurn(gate)
+ }else if(target&&e.cancelable){take(e);contact.used=true;beginTurn(target)}
 },{passive:false})
-for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{contact=null},{passive:true})
+for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{
+ if(contact?.atEnd)hint(0)
+ contact=null
+},{passive:true})
 addEventListener('keydown',e=>{
  if(bypass(e)||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('button,a,summary'))return
  const dir=['PageDown','ArrowDown',' '].includes(e.key)?1:['PageUp','ArrowUp'].includes(e.key)?-1:0
  if(!dir)return
  const target=destination(e.shiftKey?-dir:dir)
  if(target||turning){take(e);if(!turning&&!e.repeat)beginTurn(target)}
- else freeIntent=dir>0?performance.now()+800:0
 })
-addEventListener('scroll',()=>{
- if(!turning&&!inside&&!restoring&&performance.now()<freeIntent&&scrollY>=runway()&&scrollY<gate.offsetTop-2){
-  if(contact)contact.used=true
-  beginTurn(gate)
- }
-},{passive:true})
-
 for(let a of [$('.skip'),advance,$('#enter')])a.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
  if(a.id==='enter')return
@@ -373,11 +392,13 @@ function current({ctx:c,w,h},t,hero=false){
  const blue=night?'#226dfaab':'#639fffb0',cyan=night?'#29bce697':'#80ebffb0',iris=night?'#584de184':'#9597ff96'
  const crest=X=>h*(mobile?.32:.43)+u*(.12*Math.sin(t*.49+X/w*2.1)-.54*(X/w-.4))+py
  if(hero){
-  const ax=w*(.82+.1*Math.sin(.52*t))+px,ay=h*(.14+.052*Math.cos(.7*t))+py
-  glow(ax,ay,w*(mobile?1.06:.65),u*(mobile?.91:.67),1,night?'#235debca':'#438efed1',-.22)
-  glow(ax-u*.19,ay+u*.1,w*(mobile?.81:.49),u*(mobile?.49:.36),.62,night?'#4a66f4ac':'#86baffc8',-.32)
-  glow(w*(.55+.1*Math.sin(.49*t)),ay-.07*u,w*.43,u*.36,.85,iris,-.32)
-  glow(ax-u*.08,ay+u*.08,w*.37,u*.31,.97,cyan,-.26)
+  // A wide wash across the top, with the brightest part clear of the name.
+  const ay=h*(.155+.04*Math.cos(.7*t))+py
+  const ax=w*(.68+.1*Math.sin(.52*t))+px
+  glow(w*.23,ay+u*.025,w*.96,u*(mobile?.8:.57),.68,night?'#265abc99':'#96cfffab',.05)
+  glow(ax,ay,w*.89,u*(mobile?.95:.63),.91,night?'#235debca':'#438efed1',-.08)
+  glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,night?'#3977eaad':'#86baffc8',-.13)
+  glow(w*(.37+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,cyan,-.07)
  }else{
   if(v>.001){
    glow(w*.64,crest(w*.64),w*.92,u*.57,v*.65,blue,-.3)
@@ -400,12 +421,13 @@ function current({ctx:c,w,h},t,hero=false){
    }
   }
   if(q>.001){
-   glow(cx,cy,rad*2.04,rad*1.97,q*.63,iris)
+   glow(cx,cy,rad*2.04,rad*1.97,q*.43,night?'#226cb966':'#77c5ff62')
+   const ice=night?'#247ddd60':'#65bdff68'
    const a=t*.49+q*1.7
    for(let k=0;k<3;k++){
     let ang=a+k*2.095
-    glow(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad,rad*.83,rad*.43,q*.92,[blue,cyan,iris][k],ang+pi/2)
-    c.strokeStyle=[blue,cyan,iris][k]
+    glow(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad,rad*.83,rad*.43,q*.92,[blue,cyan,ice][k],ang+pi/2)
+    c.strokeStyle=[blue,cyan,ice][k]
     for(let j=1;j<=16;j+=mobile?2:1){
      c.lineWidth=rad*(.002+j*j*.0016);c.globalAlpha=q*(.024+.12/j)
      c.beginPath();c.arc(cx,cy,rad,ang-1.12,ang+1.12);c.stroke()
@@ -419,13 +441,17 @@ function current({ctx:c,w,h},t,hero=false){
  c.textAlign='center';c.textBaseline='middle'
  for(let i=-1;i<w/step+1;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
+  const hx=((X-w*.62)/(w*.63))**2,hy=h*.16+py-u*.09*Math.sin(t*.56+f*3)
   let shift=hero?0:v*.15*(base-crest(0))+q*row*Math.sin(t*.5+f*3)
   for(let j=-Math.ceil(u*.16/row);j<h/row+Math.ceil(u*.16/row);j++){
    const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=impulse>.01?Math.sqrt(dx*dx+dy*dy):r
-   const near=clamp(1-dist/r)**2*impulse
+   const near=impulse>.01?clamp(1-dist/r)**2*impulse:0
    let fade
-   if(hero)fade=Math.exp(-(((X-cx)/(w*.39))**2+((Y-h*.16-py+u*.09*Math.sin(t*.56+f*3))/(u*.26))**2))
-   else fade=v*Math.exp(-(((Y-base)/(u*.18))**2))+q*Math.exp(-(((Math.hypot(X-cx,Y-cy)-rad)/(u*.11))**2))
+   if(hero)fade=Math.exp(-(hx+((Y-hy)/(u*.26))**2))
+   else{
+    const dx=X-cx,dy=Y-cy
+    fade=(v?v*Math.exp(-(((Y-base)/(u*.18))**2)):0)+(q?q*Math.exp(-(((Math.sqrt(dx*dx+dy*dy)-rad)/(u*.11))**2)):0)
+   }
    const seed=(i-Math.floor(flow/step))*79+j*409
    const strength=(fade*(.32+.095*Math.sin(seed+t*1.5))+near*.93)*(1-.92*(1-ease((f-.2)/.44))*ease((Y/h-.36)/.11)*(1-ease((Y/h-.58)/.13)))
    if(strength<.046)continue
@@ -506,6 +532,7 @@ function transition({ctx:c,w,h},q,t,top){
 let last=0,rain=0
 function tick(ms){
  requestAnimationFrame(tick)
+ if(turning)turning.move(ms)
  if(pending){pending=false;sync()}
  const quiet=reduce.matches
  if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<30)))return
@@ -514,14 +541,24 @@ function tick(ms){
   vx+=(75*(tx-x)-15*vx)*dt;vy+=(75*(ty-y)-15*vy)*dt;x+=vx*dt;y+=vy*dt
   impulse*=Math.exp(-dt*3);phase+=dt
  }
- if(p<1.96){current(zones[0],phase);opening.style.visibility="visible"}else opening.style.visibility="hidden"
- if(p>1.08&&p<3.2)current(zones[1],phase,true)
- if(dirty||rain>0&&rain<1){
+ // During the dissolve, alternate the two live backgrounds. Keep
+ // text, compositing and scroll position on the display clock.
+ const overlap=p>1.08&&p<1.94
+ const first=!overlap||!zones[0].paintAt||zones[0].paintAt<=zones[1].paintAt
+ if(p<1.96){
+  if(first||quiet){current(zones[0],phase);zones[0].paintAt=ms}
+  opening.style.visibility="visible"
+ }else opening.style.visibility="hidden"
+ if(p>1.08&&p<3.2&&(!overlap||!first||quiet||!zones[1].paintAt)){
+  current(zones[1],phase,true);zones[1].paintAt=ms
+ }
+ if(!parked()&&(dirty||rain>0&&rain<1)){
   const height=zones[2].h
   const top=gate.getBoundingClientRect().top
   const progress=clamp((innerHeight-top+height)/(innerHeight+height))
   rain=progress;transition(zones[2],rain,phase,top)
  }
+ if(parked())rain=0
  dirty=false
 }
 function issue(){if(location.hash==='#print')$('#print').open=true; if(location.hash==='#research')$('#research details').open=true; if(location.hash==='#play')$('#play details').open=true}
