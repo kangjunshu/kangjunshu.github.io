@@ -212,24 +212,25 @@ function size(){
  sync()
 }
 function sync(){
- const h=$('#second').offsetHeight
+ const h=zones[0].h
  p=scrollY/h
  const Y=main.offsetTop
  root.classList.toggle('free',scrollY>=Y-1)
  main.classList.toggle('scrolled',scrollY>Y+70)
  advance.href=p<.55?'#second':'#portfolio'
- const arrival=ease((p-1.08)/.86)
- root.style.setProperty('--arrival',arrival)
- root.style.setProperty('--caption',ease((p-1.59)/.35))
- root.style.setProperty('--offset',Math.min(0,scrollY-Y)+'px')
- opening.inert=p>=1.94
- main.style.pointerEvents=p<1.94?'none':''
+ const arrival=ease((p-1.14)/.72)
+ $('#hero>div').style.opacity=.3+.7*arrival
+ opening.inert=p>=1.98
+ main.style.pointerEvents=''
  if(p<2.1){
   const t=ease((p-.12)/.78)
-  planes[1].style.opacity=t*(1-ease((p-1.36)/.26))
+  planes[1].style.opacity=t*(1-.65*ease((p-1.02)/.66))
+  advance.style.opacity=.58*(1-ease((p-1)/.26))
+  $('.skip').style.opacity=1-ease((p-1)/.24)
+
   planes[0].style.opacity=1-ease((p-.63)/.36)
   titles.forEach((h,i)=>[...h.children].forEach((s,k)=>{
-    const q=i?1-ease((p-.22-.073*k)/.41)+ease((p-1.03-.07*k)/.48):ease((p-.03-.07*k)/.48)
+    const q=i?1-ease((p-.22-.073*k)/.41):ease((p-.03-.07*k)/.48)
     s.style.opacity=1-q;s.style.transform='translateY('+(reduce.matches?0:q*(i&&p<1?28:-28))+'px)'
   }))
  }
@@ -239,7 +240,7 @@ function sync(){
  if(r.top<innerHeight*2.15)prepare()
  const edge=30*(1-ease((end-.66)/.34))
  frame.style.borderRadius=edge+'px '+edge+'px 0 0'
- $('header').style.opacity=ease((p-1.56)/.44)*(1-ease(end*3))
+ $('header').style.opacity=(.38+.62*ease((p-1.12)/.68))*(1-ease(end*3))
  $('header').inert=end>.3
  if(inside&&end<.985&&location.hash==="#blog"&&!backing){if(history.state?.direct){history.replaceState(null,'','#portfolio');undo()}else{backing=true;history.back()}}
  if(end>.997&&!inside&&!restoring&&!leaving&&!dlg.open){
@@ -250,7 +251,7 @@ function sync(){
 }
 let pending=false
 addEventListener('scroll',()=>{pending=true},{passive:true})
-addEventListener('resize',()=>{if(innerWidth!==zones[0].w||zones[0].el.offsetHeight!==zones[0].h)size();else pending=true})
+addEventListener('resize',()=>{size()})
 addEventListener('pointermove',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=Math.min(1,impulse+.13)},{passive:true})
 addEventListener('pointerdown',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=1},{passive:true})
 addEventListener('pagehide',()=>{clearTimeout(navTimer);leaving=true})
@@ -330,14 +331,14 @@ function current({ctx:c,w,h},t,hero=false){
   }
  }
  c.globalCompositeOperation='source-over'
- const step=mobile?12:14,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18)
+ const step=mobile?13:15,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18)
  c.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
  c.textAlign='center';c.textBaseline='middle'
  for(let i=-1;i<w/step+1;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
   let shift=hero?0:v*.15*(base-crest(0))+q*row*Math.sin(t*.5+f*3)
   for(let j=-Math.ceil(u*.16/row);j<h/row+Math.ceil(u*.16/row);j++){
-   const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=Math.hypot(dx,dy)
+   const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=impulse>.01?Math.sqrt(dx*dx+dy*dy):r
    const near=clamp(1-dist/r)**2*impulse
    let fade
    if(hero)fade=Math.exp(-(((X-cx)/(w*.39))**2+((Y-h*.16-py+u*.09*Math.sin(t*.56+f*3))/(u*.26))**2))
@@ -356,52 +357,65 @@ function current({ctx:c,w,h},t,hero=false){
 function transition({ctx:c,w,h},q,t){
  c.clearRect(0,0,w,h)
  if(q<=0||q>=1)return
- const fold=ease((q-.21)/.42),gather=ease((q-.48)/.41)
- const pulse=reduce.matches?0:t
- const colors=['#3687ff','#39cfff','#63efdb','#9184ff','#f398dc','#ffb87c','#ffe6a3','#3687ff']
- const grad=c.createLinearGradient(0,0,w,0)
- const offset=pulse*.145
- for(let i=0;i<=80;i++){
-  const n=(i/80+offset)%1*7,k=Math.floor(n),f=n-k
-  grad.addColorStop(i/80,'rgb('+[1,3,5].map(j=>Math.round(parseInt(colors[k].slice(j,j+2),16)*(1-f)+parseInt(colors[k+1].slice(j,j+2),16)*f)).join(',')+')')
+ const mobile=w<700,night=dark(),time=reduce.matches?0:t
+ const sweep=q*4.6+time*.62,fold=ease((q-.53)/.34)
+ const spread=(.16+.84*ease(q/.32))*(1-.94*fold)
+ const palette=['#475aff','#3986ff','#04c6fa','#36e7c0','#ffcd61','#ff8198','#ac6bff','#475aff']
+ // The last stop repeats the first so the moving spectrum loops without a cut.
+ const stops=c.createLinearGradient(0,0,w,0),offset=(.98-.043*time-.32*q+1000)%1*7
+ for(let i=0;i<=48;i++){
+  const n=(i/48*5.8+offset)%7,k=Math.floor(n),f=n-k
+  const rgb=[1,3,5].map(j=>{const a=parseInt(palette[k].slice(j,j+2),16),b=parseInt(palette[k+1].slice(j,j+2),16);return Math.round(a+(b-a)*f)})
+  stops.addColorStop(i/48,'rgb('+rgb+')')
  }
- c.fillStyle=c.strokeStyle=grad
- const top=h*(.10+.23*fold),thick=h*(.58*(1-fold)+.009)*ease(q/.21)
- c.globalAlpha=(dark()?.74:.68)*(1-gather)
- c.fillRect(0,top,w,thick)
- const sheen=c.createLinearGradient(0,top,0,top+thick+1)
- sheen.addColorStop(0,'#ffffff08');sheen.addColorStop(.64,'#ffffff48');sheen.addColorStop(1,'#ffffff05')
- c.fillStyle=sheen;c.fillRect(0,top,w,thick)
- const count=w<650?44:76
- for(let i=0;i<count;i++){
-  const f=i/count,lag=ease((q-.35-f*.24)/.32)
-  const y=top+thick*f
-  const depth=h*(lag*(.12+.39*f)+.026*Math.sin(f*6+pulse*2)*ease(q/.18))
-  const mid=w*(.5+.075*Math.sin(pulse*1.17+f*.9))
-  c.globalAlpha=(.21+.54*fold)*(1-ease((q-.85)/.15))*ease(q/.08)
-  c.lineWidth=1.1;c.beginPath();c.moveTo(-2,y)
-  c.bezierCurveTo(mid*.69,y,mid*.73,y+depth,mid,y+depth)
-  c.bezierCurveTo(mid+(w-mid)*.27,y+depth,mid+(w-mid)*.31,y,w+2,y);c.stroke()
+ const N=mobile?44:74,points=[]
+ for(let j=-12;j<=N+12;j++){
+  const u=j/N,v=u*5.4-sweep
+  const y=.49+(.108*Math.sin(v)+.042*Math.sin(v*1.5+time*.41))*(1-fold)+.22*fold*Math.sin(u*pi)**4
+  const span=.302*spread*Math.cos(3.65*u-sweep*.67+.32)
+  points.push([u*w,y*h,span*h,.058*h*spread*Math.sin(v+time*.24)])
  }
- c.globalAlpha=1
+ function line(a,width,color,alpha){
+  c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha;c.beginPath()
+  for(let i=0;i<points.length;i++){
+   const [X,Y,S,B]=points[i]
+   c.lineTo(X,Y+a*S+B*(1-a*a))
+  }
+  c.stroke()
+ }
+ c.save()
+ for(let j=10;j>=1;j--)line(0,h*j*.042*(1-.73*fold),stops,(night?.052:.035)*(1-j*.083))
+ const count=mobile?56:84
+ for(let i=0;i<=count;i++){
+  const a=i/count*2-1
+  line(a,h*.86/count*spread+1,stops,(.12+.27*(1-a*a))*(1-.8*fold))
+ }
+ for(let i=0;i<=count;i++){
+  const a=i/count*2-1
+  line(a,.8+i%5*.13,stops,(.36+.31*Math.cos(6*a-time*1.3))*(1-.56*fold))
+ }
+ for(let j=0;j<5;j++){
+  const a=.92*Math.sin(time*.74+j*1.23+q*2)
+  line(a,1.25,'#fff',.55*(1-fold))
+ }
+ c.restore()
 }
-$('#mode').addEventListener('click',()=>dirty=true)
 let last=0,rain=0
 function tick(ms){
  requestAnimationFrame(tick)
  if(pending){pending=false;sync()}
  const quiet=reduce.matches
- if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||ms-last<32)))return
+ if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<30)))return
  const dt=Math.min(.055,(ms-last)/1000);last=ms
  if(!quiet){
   vx+=(75*(tx-x)-15*vx)*dt;vy+=(75*(ty-y)-15*vy)*dt;x+=vx*dt;y+=vy*dt
   impulse*=Math.exp(-dt*3);phase+=dt
  }
- if(p<1.96){current(zones[0],phase);opening.style.visibility="visible"}else opening.style.visibility="hidden"
- if(p>1.08&&p<3.2)current(zones[1],phase,true)
+ if(p<2){if(p<1.84)current(zones[0],phase);opening.style.visibility="visible"}else opening.style.visibility="hidden"
+ if(p>.99&&p<3.2)current(zones[1],phase,true)
  if(dirty||rain>0&&rain<1){
   const height=zones[2].h
-  const progress=clamp((innerHeight-gate.getBoundingClientRect().top+height+8)/(innerHeight-8))
+  const progress=clamp((innerHeight-gate.getBoundingClientRect().top+height)/(innerHeight+height))
   rain=progress;transition(zones[2],rain,phase)
  }
  dirty=false
