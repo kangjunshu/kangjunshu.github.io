@@ -15,7 +15,7 @@
 
 | 范围 | 文件 | 说明 |
 | --- | --- | --- |
-| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`writing.html`、`yuye.css`、`yuye.js` | `v=coast16`；统一系统中文无衬线（弃用缺字子集）、5 层渐进毛玻璃顶栏、单行预览抽屉、全宽短片轮播、`#contact`、页尾交接 `/blog/` |
+| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`writing.html`、`yuye.css`、`yuye.js` | `v=coast17`；统一系统中文无衬线、滑过英雄区后启用的紧凑 2 层高透毛玻璃顶栏、统一卡片底色与等高抽屉、单色校徽、全宽视差短片轮播（雾感渐变底部）、`#contact` |
 | 媒体与校徽 | `beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`、`media/film-01~06.webp` | 4 枚透明底圆形校徽 + 6 张 1280px 16:9 短片封面（43–139 KB，均 <1 MB） |
 | 博客列表与栏目 | `blog/`、`categories/`、`tags/`、`wiki/`、`archives/` | 沿用 Stellar 主题规范；右栏 `海边来信` 无外链，左侧 `欢迎` 已精简 |
 | 博客共用脚本样式 | `dial.js`、`extras.css` | `v=2512d`；电台、五栏指示器、右栏 `索引` 手风琴动画 |

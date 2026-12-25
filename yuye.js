@@ -227,7 +227,8 @@ function sync(){
  p=scrollY/h
  const Y=main.offsetTop, r=gate.getBoundingClientRect(),locked=parked()
  root.classList.toggle('free',scrollY>=Y-1)
- main.classList.toggle('scrolled',scrollY>Y+70)
+ const heroH=$('#hero')?.offsetHeight||0
+ main.classList.toggle('scrolled',scrollY>Y+Math.max(260,heroH*.65))
  if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
  advance.href=p<.55?'#second':'#portfolio'
  const arrival=ease((p-1.08)/.86)
@@ -581,11 +582,14 @@ if(reelStage){
  const capTag=$('.reel-caption em',reelStage.parentElement)
  const capTitle=$('.reel-caption strong b',reelStage.parentElement)
  const capSub=$('.reel-caption p',reelStage.parentElement)
+ const capBox=$('.reel-caption',reelStage.parentElement)
+ const progressFill=$('.reel-progress span',reelStage.parentElement)
  const counter=$('.reel-controls output',reelStage.parentElement)
  const prevBtn=$('.reel-prev',reelStage.parentElement)
  const nextBtn=$('.reel-next',reelStage.parentElement)
  const watchLink=$('.reel-watch',reelStage.parentElement)
- let pos=0,target=0,vel=0,dragging=false,locked=false,startX=0,startY=0,lastX=0,lastT=0,hovering=false,focused=false
+ const cardImgs=cards.map(el=>el.querySelector('img'))
+ let pos=0,target=0,vel=0,velSmooth=0,dragging=false,locked=false,startX=0,startY=0,lastX=0,lastT=0,hovering=false,focused=false
  let activeIdx=-1,moved=false,cardW=360,step=396,driftAt=performance.now()
  const mod=(n,m)=>((n%m)+m)%m
  const pad2=n=>String(n).padStart(2,'0')
@@ -596,6 +600,7 @@ if(reelStage){
  }
  function updateCaption(idx){
   if(idx===activeIdx)return
+  const first=activeIdx===-1
   activeIdx=idx
   const c=cards[idx]
   if(capTag)capTag.textContent=c.dataset.tag||'短片'
@@ -603,17 +608,25 @@ if(reelStage){
   if(capSub)capSub.textContent=c.dataset.sub||''
   if(watchLink)watchLink.href=c.href
   if(counter)counter.textContent=pad2(idx+1)+' / '+pad2(count)
+  if(progressFill)progressFill.style.width=((idx+1)/count*100).toFixed(2)+'%'
+  if(!first&&capBox&&!reduce.matches){
+   capBox.animate?.([{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)'})
+  }
   cards.forEach((el,i)=>el.classList.toggle('is-active',i===idx))
  }
  function snapTo(i){target=Math.round(i);driftAt=performance.now()}
  function renderReel(ms){
   requestAnimationFrame(renderReel)
   if(document.hidden)return
+  const prevPos=pos
   if(!dragging){
    if(!reduce.matches&&!hovering&&!focused&&ms-driftAt>4600){target+=1;driftAt=ms}
    pos+=(target-pos)*(reduce.matches?1:.11)
    if(Math.abs(target-pos)<0.0008)pos=target
   }
+  const instVel=pos-prevPos
+  velSmooth+=(instVel-velSmooth)*.22
+  const skew=reduce.matches?0:Math.max(-2.4,Math.min(2.4,-velSmooth*8))
   const half=count/2
   for(let i=0;i<count;i++){
    let d=mod(i-pos+half,count)-half
@@ -625,9 +638,15 @@ if(reelStage){
    const ry=reduce.matches?0:Math.max(-2,Math.min(2,d))*-9
    const op=Math.max(0.32,0.50+0.50*focus)
    const el=cards[i]
-   el.style.transform=`translate(-50%,-50%) perspective(1100px) translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotateY(${ry.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+   el.style.transform=`translate(-50%,-50%) perspective(1100px) translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotateY(${ry.toFixed(2)}deg) skewX(${skew.toFixed(2)}deg) scale(${scale.toFixed(3)})`
    el.style.opacity=op.toFixed(3)
    el.style.zIndex=String(Math.round(focus*100))
+   const im=cardImgs[i]
+   if(im&&!reduce.matches){
+    const px=-Math.max(-2,Math.min(2,d))*18
+    const imScale=1.05+0.08*(1-focus)
+    im.style.transform=`translate3d(${px.toFixed(1)}px,0,0) scale(${imScale.toFixed(3)})`
+   }
   }
   updateCaption(mod(Math.round(pos),count))
  }

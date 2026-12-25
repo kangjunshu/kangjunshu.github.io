@@ -62,7 +62,7 @@ excerpt: "一句可以单独读懂的摘要。"
 | `blog/index.html` 及分页 | 最新文章排序、标题、摘要、封面和跳转。生成的博客首页需映射至这里 |
 | `categories/`、`tags/`、`archives/` | 分类标签页、年/月归档、数量与分页，按实际变动同步 |
 | `search.json` | 一篇文章一个规范路径。更新正文摘要、标签、分类与 anchors，标题 id 和偏移量与新的纯文本一致 |
-| `index.html`、`selected.html`、`projects.html`、`writing.html` | 个人站四页共用 `yuye.css?v=coast16`、`yuye.js?v=coast15`、全屏菜单 `#links` 与站内搜索 `#data`。改栏目、短片、项目或文章入口时需同步四页 `#data` |
+| `index.html`、`selected.html`、`projects.html`、`writing.html` | 个人站四页共用 `yuye.css?v=coast17`、`yuye.js?v=coast17`、全屏菜单 `#links` 与站内搜索 `#data`。改栏目、短片、项目或文章入口时需同步四页 `#data` |
 | `about/index.html` | 个人自序与公共留言板 `#comments`。改文案时同步 `<meta name="description">`、`og:description`、JSON-LD、`article:modified_time`、`更新于` 及 `search.json` 对应条目 |
 | 博客共用资源引用 | 改 `extras.css` 或 `dial.js` 后，同步全部 49 个引用页面中的查询版本号（当前为 `v=2512d`） |
 | 文章正文 | 比较直接访问和站内跳转。面包屑“主页”“文章”回 `/blog/`，目录锚点必须能定位 |
@@ -127,11 +127,13 @@ curl -fsS -D - -o /dev/null \
 
 以下变动均在 `main` 本地维护（尚未回写 `hexo-stellar-2-source`，整站构建前须先对照避免覆盖）：
 
-### 5.1 个人站（`yuye.css?v=coast16`、`yuye.js?v=coast15`）
+### 5.1 个人站（`yuye.css?v=coast17`、`yuye.js?v=coast17`）
 
 | 模块 | 当前实现 | 后续维护要点 |
 | --- | --- | --- |
-| 顶栏渐进毛玻璃 | `<div class="nav-blur">` 叠加 5 层递增 `backdrop-filter: blur()` + 渐变遮罩与极淡半透明底色（`54% → 20% → 0%`），圆形按钮带高光内阴影毛玻璃 | 勿再用高不透明度 `header::before` 遮住毛玻璃折射效果 |
+| 顶栏渐进毛玻璃 | 对照 `hhan.me` 的紧凑 2 层递增 `backdrop-filter`（`2px` + `20px` + 极淡 `18% → 0%` 底色，总高约 `82px` / 手机 `68px`），且在 `yuye.js` 中延迟至滑过 `#hero` 约 65% 后再启用 | 英雄区首屏保持完全干净；勿再拉高或加大不透明度遮住毛玻璃折射 |
+| 卡片底色与等高 | 统一使用 `--surface: color-mix(in srgb, var(--soft) 62%, var(--paper))` 覆盖抽屉、近作、联系、writing 卡片；桌面 `.files:not(.expanded)` `stretch` + `.sum-preview { min-height: 44px }` 保证 `求学` 与 `工具` 等高 | 改动底色时只调整 `--surface`，确保全站各区一致 |
+| 单色校徽 | 四枚校徽原图保持不变，通过 CSS `grayscale(1)`（深色模式下 `brightness(1.18)`）统一为克制单色 | 勿覆盖原始透明底 `.webp` 文件 |
 | 字体统一 | `--cjk` 使用完整多字重系统中文无衬线（`PingFang SC` / `Hiragino Sans GB` / `Noto Sans SC` / `Microsoft YaHei`），弃用仅含 447 字的 `river.woff` 子集；`Tall` 仅保留给 `YUYE` 英文标识 | 避免新加汉字回退到不同字重字体导致粗细混杂；标题使用真实字重 `500`，去掉 `-webkit-text-stroke` |
 | 小传与校徽 | 新版两句文案；`求学` / `工具` 抽屉收起时默认显示单行预览（`.has-preview`） | 四枚透明底圆形校徽：`beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`（均位于根目录） |
 | 工具徽章 | 17 项单色 `currentColor` 线性 SVG 胶囊（参考 `hhan.me`，含 Adobe 系列、Final Cut Pro、达芬奇、可画、剪映、反重力、Codex、豆包、Muse、WorkBuddy、DeepSeek Harness） | 无需维护双套彩图；新增工具时保持 `14px` 描边图标与 `white-space: nowrap` |
