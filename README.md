@@ -7,6 +7,7 @@
 ## 维护入口
 
 - [AGENTS.md](AGENTS.md)：修改边界、常见误操作与交付标准
+- [设计规范](docs/design-spec.md)：审美基线、已定稿禁改边界、文风与最小范围修改约束
 - [博客维护手册](docs/blog-maintenance.md)：增量发版、评论排障与回滚
 - [check_blog.py](tools/check_blog.py)：评论容器与依赖顺序只读检查
 - [Hexo 源码分支](https://github.com/kangjunshu/kangjunshu.github.io/tree/hexo-stellar-2-source/hexo-blog)：`hexo-stellar-2-source`（与 `main` 未逐文件同步）

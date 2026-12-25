@@ -1,6 +1,6 @@
 # 给下一位维护者
 
-这是公开站点。接手时先看 [README](README.md) 和 [博客维护手册](docs/blog-maintenance.md)。当前任务以站主最新要求为准，别把旧聊天里的临时提案当成现行规范。
+这是公开站点。接手时先看 [README](README.md)、[设计规范](docs/design-spec.md) 和 [博客维护手册](docs/blog-maintenance.md)。当前任务以站主最新要求为准，别把旧聊天里的临时提案当成现行规范。
 
 ## 先定位任务
 
