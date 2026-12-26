@@ -568,6 +568,21 @@ function current({ctx:c,w,h},t,hero=false){
   glow(ax,ay,w*(mobile?.86:.83),u*(mobile?.92:.59),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
   glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
+  // Keep the name on paper as the light moves, without clipping the upper right.
+  if(!night){
+   c.save()
+   c.globalAlpha=1
+   c.translate(w*(mobile?.32:.16),h*.56)
+   c.scale(w*(mobile?.83:.63),h*(mobile?.40:1.04))
+   const quiet=c.createRadialGradient(0,0,0,0,0,1)
+   quiet.addColorStop(0,paper)
+   quiet.addColorStop(.23,paper)
+   quiet.addColorStop(.56,'rgba(255,255,255,.50)')
+   quiet.addColorStop(1,'rgba(255,255,255,0)')
+   c.fillStyle=quiet
+   c.fillRect(-1,-1,2,2)
+   c.restore()
+  }
  }else{
   if(v>.001){
    glow(w*.64,crest(w*.64),w*.92,u*.57,v*.65,blue,-.3)
