@@ -1,12 +1,16 @@
+/* Alibaba PuHuiTi 3.0, local page glyph subsets. Source: www.alibabafonts.com */
+@font-face{font-family:PuHui;src:url("fonts/puhui-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:PuHui;src:url("fonts/puhui-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:PuHui;src:url("fonts/puhui-600.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:PuHui;src:url("fonts/puhui-700.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Body;src:url(river.woff);font-display:swap}
 @font-face{font-family:Book;src:url(book.woff);font-display:swap}
 @font-face{font-family:Latin;src:url(latin.woff);font-display:swap}
-@font-face{font-family:DM;src:url(dm-sans.woff);font-display:swap}
 :root{--paper:#fff;--ink:#11161d;--muted:#636c78;--line:#121c2c14;--soft:#f6f7f9;--blue:hsl(207 90% 54%);--aqua:hsl(192 98% 55%);--accent:var(--blue);--serif:Latin,Book,Body,serif;--col:min(89%,934px);color-scheme:light;scrollbar-width:none;background:var(--paper)}
 :root[data-mode=dark]{--paper:#000;--ink:#e6e8eb;--muted:#9ba3ad;--soft:#101114;--line:#ffffff20;--accent:color-mix(in srgb,var(--blue),white 26%);color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html::-webkit-scrollbar{display:none}html.home:not(.free){scroll-snap-type:y mandatory}
-body{font:400 16px/1.8 DM,Body,sans-serif;font-synthesis:none;color:var(--ink);overflow-x:clip;overscroll-behavior-y:none}
+body{font:400 16px/1.8 PuHui,Body,sans-serif;font-synthesis:none;color:var(--ink);overflow-x:clip;overscroll-behavior-y:none}
 h1,h2,h3,em,small,sup{font:inherit}
 button,input,a,summary{font:inherit;color:inherit;border:0;background:none;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a,button,summary{transition:color .25s,background .25s}
@@ -48,7 +52,7 @@ nav button,#close{width:40px;height:40px;border-radius:50%;justify-content:cente
 time{display:block;margin-top:13px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.035em}
 section{margin-block:clamp(110px,15vh,170px);scroll-margin-top:104px}
 h2{font:normal 32px/1.4 var(--serif);margin-bottom:38px;align-items:baseline}
-h2 small{margin-left:auto;color:var(--muted);font:13px DM;letter-spacing:.135em;text-transform:uppercase}
+h2 small{margin-left:auto;color:var(--muted);font:13px PuHui;letter-spacing:.135em;text-transform:uppercase}
 h2 i{width:9px;height:9px;background:radial-gradient(ellipse at 27% 29%,var(--aqua),var(--blue) 60%,transparent 78%);box-shadow:0 0 8px #2196f36b;border-radius:55% 45% 65% 35%;align-self:flex-start;margin:3px 0 0 7px;transform:rotate(-22deg)}
 .lead{font-size:clamp(19px,2.1vw,24px);line-height:1.85;letter-spacing:.015em}
 .schools,.empty{gap:65px;margin-block:44px}
@@ -59,7 +63,7 @@ h2 i{width:9px;height:9px;background:radial-gradient(ellipse at 27% 29%,var(--aq
 .tools{list-style:none;display:flex;gap:17px;flex-wrap:wrap;margin-block:32px}
 .tools li{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 .tools :is(img,svg,b){width:19px;height:19px;border-radius:5px}
-.tools b{display:grid;place-items:center;font:12px DM;background:#142959;color:#c2defa}
+.tools b{display:grid;place-items:center;font:12px PuHui;background:#142959;color:#c2defa}
 .links{gap:24px;margin-top:30px}
 .links a,footer a{gap:6px;font-size:14px}
 .links a{color:var(--accent)}
@@ -138,18 +142,18 @@ input{border-bottom:1px solid var(--line);width:100%;font:clamp(23px,3vw,34px) v
 #pull a{transform:translateY(19vh)}
 @media(max-width:700px){#hero h1{font-size:35px}}
 @font-face{font-family:Tall;src:url(tall.woff);font-display:swap}
-:root{--serif:DM,Body,sans-serif}
+:root{--serif:PuHui,Body,sans-serif}
 :root[data-mode=dark]{--paper:#141619;--soft:#1c1f23;--line:#ffffff16;--ink:#e9eff7;--muted:#a7afb9}
 .scene,[data-mode=dark] .scene{background:var(--paper);color:var(--ink)}
 .plane{z-index:1}.plane:after{display:none}
-.plane h1,#hero h1,h2,#links a{font-family:DM,Body,sans-serif;-webkit-text-stroke:.023em currentColor}
+.plane h1,#hero h1,h2,#links a{font-family:PuHui,Body,sans-serif;-webkit-text-stroke:.023em currentColor}
 .plane h1{top:49%;font-size:clamp(39px,4.25vw,68px);letter-spacing:.02em}
 .plane h1:after,#hero h1:after,h2 i{content:"";display:inline-block;vertical-align:top;width:.21em;height:.21em;background:var(--blue);box-shadow:0 0 .25em #2196f340;border-radius:50%;margin:.13em 0 0 .22em;transform:none}
-.skip,nav a:first-child,#hero em{font-family:Tall,DM,sans-serif;letter-spacing:-.044em;-webkit-text-stroke:0;line-height:1}
+.skip,nav a:first-child,#hero em{font-family:Tall,PuHui,sans-serif;letter-spacing:-.044em;-webkit-text-stroke:0;line-height:1}
 .skip{font-size:32px;z-index:2;top:18px}
 nav a:first-child{font-size:29px}
 #hero h1{font-size:clamp(33px,3.3vw,50px)}
-#hero h1 em{font-family:Tall,DM,sans-serif;font-size:1.37em;letter-spacing:-.047em;margin:0 .09em 0 0}
+#hero h1 em{font-family:Tall,PuHui,sans-serif;font-size:1.37em;letter-spacing:-.047em;margin:0 .09em 0 0}
 h2{font-size:29px}
 h2 small{-webkit-text-stroke:0}
 #advance{color:var(--muted);opacity:.58;z-index:2}
@@ -340,7 +344,7 @@ h2 a svg.icon{margin-top:3px}
 .home #enter:after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:100%;border-radius:2px;background:var(--blue);transform:scaleX(var(--pull,0));transform-origin:left;opacity:var(--hint,0);transition:opacity .18s,transform .16s}
 .home #portfolio footer{position:relative;--cue-space:calc(76px + env(safe-area-inset-bottom,0px));padding-bottom:calc(var(--gap) + var(--cue-space))}
 .home.parked #portfolio footer{padding-bottom:var(--cue-space)}
-.blog-cue{position:absolute;inset:48px 0 auto;display:flex;justify-content:center;align-items:center;gap:5px;font:400 12px/18px DM,Body,sans-serif;letter-spacing:.06em;color:var(--muted);pointer-events:none;opacity:0;transition:opacity .24s ease}
+.blog-cue{position:absolute;inset:48px 0 auto;display:flex;justify-content:center;align-items:center;gap:5px;font:400 12px/18px PuHui,Body,sans-serif;letter-spacing:.06em;color:var(--muted);pointer-events:none;opacity:0;transition:opacity .24s ease}
 .parked .blog-cue{opacity:1}
 @media(prefers-reduced-motion:no-preference){
  .parked .blog-cue svg{animation:cue-float 2.4s ease-in-out infinite}
@@ -424,7 +428,7 @@ header::before{
 [data-mode=dark] .reel-poster[data-tone="4"]{background:linear-gradient(135deg,#162632 0%,#1c2c38 55%,#121e28 100%)}
 [data-mode=dark] .reel-poster[data-tone="5"]{background:linear-gradient(135deg,#1e222b 0%,#252932 55%,#171a22 100%)}
 [data-mode=dark] .reel-poster[data-tone="6"]{background:linear-gradient(135deg,#192331 0%,#202a38 55%,#141c27 100%)}
-.reel-poster-top{display:flex;align-items:center;justify-content:space-between;font:12px/1 DM,sans-serif;letter-spacing:.08em;opacity:.68}
+.reel-poster-top{display:flex;align-items:center;justify-content:space-between;font:12px/1 PuHui,sans-serif;letter-spacing:.08em;opacity:.68}
 .reel-poster-top em{font-style:normal;font-variant-numeric:tabular-nums}
 .reel-poster-bot{display:grid;gap:4px}
 .reel-poster-bot strong{font-size:clamp(18px,2vw,24px);font-weight:600;line-height:1.25;letter-spacing:.01em}
@@ -516,12 +520,12 @@ figure .reel-poster-bot small{font-size:11.5px}
 /* 1. Uniform CJK typography (avoid incomplete 447-glyph river.woff subset fallback) */
 :root{
  --cjk:-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
- --serif:DM,var(--cjk);
+ --serif:PuHui,var(--cjk);
  --surface:color-mix(in srgb,var(--soft) 62%,var(--paper));
 }
-body{font:400 16px/1.8 DM,var(--cjk)}
-.plane h1,#hero h1,h2,#links a{font-family:DM,var(--cjk);font-weight:500;-webkit-text-stroke:0}
-.skip,nav a:first-child,#hero em{font-family:Tall,DM,sans-serif;font-weight:400;-webkit-text-stroke:0}
+body{font:400 16px/1.8 PuHui,var(--cjk)}
+.plane h1,#hero h1,h2,#links a{font-family:PuHui,var(--cjk);font-weight:500;-webkit-text-stroke:0}
+.skip,nav a:first-child,#hero em{font-family:Tall,PuHui,sans-serif;font-weight:400;-webkit-text-stroke:0}
 
 @media(max-width:700px){
  .lead{font-size:16px;line-height:1.85;letter-spacing:.01em}
@@ -574,7 +578,7 @@ nav button,#close{
 }
 
 /* Match the original bilingual masthead without changing other headings. */
-#hero h1{font-family:DM,Body,sans-serif;font-weight:400;-webkit-text-stroke:.023em currentColor}
+#hero h1{font-family:PuHui,Body,sans-serif;font-weight:400;-webkit-text-stroke:.023em currentColor}
 #portfolio .files details{scrollbar-width:none;overflow-anchor:none}
 #portfolio .files details::-webkit-scrollbar{display:none}
 #portfolio .files summary{width:100%;color:var(--ink)}

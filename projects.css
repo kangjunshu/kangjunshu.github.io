@@ -6,7 +6,7 @@
  */
 
 html.projects-page {
-  --song: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif CJK SC", "SimSun", serif;
+  --song: PuHui, var(--cjk);
 }
 
 html.projects-page main#portfolio {
