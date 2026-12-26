@@ -199,8 +199,8 @@ updateTime();setInterval(updateTime,1000)
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=Math.PI
 // Use one SDR surface for both opening scenes. Only the page crossfades.
 const openingContext={alpha:false,colorSpace:'srgb',colorType:'unorm8'}
-const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map((el,i)=>({el,ctx:el.getContext('2d',i===0?{...openingContext,alpha:true}:undefined)}))
-const paper=getComputedStyle(root).getPropertyValue('--paper').trim()
+const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map((el,i)=>({el,ctx:el.getContext('2d',i<2?openingContext:undefined)}))
+let paper,paintMode
 let x=.6,y=.4,tx=x,ty=y,vx=0,vy=0,impulse=0,p=0,end=0,phase=0,restoring=false,prepared=false,navTimer,leaving=false,dirty=true
 const frame=$('#next'),homeTitle=document.title,same=new URL(dest).origin===location.origin
 const parked=()=>root.classList.contains('parked')
@@ -282,16 +282,16 @@ function size(){
  for(const z of zones){
   let r=Math.min(devicePixelRatio,innerWidth<700?1.18:1.5)
   if(z.w===z.el.offsetWidth&&z.h===z.el.offsetHeight)continue;z.paintAt=0;z.w=z.el.offsetWidth;z.h=z.el.offsetHeight;z.el.width=z.w*r;z.el.height=z.h*r;z.ctx.setTransform(r,0,0,r,0,0)
+  dirty=true
  }
  sync()
 }
 function sync(){
  const h=zones[0].h
  p=scene<2?scene:2+Math.max(0,scrollY)/h
- const Y=main.offsetTop, r=gate.getBoundingClientRect(),locked=parked()
+ const r=gate.getBoundingClientRect(),locked=parked()
  root.classList.toggle('free',scene===2)
- const heroH=$('#hero')?.offsetHeight||0
- main.classList.toggle('scrolled',scrollY>Y+Math.max(260,heroH*.65))
+ main.classList.toggle('scrolled',scene===2&&scrollY>0)
  if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
  advance.href=p<.55?'#second':'#portfolio'
  const arrival=ease((p-1.08)/.86)
@@ -482,7 +482,6 @@ const tonesForEntry = (() => {
     [0xa0d5ff, 0x509bfa, 0x8ac4ff, 0x86e4ff, 0x285dbc, 0x2668eb, 0x4181e9, 0x40b8ef],
     [0x98d8fa, 0x369ff0, 0x81cdfb, 0x89ebf6, 0x2262b6, 0x1972df, 0x3287de, 0x27c3da],
     [0xb4c9ff, 0x7287fa, 0xa2b1fc, 0x9ddaff, 0x394eb3, 0x485de4, 0x6375e7, 0x60b1ee],
-    [0xc2caff, 0x998dec, 0xb8b5f7, 0xb4d8ff, 0x4859b5, 0x6864da, 0x817ee1, 0x91aceb],
     [0xa5cfff, 0x548af8, 0xadaffa, 0xc0cbff, 0x3255b9, 0x365ce4, 0x706be4, 0x87a6ee],
   ];
   let pick = Math.floor(Math.random() * swatches.length);
@@ -520,8 +519,10 @@ function current({ctx:c,w,h},t,hero=false){
  const cx=w*(mobile?.67:.71)+px+Math.sin(t*.37)*u*.032
  const cy=h*(mobile?.285:.42)+py+Math.cos(t*.45)*u*.037
  const rad=u*((mobile?.32:.33)+.014*Math.sin(t*.95))
- if(hero)c.clearRect(0,0,w,h)
- else{
+ if(paintMode!==night){
+  paintMode=night;paper=getComputedStyle(root).getPropertyValue('--paper').trim()
+ }
+ {
   c.save()
   c.resetTransform()
   c.fillStyle=paper
@@ -703,19 +704,14 @@ function paintRing(ms,redraw){
 }
 function arrivalLight(ms){
  if(arrivalStart===null)return
- const silk=zones[1].el
  const k=(ms-arrivalStart)/1340
  if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
   ringFrame=null
-  veil?.remove();veil=null;veilBuffer=null;arrivalStart=null
+  silkBase=null;veilBuffer=null;arrivalStart=null;dirty=true
   return
  }
  if(k<.19)return
- if(!veil){
-  veil=document.createElement('canvas')
-  veil.width=256;veil.height=160
-  veil.setAttribute('aria-hidden','true')
-  veil.style.cssText='height:100svh;z-index:-1;pointer-events:none'
+ if(!veilBuffer){
   veilBuffer=document.createElement('canvas')
   veilBuffer.width=256;veilBuffer.height=160
  }
@@ -743,19 +739,42 @@ function arrivalLight(ms){
   }
  }
  c.resetTransform()
- const front=veil.getContext('2d')
- front.globalCompositeOperation='copy'
- front.drawImage(veilBuffer,0,0)
- if(!veil.isConnected)silk.after(veil)
 }
-let veil=null,veilBuffer=null
+// Keep the light on the same opaque surface. Adding a transparent layer
+// mid-dissolve can expose bright tiles. Cache the base between redraws.
+let silkBase=null,veilBuffer=null
+function paintSilk(ms,redraw){
+ const zone=zones[1],{el,ctx}=zone
+ if(!veilBuffer){
+  if(redraw){current(zone,phase,true);zone.paintAt=ms}
+  return
+ }
+ if(!silkBase||silkBase.width!==el.width||silkBase.height!==el.height){
+  silkBase=document.createElement('canvas')
+  silkBase.width=el.width;silkBase.height=el.height
+  redraw=true
+ }
+ if(redraw){
+  const buffer=silkBase.getContext('2d',openingContext)
+  buffer.setTransform(ctx.getTransform())
+  current({...zone,ctx:buffer},phase,true);zone.paintAt=ms
+ }
+ ctx.save();ctx.resetTransform()
+ ctx.drawImage(silkBase,0,0)
+ ctx.drawImage(veilBuffer,0,0,el.width,el.height)
+ ctx.restore()
+}
 
 function tick(ms){
  requestAnimationFrame(tick)
  if(resizePending){resizePending=false;size()}
  if(turning)turning.move(ms)
- if(arrivalStart!==null)arrivalLight(ms)
+ if(arrivalStart!==null){
+  arrivalLight(ms)
+  if(veilBuffer&&ms-last<30&&!dirty)paintSilk(ms,false)
+ }
  if(pending){pending=false;sync()}
+ if(p>1.08&&p<3.2&&!zones[1].paintAt)dirty=true
  const quiet=reduce.matches
  if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<30)))return
  const dt=Math.min(.055,(ms-last)/1000);last=ms
@@ -771,9 +790,7 @@ function tick(ms){
   paintRing(ms,first||quiet)
   opening.style.visibility="visible"
  }else opening.style.visibility="hidden"
- if(p>1.08&&p<3.2&&(!overlap||!first||quiet||!zones[1].paintAt)){
-  current(zones[1],phase,true);zones[1].paintAt=ms
- }
+ if(p>1.08&&p<3.2)paintSilk(ms,!overlap||!first||quiet||!zones[1].paintAt)
  if(!parked()&&(dirty||rain>0&&rain<1)){
   const height=zones[2].h
   const top=gate.getBoundingClientRect().top
@@ -785,7 +802,7 @@ function tick(ms){
 }
 function issue(){if(location.hash==='#print')$('#print').open=true; if(location.hash==='#research')$('#research details').open=true; if(location.hash==='#play')$('#play details').open=true}
 issue();addEventListener('hashchange',issue)
-size();if(scene<2)paintRing(performance.now(),true);requestAnimationFrame(tick)
+size();if(scene<2)paintRing(performance.now(),true);else paintSilk(performance.now(),true);requestAnimationFrame(tick)
 
 // Horizontal camera-shutter aperture carousel with ambient color-bleed glow (pure JS + RAF)
 const reelStage=$('.reel-stage')
