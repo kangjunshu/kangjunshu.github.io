@@ -182,6 +182,7 @@ const main=$('main'),opening=$('#opening'),advance=$('#advance'),gate=$('#gate')
 let scene=root.classList.contains('intro-running')?0:2
 main.inert=scene<2
 function finishIntro(){
+ ringFrame=null
  scene=2
  root.classList.add('free')
  root.classList.remove('intro-running')
@@ -196,7 +197,10 @@ const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-di
 function updateTime(){$('time').textContent='北海　'+clock.format(new Date())}
 updateTime();setInterval(updateTime,1000)
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=Math.PI
-const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map(el=>({el,ctx:el.getContext('2d')}))
+// Use one SDR surface for both opening scenes. Only the page crossfades.
+const openingContext={alpha:false,colorSpace:'srgb',colorType:'unorm8'}
+const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map((el,i)=>({el,ctx:el.getContext('2d',i===0?{...openingContext,alpha:true}:undefined)}))
+const paper=getComputedStyle(root).getPropertyValue('--paper').trim()
 let x=.6,y=.4,tx=x,ty=y,vx=0,vy=0,impulse=0,p=0,end=0,phase=0,restoring=false,prepared=false,navTimer,leaving=false,dirty=true
 const frame=$('#next'),homeTitle=document.title,same=new URL(dest).origin===location.origin
 const parked=()=>root.classList.contains('parked')
@@ -322,7 +326,8 @@ function sync(){
 }
 let pending=false
 addEventListener('scroll',()=>{if(scene<2&&scrollY)scrollTo({top:0,behavior:'instant'});pending=true},{passive:true})
-addEventListener('resize',()=>{size()})
+let resizePending=false
+addEventListener('resize',()=>{resizePending=true})
 addEventListener('pointermove',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=Math.min(1,impulse+.13)},{passive:true})
 addEventListener('pointerdown',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=1},{passive:true})
 addEventListener('pagehide',()=>{clearTimeout(navTimer);leaving=true})
@@ -515,7 +520,14 @@ function current({ctx:c,w,h},t,hero=false){
  const cx=w*(mobile?.67:.71)+px+Math.sin(t*.37)*u*.032
  const cy=h*(mobile?.285:.42)+py+Math.cos(t*.45)*u*.037
  const rad=u*((mobile?.32:.33)+.014*Math.sin(t*.95))
- c.clearRect(0,0,w,h)
+ if(hero)c.clearRect(0,0,w,h)
+ else{
+  c.save()
+  c.resetTransform()
+  c.fillStyle=paper
+  c.fillRect(0,0,c.canvas.width,c.canvas.height)
+  c.restore()
+ }
  c.globalCompositeOperation='source-over'
  const glow=(X,Y,W,H,a,col,rot=0)=>{c.globalAlpha=a;halo(c,X,Y,W,H,col,rot)}
  const blue=night?'#226dfaab':'#639fffb0',cyan=night?'#29bce697':'#80ebffb0',iris=night?'#584de184':'#9597ff96'
@@ -668,28 +680,24 @@ let arrivalStart=null,ringFrame=null
 // full-screen canvas can otherwise exceed the compositor's tile budget.
 function paintRing(ms,redraw){
  const zone=zones[0],{el,ctx}=zone
- if(arrivalStart===null){
-  if(redraw){current(zone,phase);zone.paintAt=ms}
-  return
- }
+ if(!el.width||!el.height)return
  if(!ringFrame||ringFrame.width!==el.width||ringFrame.height!==el.height){
   ringFrame=document.createElement('canvas')
   ringFrame.width=el.width;ringFrame.height=el.height
   redraw=true
  }
  if(redraw){
-  const buffer=ringFrame.getContext('2d')
+  const buffer=ringFrame.getContext('2d',openingContext)
   buffer.setTransform(ctx.getTransform())
   current({...zone,ctx:buffer},phase)
   zone.paintAt=ms
  }
- const k=(ms-arrivalStart)/1340
+ const k=arrivalStart===null?0:(ms-arrivalStart)/1340
  const scale=1+1.55*ease((k-.04)/.62)**2
  const mobile=innerWidth<700
  const w=el.width/scale,h=el.height/scale
  ctx.save()
  ctx.resetTransform()
- ctx.globalCompositeOperation='copy'
  ctx.drawImage(ringFrame,(el.width-w)*(mobile?.67:.71),(el.height-h)*(mobile?.285:.42),w,h,0,0,el.width,el.height)
  ctx.restore()
 }
@@ -744,6 +752,7 @@ let veil=null,veilBuffer=null
 
 function tick(ms){
  requestAnimationFrame(tick)
+ if(resizePending){resizePending=false;size()}
  if(turning)turning.move(ms)
  if(arrivalStart!==null)arrivalLight(ms)
  if(pending){pending=false;sync()}
@@ -776,7 +785,7 @@ function tick(ms){
 }
 function issue(){if(location.hash==='#print')$('#print').open=true; if(location.hash==='#research')$('#research details').open=true; if(location.hash==='#play')$('#play details').open=true}
 issue();addEventListener('hashchange',issue)
-size();requestAnimationFrame(tick)
+size();if(scene<2)paintRing(performance.now(),true);requestAnimationFrame(tick)
 
 // Horizontal camera-shutter aperture carousel with ambient color-bleed glow (pure JS + RAF)
 const reelStage=$('.reel-stage')
