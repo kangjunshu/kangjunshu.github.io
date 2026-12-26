@@ -562,9 +562,9 @@ function current({ctx:c,w,h},t,hero=false){
   const tone=night?4:0
   // A wide wash across the top, with the brightest part clear of the name.
   const ay=h*(.155+.04*Math.cos(.7*t))+py
-  const ax=w*(.745+.1*Math.sin(.52*t))+px
-  glow(w*.31,ay+u*.025,w*.94,u*(mobile?.8:.57),.53,silkTones[tone+0]+(night?'99':'ab'),.05)
-  glow(ax,ay,w*.89,u*(mobile?.95:.63),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
+  const ax=w*((mobile?.755:.77)+.1*Math.sin(.52*t))+px
+  glow(w*(mobile?.325:.35),ay+u*.025,w*.94,u*(mobile?.79:.55),mobile?.5:.455,silkTones[tone+0]+(night?'99':'ab'),.05)
+  glow(ax,ay,w*(mobile?.88:.86),u*(mobile?.94:.61),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
   glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
  }else{
@@ -746,6 +746,7 @@ function arrivalLight(ms){
  const t=ease((k-.19)/.81)
  const alpha=ease((k-.19)/.26)*(1-ease((k-.48)/.52))
  const lens=.38+1.35*t
+ const sweep=.69+(innerWidth<700?.025:.05)*Math.sin(Math.PI*t)
  const silkTones=tonesForEntry(reduce.matches)
  const palette=night?silkTones.slice(5,8):silkTones.slice(1,4)
  c.clearRect(0,0,256,160)
@@ -756,7 +757,7 @@ function arrivalLight(ms){
  })
  for(let j=0;j<3;j++){
   for(let i=0;i<256;i++){
-   const f=i/256,z=(f-.69)/lens
+   const f=i/256,z=(f-sweep)/lens
    const bend=Math.sin(4*z+3.6*t+j*.48)+.31*Math.sin(8*z-3*t+j*.55)
    const edge=.085+.64*t+.105*bend+.09*z*z-.018*j
    const width=[.39,.22,.088][j]*lens
