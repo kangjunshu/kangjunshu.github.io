@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&display=swap">
   <script>try{document.documentElement.dataset.mode=localStorage.yuyeMode||''}catch{}</script>
   <link rel="stylesheet" href="yuye.css?v=coast37">
-  <link rel="stylesheet" href="projects.css?v=proj3">
+  <link rel="stylesheet" href="projects.css?v=proj4">
 </head>
 <body>
   <main id="portfolio">
@@ -35,21 +35,23 @@
     </header>
 
     <section id="list">
-      <h2>项目<small lang="en">Projects</small></h2>
-      <div class="filters">
-        <button data-filter="全部">全部<sup>12</sup></button>
-        <button data-filter="互动">互动<sup>5</sup></button>
-        <button data-filter="摄影">摄影<sup>3</sup></button>
-        <button data-filter="采编">采编<sup>1</sup></button>
-        <button data-filter="研究">研究<sup>1</sup></button>
-        <button data-filter="网页">网页<sup>2</sup></button>
+      <div class="proj-head-bar">
+        <h2>项目<small lang="en">Projects</small></h2>
+        <div class="filters">
+          <button data-filter="全部">全部<sup>12</sup></button>
+          <button data-filter="互动">互动<sup>5</sup></button>
+          <button data-filter="摄影">摄影<sup>3</sup></button>
+          <button data-filter="采编">采编<sup>1</sup></button>
+          <button data-filter="研究">研究<sup>1</sup></button>
+          <button data-filter="网页">网页<sup>2</sup></button>
+        </div>
       </div>
 
       <div class="proj-list">
         <a class="proj-strip" data-cat="互动" data-focus="bell" href="https://kangjunshu.github.io/paper-journey-3d/">
           <figure class="proj-media"><img loading="lazy" alt="人生算式" src="media/bell.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>互动</span></div>
             <h3><span>人生算式</span></h3>
             <p>从口算题走到早高峰。上下滑动，在原画和三维之间切换。</p>
           </div>
@@ -58,8 +60,8 @@
 
         <a class="proj-strip" data-cat="摄影" href="/sea.html">
           <figure class="proj-media"><img loading="lazy" alt="向海而生" src="/photo00.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>摄影</span></div>
             <h3><span>向海而生</span></h3>
             <p>从北海渔港出发，跟着渔船看一天的潮汐。</p>
           </div>
@@ -68,8 +70,8 @@
 
         <a class="proj-strip" data-cat="互动" data-focus="summer" href="https://kangjunshu.github.io/qingchun-renran/">
           <figure class="proj-media"><img loading="lazy" alt="青春荏苒" src="media/summer.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>互动</span></div>
             <h3><span>青春荏苒</span></h3>
             <p>回到北海校园的广播室，找一段没能播出的录音。</p>
           </div>
@@ -78,8 +80,8 @@
 
         <a class="proj-strip" data-cat="采编" href="https://kangjunshu.github.io/by-press-handbook/">
           <figure class="proj-media"><img loading="lazy" alt="记者团培训手册" src="press.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>采编</span></div>
             <h3><span>记者团培训手册</span></h3>
             <p>从现场分工到成片交付，整理一次校园拍摄的工作流程。</p>
           </div>
@@ -88,8 +90,8 @@
 
         <a class="proj-strip" data-cat="互动" data-focus="portrait" href="https://kangjunshu.github.io/on-air-galgame/">
           <figure class="proj-media"><img loading="lazy" alt="念白" src="media/voice.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>互动</span></div>
             <h3><span>念白</span></h3>
             <p>第一次坐到话筒前，该怎样开口？</p>
           </div>
@@ -98,8 +100,8 @@
 
         <a class="proj-strip" data-cat="互动" data-focus="off" href="https://kangjunshu.github.io/off-air/">
           <figure class="proj-media"><img loading="lazy" alt="失频" src="media/off.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>互动</span></div>
             <h3><span>失频</span></h3>
             <p>离老发射塔停播还有一夜。</p>
           </div>
@@ -108,8 +110,8 @@
 
         <a class="proj-strip" data-cat="互动" data-focus="portrait" href="https://kangjunshu.github.io/on-air/">
           <figure class="proj-media"><img loading="lazy" alt="走进演播室" src="media/studio.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>互动</span></div>
             <h3><span>走进演播室</span></h3>
             <p>十二幕滚动漫画，按住按钮让聚光灯亮起来。</p>
           </div>
@@ -118,8 +120,8 @@
 
         <a class="proj-strip" data-cat="摄影" href="/rail.html">
           <figure class="proj-media"><img loading="lazy" alt="放学以后" src="/photo10.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>摄影</span></div>
             <h3><span>放学以后</span></h3>
             <p>蓝白列车停在围栏后，风从铁轨边经过。</p>
           </div>
@@ -128,8 +130,8 @@
 
         <a class="proj-strip" data-cat="摄影" href="/eaves.html">
           <figure class="proj-media"><img loading="lazy" alt="檐下有山海" src="/photo20.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>摄影</span></div>
             <h3><span>檐下有山海</span></h3>
             <p>秋天的北海，收在屋檐下的一角。</p>
           </div>
@@ -138,8 +140,8 @@
 
         <a class="proj-strip" data-cat="研究" href="/sibe/">
           <figure class="proj-media"><img loading="lazy" alt="绣见北疆" src="stitch.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>研究</span></div>
             <h3><span>绣见北疆</span></h3>
             <p>锡伯族刺绣研究中的文献筛选、英文题录与 Zotero。</p>
           </div>
@@ -148,8 +150,8 @@
 
         <a class="proj-strip" data-cat="网页" data-focus="sea" href="https://kangjunshu.github.io/ggpqq-home-demo/">
           <figure class="proj-media"><img loading="lazy" alt="个人站初稿" src="media/sea2.webp"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>网页</span></div>
             <h3><span>个人站初稿</span></h3>
             <p>七屏水彩，试着让文字跟随滚动逐一落下。</p>
           </div>
@@ -158,8 +160,8 @@
 
         <a class="proj-strip" data-cat="网页" data-focus="avatar" href="/blog/">
           <figure class="proj-media"><img loading="lazy" alt="裕野的博客" src="/yuye.jpeg"></figure>
+          <span class="proj-blur" aria-hidden="true"></span>
           <div class="proj-content">
-            <div class="proj-meta"><span class="proj-num" aria-hidden="true"></span><span aria-hidden="true">·</span><span>网页</span></div>
             <h3><span>裕野的博客</span></h3>
             <p>校园游戏手记、摄影随笔与研究记录。</p>
           </div>

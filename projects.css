@@ -1,6 +1,7 @@
-/* Isolated styles for projects.html — proj3
- * Single-column horizontal gradient-cover strips with left-pressed 中长宋 typography.
- * Keeps homepage tokens (--col, --paper, --surface, --line, --blue) and 16px card radius.
+/* Isolated styles for projects.html — proj4
+ * Single-row editorial masthead with hairline underline filter tabs,
+ * clean horizontal strips (no numbers/category badges), feathered two-tier optical blur seam,
+ * and left-pressed 中长宋 typography. Keeps homepage tokens and 16px card radius.
  */
 
 html.projects-page {
@@ -24,48 +25,93 @@ html.projects-page #list {
   flex: 1;
 }
 
-html.projects-page #list > h2 {
-  margin-bottom: clamp(18px, 2.6vh, 26px);
-}
-
-/* Minimal filter pill rail */
-html.projects-page .filters {
+/* Single-row editorial masthead + hairline underline tabs */
+html.projects-page .proj-head-bar {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: clamp(28px, 4vh, 40px);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  padding-bottom: 0;
+  margin-bottom: clamp(28px, 4vh, 42px);
+  border-bottom: 1px solid var(--line);
 }
 
-html.projects-page .filters button {
+html.projects-page #portfolio .proj-head-bar h2 {
+  margin: 0;
+  padding-bottom: 16px;
   display: inline-flex;
   align-items: baseline;
-  gap: 3px;
-  padding: 6px 15px;
-  border-radius: 999px;
-  border: 1px solid transparent;
+  gap: 12px;
+  font-family: var(--serif);
+  font-size: clamp(29px, 2.8vw, 36px);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+html.projects-page .proj-head-bar h2 small {
+  margin-left: 0;
+  font-family: DM, sans-serif;
+  font-size: 11.5px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+html.projects-page .proj-head-bar .filters {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+
+html.projects-page .proj-head-bar .filters button {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 6px 0 18px;
+  margin-bottom: -1px;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.4;
-  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: color 0.22s ease;
 }
 
-html.projects-page .filters button:hover {
+html.projects-page .proj-head-bar .filters button:hover {
   color: var(--ink);
+  background: transparent;
 }
 
-html.projects-page .filters button[aria-pressed="true"] {
-  background: var(--surface);
-  border-color: var(--line);
+html.projects-page .proj-head-bar .filters button[aria-pressed="true"] {
   color: var(--ink);
   font-weight: 500;
+  background: transparent;
+  border: 0;
 }
 
-html.projects-page .filters sup {
+html.projects-page .proj-head-bar .filters button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+html.projects-page .proj-head-bar .filters sup {
   font-size: 10.5px;
-  opacity: 0.72;
-  margin-left: 2px;
+  margin-left: 3px;
+  opacity: 0.68;
   font-variant-numeric: tabular-nums;
 }
 
@@ -74,7 +120,6 @@ html.projects-page .proj-list {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  counter-reset: proj;
 }
 
 html.projects-page .proj-strip {
@@ -89,6 +134,7 @@ html.projects-page .proj-strip {
   color: inherit;
   text-decoration: none;
   isolation: isolate;
+  contain: paint;
   transition: background 0.35s ease, border-color 0.35s ease;
 }
 
@@ -98,50 +144,13 @@ html.projects-page .proj-strip:focus-visible {
   border-color: color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
-/* Left surface gradient scrim for crisp typography legibility */
-html.projects-page .proj-strip::before,
-html.projects-page .proj-strip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-html.projects-page .proj-strip::before {
-  background: linear-gradient(
-    90deg,
-    var(--surface) 0%,
-    var(--surface) 32%,
-    color-mix(in srgb, var(--surface) 76%, transparent) 52%,
-    transparent 78%
-  );
-}
-
-html.projects-page .proj-strip::after {
-  background: linear-gradient(
-    90deg,
-    var(--paper) 0%,
-    var(--paper) 32%,
-    color-mix(in srgb, var(--paper) 76%, transparent) 52%,
-    transparent 78%
-  );
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-html.projects-page .proj-strip:hover::after,
-html.projects-page .proj-strip:focus-visible::after {
-  opacity: 1;
-}
-
-/* Right bleeding cover image with seamless left alpha fade (overrides global yuye.css figure rules) */
+/* Right bleeding cover image with soft left alpha fade (overrides global yuye.css figure rules) */
 html.projects-page .proj-strip .proj-media {
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 66%;
+  width: 72%;
   margin: 0;
   padding: 0;
   aspect-ratio: auto;
@@ -153,17 +162,17 @@ html.projects-page .proj-strip .proj-media {
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(0, 0, 0, 0.14) 18%,
-    rgba(0, 0, 0, 0.68) 46%,
-    rgba(0, 0, 0, 0.96) 76%,
+    rgba(0, 0, 0, 0.16) 15%,
+    rgba(0, 0, 0, 0.72) 42%,
+    rgba(0, 0, 0, 0.96) 70%,
     #000 100%
   );
   mask-image: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(0, 0, 0, 0.14) 18%,
-    rgba(0, 0, 0, 0.68) 46%,
-    rgba(0, 0, 0, 0.96) 76%,
+    rgba(0, 0, 0, 0.16) 15%,
+    rgba(0, 0, 0, 0.72) 42%,
+    rgba(0, 0, 0, 0.96) 70%,
     #000 100%
   );
 }
@@ -222,32 +231,105 @@ html.projects-page[data-mode="dark"] .proj-strip:focus-visible .proj-media img {
   filter: brightness(0.98) saturate(1.02);
 }
 
-/* Left-pressed editorial typography column */
+/* Two-tier feathered optical blur transition across the fade seam */
+html.projects-page .proj-strip .proj-blur {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 26%;
+  right: 20%;
+  z-index: 1;
+  pointer-events: none;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 28%,
+    rgba(0, 0, 0, 0.62) 56%,
+    rgba(0, 0, 0, 0.16) 80%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 28%,
+    rgba(0, 0, 0, 0.62) 56%,
+    rgba(0, 0, 0, 0.16) 80%,
+    transparent 100%
+  );
+}
+
+html.projects-page .proj-strip .proj-blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    rgba(0, 0, 0, 0.74) 26%,
+    rgba(0, 0, 0, 0.2) 52%,
+    transparent 74%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    rgba(0, 0, 0, 0.74) 26%,
+    rgba(0, 0, 0, 0.2) 52%,
+    transparent 74%
+  );
+}
+
+/* Left surface gradient scrim layered softly over the optical blur */
+html.projects-page .proj-strip::before,
+html.projects-page .proj-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+html.projects-page .proj-strip::before {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--surface) 28%,
+    color-mix(in srgb, var(--surface) 78%, transparent) 46%,
+    color-mix(in srgb, var(--surface) 20%, transparent) 64%,
+    transparent 78%
+  );
+}
+
+html.projects-page .proj-strip::after {
+  background: linear-gradient(
+    90deg,
+    var(--paper) 0%,
+    var(--paper) 28%,
+    color-mix(in srgb, var(--paper) 78%, transparent) 46%,
+    color-mix(in srgb, var(--paper) 20%, transparent) 64%,
+    transparent 78%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+html.projects-page .proj-strip:hover::after,
+html.projects-page .proj-strip:focus-visible::after {
+  opacity: 1;
+}
+
+/* Left-pressed editorial typography column (clean, no index/category labels) */
 html.projects-page .proj-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   max-width: 56%;
-  padding: 26px 0 26px 32px;
+  padding: 28px 0 28px 34px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-html.projects-page .proj-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: DM, Body, sans-serif;
-  font-size: 12.5px;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-html.projects-page .proj-strip:not([hidden]) .proj-num::before {
-  counter-increment: proj;
-  content: counter(proj, decimal-leading-zero);
+  gap: 11px;
 }
 
 /* 中长宋 elongated editorial title */
@@ -296,7 +378,7 @@ html.projects-page .proj-arrow {
   position: absolute;
   top: 20px;
   right: 20px;
-  z-index: 2;
+  z-index: 3;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -375,30 +457,52 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
   transform: translateX(3px);
 }
 
-/* Mobile responsive */
-@media (max-width: 700px) {
-  html.projects-page #list {
-    margin-top: 36px;
+/* Stacked masthead on tablets & narrow screens */
+@media (max-width: 760px) {
+  html.projects-page .proj-head-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-bottom: 0;
+    border-bottom: 0;
+    margin-bottom: 22px;
   }
 
-  html.projects-page .filters {
-    flex-wrap: nowrap;
+  html.projects-page #portfolio .proj-head-bar h2 {
+    padding-bottom: 0;
+    font-size: 28px;
+    gap: 10px;
+  }
+
+  html.projects-page .proj-head-bar h2 small {
+    font-size: 11px;
+  }
+
+  html.projects-page .proj-head-bar .filters {
+    border-bottom: 1px solid var(--line);
     overflow-x: auto;
     scrollbar-width: none;
     white-space: nowrap;
-    gap: 4px;
-    margin-bottom: 22px;
-    padding-bottom: 2px;
+    gap: 18px;
+    padding-bottom: 0;
   }
 
-  html.projects-page .filters::-webkit-scrollbar {
+  html.projects-page .proj-head-bar .filters::-webkit-scrollbar {
     display: none;
   }
 
-  html.projects-page .filters button {
-    padding: 6px 12px;
-    font-size: 13px;
+  html.projects-page .proj-head-bar .filters button {
+    padding: 6px 0 11px;
+    margin-bottom: -1px;
+    font-size: 13.5px;
     flex: none;
+  }
+}
+
+/* Mobile responsive cards */
+@media (max-width: 700px) {
+  html.projects-page #list {
+    margin-top: 36px;
   }
 
   html.projects-page .proj-list {
@@ -414,14 +518,46 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
     min-height: 152px;
   }
 
+  html.projects-page .proj-strip .proj-media {
+    width: 72%;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.1) 24%,
+      rgba(0, 0, 0, 0.64) 54%,
+      rgba(0, 0, 0, 0.94) 84%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.1) 24%,
+      rgba(0, 0, 0, 0.64) 54%,
+      rgba(0, 0, 0, 0.94) 84%,
+      #000 100%
+    );
+  }
+
+  html.projects-page .proj-strip .proj-blur {
+    left: 28%;
+    right: 16%;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  html.projects-page .proj-strip .proj-blur::after {
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+
   html.projects-page .proj-strip::before {
     background: linear-gradient(
       90deg,
       var(--surface) 0%,
-      var(--surface) 44%,
-      color-mix(in srgb, var(--surface) 88%, transparent) 62%,
-      color-mix(in srgb, var(--surface) 22%, transparent) 84%,
-      transparent 100%
+      var(--surface) 42%,
+      color-mix(in srgb, var(--surface) 86%, transparent) 60%,
+      color-mix(in srgb, var(--surface) 22%, transparent) 80%,
+      transparent 96%
     );
   }
 
@@ -429,42 +565,17 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
     background: linear-gradient(
       90deg,
       var(--paper) 0%,
-      var(--paper) 44%,
-      color-mix(in srgb, var(--paper) 88%, transparent) 62%,
-      color-mix(in srgb, var(--paper) 22%, transparent) 84%,
-      transparent 100%
-    );
-  }
-
-  html.projects-page .proj-strip .proj-media {
-    width: 66%;
-    -webkit-mask-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(0, 0, 0, 0.08) 28%,
-      rgba(0, 0, 0, 0.62) 60%,
-      rgba(0, 0, 0, 0.94) 86%,
-      #000 100%
-    );
-    mask-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(0, 0, 0, 0.08) 28%,
-      rgba(0, 0, 0, 0.62) 60%,
-      rgba(0, 0, 0, 0.94) 86%,
-      #000 100%
+      var(--paper) 42%,
+      color-mix(in srgb, var(--paper) 86%, transparent) 60%,
+      color-mix(in srgb, var(--paper) 22%, transparent) 80%,
+      transparent 96%
     );
   }
 
   html.projects-page .proj-content {
     max-width: 62%;
-    padding: 20px 0 20px 18px;
-    gap: 7px;
-  }
-
-  html.projects-page .proj-meta {
-    font-size: 11.5px;
-    gap: 6px;
+    padding: 22px 0 22px 20px;
+    gap: 8px;
   }
 
   html.projects-page .proj-content h3 {
@@ -511,7 +622,7 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
   html.projects-page .proj-strip .proj-media img,
   html.projects-page .proj-arrow,
   html.projects-page .proj-arrow svg.out,
-  html.projects-page .filters button {
+  html.projects-page .proj-head-bar .filters button {
     transition: none;
   }
 }
