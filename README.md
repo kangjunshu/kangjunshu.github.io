@@ -16,7 +16,7 @@
 
 | 范围 | 文件 | 说明 |
 | --- | --- | --- |
-| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `coast36`；小传下`求学`（无校徽）与`工具`默认上下展开，移除首页选集轮播并让`选集` / `全部选集`直跳 `yuye-studio/#works`，精简`影像`抽屉文案，跨站转场改为纯色块上下 S 曲线扫掠 |
+| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `coast37`；更新小传文案与`求学`城市右置（`北海艺术设计学院`/`驻马店市第三高级中学`），工具英文改标（`DaVinci`/`Canva`/`Antigravity`）并适度收紧尺寸，收紧二级目录顶留白并消除底部断层 |
 | 媒体与校徽 | `beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`、`media/film-01~06.webp` | 4 枚透明底圆形校徽 + 6 张 1280px 16:9 短片封面（43–139 KB，均 <1 MB） |
 | 博客列表与栏目 | `blog/`、`categories/`、`tags/`、`wiki/`、`archives/` | 沿用 Stellar 主题规范；右栏 `海边来信` 无外链，左侧 `欢迎` 已精简 |
 | 博客共用脚本样式 | `dial.js`、`extras.css` | 博客首页样式 `2512g`，其余 `2512f`；电台、五栏指示器、右栏 `索引` 单层高度动画与三段 `海边来信` |
@@ -32,7 +32,8 @@
 - 开场两幕保留现有画布、色彩与时长。到达主页后，向下滚动直接进入正常阅读，惯性事件不能不断延长锁定。验证时鼠标停在同一处连续滚动两幕，继续下滚。页尾仍须重新起手并越过阈值才能进入博客。
 - 只在 `#hero h1` 恢复上一版 DM / Body 的中文排印，英文沿用 Tall。勿用全局字重修正一个字标。
 - 求学、工具、影像、采编共用 `summary + .inside`，收起只显示标题。不要在动画中切换预览行或改为绝对定位。检查两个方向、移动端堆叠和收起前后的实际边界。
-- 相机与选集入口对应独立仓库 `yuye-studio`。主站 coast36 与器材页 v16 共享纯色块（`#0a0c10`）自下而上的 S 曲线扫掠（`0.62s` 覆盖 / `0.68s` 揭幕、`cubic-bezier(.76,0,.24,1)`）。`选集`与`全部选集`直达 `yuye-studio/?from=home#works`，返回地址 `?from=studio#portfolio` 入场后清理参数。手势阈值不动，减少动态效果时直达。修改时同时核对两个源站和浏览器返回。
+- 相机与选集入口对应独立仓库 `yuye-studio`。主站 coast37 与器材页 v18 共享纯色块（`#0a0c10`）自下而上的 S 曲线扫掠（`0.62s` 覆盖 / `0.68s` 揭幕、`cubic-bezier(.76,0,.24,1)`）。`选集`与`全部选集`直达 `yuye-studio/?from=home#works`，返回地址 `?from=studio#portfolio` 入场后清理参数。手势阈值不动，减少动态效果时直达。修改时同时核对两个源站和浏览器返回。
+- 博客首页灯箱 `#coast-album` 在保留原 8 张图片与样式脚本不变前提下，补充 4 张 `3:1` 水豚/铁轨插画（`blog/banner-01~04.webp`）。新增器材页技术手记 `/studio-notes/`（`给器材单独腾了一间房`，含 4 张 `v18` 实拍截图），已同步 `blog/`、`categories/`、`tags/随笔/`、`archives/`、`writing.html`、`homepage-update/`、`search.json` 与四页 `#data`。
 - 首页已移除选集轮播，短片作品集保留在 `yuye-studio/#works` 与 `selected.html`；`求学`（无校徽）与`工具`改为上下常展卡片，影像抽屉仅保留缩略图、标题与右对齐`全部选集`。
 - 博客欢迎与关于页分别按站主提供的十九岁、十八岁两个文本维护。修改自序要同步 search.json。电台出处与换台按钮共用网格底行。主页改版手记的四级标题保留中文 id，目录 href 按 Stellar 的 encodeURI 规则编码。
 - 博客首页「欢迎」及电台出处用纯文字，保留调频和换台。右侧索引只对外层内容高度做动画，反向时取当前高度。边框沿用 Stellar 中性色，键盘焦点要可见。共用资源的查询版本须在所有引用它们的页面同步更新，文章正文不变。

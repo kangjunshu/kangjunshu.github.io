@@ -634,50 +634,60 @@ nav button,#close{
 }
 @media(prefers-reduced-motion:reduce){#studio-veil{display:none}}
 
-/* === coast35: stacked always-open about cards (no school emblems) === */
+/* === coast35/37: stacked always-open about cards (no school emblems) === */
 .about-stack{display:grid;gap:24px}
 .about-card{
- border:1px solid var(--line);border-radius:16px;padding:22px 24px 24px;
+ border:1px solid var(--line);border-radius:16px;padding:18px 22px 20px;
  background:var(--surface)
 }
 .about-head{
- display:flex;align-items:center;justify-content:flex-start;gap:11px;
- margin:0 0 18px;font-size:17px;font-weight:500;line-height:1.4;color:var(--ink)
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;
+ margin:0 0 14px;font-size:16.5px;font-weight:500;line-height:1.4;color:var(--ink)
 }
 .about-head .cat-icon{
- width:19px;height:19px;color:var(--muted);flex:none;stroke-width:1.5;fill:none
+ width:18px;height:18px;color:var(--muted);flex:none;stroke-width:1.5;fill:none
 }
 .about-card .schools{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:18px 28px;margin:0;align-items:start
+ gap:14px 28px;margin:0;align-items:baseline
 }
-.about-card .schools p{font-size:15px;line-height:1.5;color:var(--ink)}
-.about-card .schools small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.about-card .schools p{
+ display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+ font-size:15px;line-height:1.5;color:var(--ink)
+}
+.about-card .schools small{display:inline;font-size:12.5px;color:var(--muted);margin-top:0}
 .about-card .tools{
- list-style:none;display:flex;flex-wrap:wrap;gap:9px;margin:0
+ list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:0
 }
 .about-card .tools li{
- display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+ display:inline-flex;align-items:center;gap:5px;padding:3.5px 9.5px;border-radius:999px;
  border:1px solid var(--line);background:var(--paper);color:var(--ink);
- font-size:12.5px;font-weight:400;line-height:1.35;white-space:nowrap;flex:none;
+ font-size:11.5px;font-weight:400;line-height:1.35;white-space:nowrap;flex:none;
  transition:border-color .2s,background .2s
 }
 [data-mode=dark] .about-card .tools li{background:color-mix(in srgb,var(--soft) 84%,var(--paper))}
 .about-card .tools li:hover{border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .about-card .tools li svg{
- width:14px;height:14px;flex:none;color:var(--ink);opacity:.86;border-radius:0;transform:none
+ width:12.5px;height:12.5px;flex:none;color:var(--ink);opacity:.86;border-radius:0;transform:none
 }
 @media(max-width:700px){
  .about-stack{gap:18px}
- .about-card{padding:18px 17px 20px;border-radius:14px}
- .about-head{font-size:16px;margin-bottom:14px}
- .about-card .schools{grid-template-columns:1fr;gap:14px}
- .about-card .tools{display:flex;flex-wrap:wrap;gap:8px}
- .about-card .tools li{flex-direction:row;font-size:12.5px;white-space:nowrap}
- .about-card .tools li svg{width:14px;height:14px}
+ .about-card{padding:16px 17px 18px;border-radius:14px}
+ .about-head{font-size:15.5px;margin-bottom:12px}
+ .about-card .schools{grid-template-columns:1fr;gap:12px}
+ .about-card .tools{display:flex;flex-wrap:wrap;gap:6px}
+ .about-card .tools li{flex-direction:row;padding:3.5px 9px;font-size:11.5px;white-space:nowrap}
+ .about-card .tools li svg{width:12.5px;height:12.5px}
 }
 @media(max-width:365px){
- .about-card .tools li{font-size:12px}
+ .about-card .tools li{font-size:11px}
+}
+/* === coast37: tighten catalog top whitespace & fix bottom background seam === */
+.catalog,.catalog body{background:var(--paper)}
+.catalog #portfolio{min-height:100svh;background:var(--paper);box-shadow:none;padding-bottom:clamp(48px,7vh,76px)}
+.catalog #portfolio section#list{margin-block:clamp(32px,4.5vh,48px) 0}
+@media(max-width:700px){
+ .catalog #portfolio section#list{margin-block:24px 0}
 }
 
 /* Upgraded horizontal uncropped 16:9 carousel with generous whitespace */
