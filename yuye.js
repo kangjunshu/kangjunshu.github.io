@@ -621,21 +621,44 @@ function transition({ctx:c,w,h},q,t,top){
 }
 let last=0,rain=0
 // Only the second -> portfolio gesture owns this transient light.
-let arrivalStart=null
-function arrivalLight(ms){
- if(arrivalStart===null)return
- const {el}=zones[0],silk=zones[1].el
- const k=(ms-arrivalStart)/1340
- if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
-  el.style.removeProperty('transform')
-  el.style.removeProperty('transform-origin')
-  veil?.remove();veil=null;arrivalStart=null
+let arrivalStart=null,ringFrame=null
+// Scale the finished ring inside a viewport-sized surface. A transformed
+// full-screen canvas can otherwise exceed the compositor's tile budget.
+function paintRing(ms,redraw){
+ const zone=zones[0],{el,ctx}=zone
+ if(arrivalStart===null){
+  if(redraw){current(zone,phase);zone.paintAt=ms}
   return
  }
+ if(!ringFrame||ringFrame.width!==el.width||ringFrame.height!==el.height){
+  ringFrame=document.createElement('canvas')
+  ringFrame.width=el.width;ringFrame.height=el.height
+  redraw=true
+ }
+ if(redraw){
+  const buffer=ringFrame.getContext('2d')
+  buffer.setTransform(ctx.getTransform())
+  current({...zone,ctx:buffer},phase)
+  zone.paintAt=ms
+ }
+ const k=(ms-arrivalStart)/1340
+ const scale=1+1.55*ease((k-.04)/.62)**2
  const mobile=innerWidth<700
- if(k<.7){
-  el.style.transformOrigin=mobile?'67% 28.5%':'71% 42%'
-  el.style.transform='scale('+(1+1.55*ease((k-.04)/.62)**2)+')'
+ const w=el.width/scale,h=el.height/scale
+ ctx.save()
+ ctx.resetTransform()
+ ctx.globalCompositeOperation='copy'
+ ctx.drawImage(ringFrame,(el.width-w)*(mobile?.67:.71),(el.height-h)*(mobile?.285:.42),w,h,0,0,el.width,el.height)
+ ctx.restore()
+}
+function arrivalLight(ms){
+ if(arrivalStart===null)return
+ const silk=zones[1].el
+ const k=(ms-arrivalStart)/1340
+ if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
+  ringFrame=null
+  veil?.remove();veil=null;veilBuffer=null;arrivalStart=null
+  return
  }
  if(k<.19)return
  if(!veil){
@@ -643,9 +666,10 @@ function arrivalLight(ms){
   veil.width=256;veil.height=160
   veil.setAttribute('aria-hidden','true')
   veil.style.cssText='height:100svh;z-index:-1;pointer-events:none'
-  silk.after(veil)
+  veilBuffer=document.createElement('canvas')
+  veilBuffer.width=256;veilBuffer.height=160
  }
- const c=veil.getContext('2d'),night=dark()
+ const c=veilBuffer.getContext('2d'),night=dark()
  const t=ease((k-.19)/.81)
  const alpha=ease((k-.19)/.26)*(1-ease((k-.48)/.52))
  const lens=.38+1.35*t
@@ -668,8 +692,12 @@ function arrivalLight(ms){
   }
  }
  c.resetTransform()
+ const front=veil.getContext('2d')
+ front.globalCompositeOperation='copy'
+ front.drawImage(veilBuffer,0,0)
+ if(!veil.isConnected)silk.after(veil)
 }
-let veil=null
+let veil=null,veilBuffer=null
 
 function tick(ms){
  requestAnimationFrame(tick)
@@ -688,7 +716,7 @@ function tick(ms){
  const overlap=p>1.08&&p<1.94
  const first=!overlap||!zones[0].paintAt||zones[0].paintAt<=zones[1].paintAt
  if(p<1.96){
-  if(first||quiet){current(zones[0],phase);zones[0].paintAt=ms}
+  paintRing(ms,first||quiet)
   opening.style.visibility="visible"
  }else opening.style.visibility="hidden"
  if(p>1.08&&p<3.2&&(!overlap||!first||quiet||!zones[1].paintAt)){
