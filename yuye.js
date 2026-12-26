@@ -694,7 +694,10 @@ function ringScale(ms){
  return 1+1.55*ease((k-.04)/.62)**2
 }
 function paintRing(ms,redraw){
- const zone=zones[0],{el,ctx}=zone
+ const zone=zones[0]
+ // In dark mode keep a single visible opaque canvas, including the handoff.
+ const night=dark()
+ const {el,ctx}=night?zones[1]:zone
  if(!el.width||!el.height)return
  if(!ringFrame||ringFrame.width!==el.width||ringFrame.height!==el.height){
   ringFrame=document.createElement('canvas')
@@ -712,6 +715,14 @@ function paintRing(ms,redraw){
  const w=el.width/scale,h=el.height/scale
  ctx.save()
  ctx.resetTransform()
+ if(night && p>1.08){
+  // Match the old two-layer dissolve against paper, within one frame.
+  const remaining=1-ease((p-1.08)/.86)
+  ctx.globalAlpha=remaining/(1+remaining)
+  ctx.fillStyle=paper
+  ctx.fillRect(0,0,el.width,el.height)
+  ctx.globalAlpha=remaining*remaining
+ }
  ctx.drawImage(ringFrame,(el.width-w)*(mobile?.67:.71),(el.height-h)*(mobile?.285:.42),w,h,0,0,el.width,el.height)
  ctx.restore()
 }
@@ -807,7 +818,7 @@ function tick(ms){
  if(turning)turning.move(ms)
  if(arrivalStart!==null){
   arrivalLight(ms)
-  if(veilBuffer&&ms-last<30&&!dirty)paintSilk(ms,false)
+  if(veilBuffer&&ms-last<30&&!dirty&&(!dark()||scene>=1.94))paintSilk(ms,false)
  }
  if(pending){pending=false;sync()}
  if(p>1.08&&p<3.2&&!zones[1].paintAt)dirty=true
@@ -823,11 +834,15 @@ function tick(ms){
  // text, compositing and scroll position on the display clock.
  const overlap=p>1.08&&p<1.94
  const first=!overlap||!zones[0].paintAt||zones[0].paintAt<=zones[1].paintAt
+ const night=dark()
+ const showHero=p>1.08&&p<3.2
+ const redrawHero=!overlap||!first||quiet||!zones[1].paintAt
+ if(night&&showHero)paintSilk(ms,redrawHero||!veilBuffer)
  if(p<1.96){
-  paintRing(ms,first||quiet)
+  if(!night||p<1.94)paintRing(ms,first||quiet)
   opening.style.visibility="visible"
  }else opening.style.visibility="hidden"
- if(p>1.08&&p<3.2)paintSilk(ms,!overlap||!first||quiet||!zones[1].paintAt)
+ if(!night&&showHero)paintSilk(ms,redrawHero)
  if(!parked()&&(dirty||rain>0&&rain<1)){
   const height=zones[2].h
   const top=gate.getBoundingClientRect().top
