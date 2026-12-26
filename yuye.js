@@ -564,7 +564,10 @@ function current({ctx:c,w,h},t,hero=false){
   // A wide wash across the top, with the brightest part clear of the name.
   ay=h*(.155+.04*Math.cos(.7*t))+py
   ax=w*((mobile?.755:.77)+.1*Math.sin(.52*t))+px
-  glow(w*(mobile?.37:.41),ay+u*.025,w*.88,u*(mobile?.77:.52),mobile?.5:.455,silkTones[tone+0]+(night?'99':'ab'),.05)
+  // Carry the mobile wash to the top left, tapering diagonally below the header.
+  const sky=silkTones[tone]+(night?'99':'ab')
+  if(mobile)glow(w*.27,ay*.40,w*1.18,u*.65,.63,sky,.48)
+  else glow(w*.41,ay+u*.025,w*.88,u*.52,.455,sky,.05)
   glow(ax,ay,w*(mobile?.86:.83),u*(mobile?.92:.59),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
   glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
@@ -766,7 +769,10 @@ function arrivalLight(ms){
  const t=ease((k-.19)/.81)
  const alpha=ease((k-.19)/.26)*(1-ease((k-.48)/.52))
  const lens=.38+1.35*t
- const sweep=.69+(innerWidth<700?.025:.05)*Math.sin(Math.PI*t)
+ // Start at the crest of the hero wash and travel down and left as it opens.
+ const mobile=innerWidth<700
+ const sweep=.89-(mobile?.46:.53)*t
+ const slope=mobile?.24:.42
  const silkTones=tonesForEntry(reduce.matches)
  const palette=night?silkTones.slice(5,8):silkTones.slice(1,4)
  c.clearRect(0,0,256,160)
@@ -779,7 +785,7 @@ function arrivalLight(ms){
   for(let i=0;i<256;i++){
    const f=i/256,z=(f-sweep)/lens
    const bend=Math.sin(4*z+3.6*t+j*.48)+.31*Math.sin(8*z-3*t+j*.55)
-   const edge=.085+.64*t+.105*bend+.09*z*z-.018*j
+   const edge=.07+.64*t+slope*(f-sweep)+.075*bend+.055*z*z-.018*j
    const width=[.39,.22,.088][j]*lens
    c.setTransform(1,0,0,160*width,i,160*edge)
    c.globalAlpha=alpha*[.34,.32,.55][j]*Math.exp(-z*z*1.75)
