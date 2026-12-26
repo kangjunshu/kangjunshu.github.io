@@ -327,6 +327,20 @@ addEventListener('pageshow',e=>{
 })
 // One vertical gesture commits a whole scene. Leave the long reading sections native.
 let turning=null,contact=null,wheelTail=0,wheelSum=0,wheelAt=0,awayAt=-Infinity,resetTimer
+// Third-screen boundary: a gesture that started below the header ends here.
+let lastWheel=-Infinity,reverseSum=0,reverseReady=false,guardUntil=0
+function holdTop(){
+ guardUntil=performance.now()+360
+ reverseReady=false
+ if(scrollY<main.offsetTop)scrollTo(0,main.offsetTop)
+}
+addEventListener('scroll',()=>{
+ if(turning||inside||restoring||leaving||dlg.open)return
+ if(contact?.reading||performance.now()<guardUntil){
+  if(scrollY<main.offsetTop-1)holdTop()
+  else if(scrollY>main.offsetTop+2)guardUntil=performance.now()+260
+ }
+},{passive:true})
 const entry=$('#enter')
 function hint(n){
  clearTimeout(resetTimer)
@@ -338,6 +352,7 @@ const threshold=()=>Math.min(104,Math.max(64,innerHeight*.10))
 const runway=()=>gate.offsetTop-innerHeight-(parked()?0:zones[2].h)
 function beginTurn(target){
  if(turning||inside||dlg.open||leaving)return
+ guardUntil=0;reverseReady=false
  hint(0);wheelSum=0
  const blog=target===gate
  if(blog){park(false);prepare()}
@@ -379,10 +394,28 @@ function take(e){
 addEventListener('wheel',e=>{
  if(e.ctrlKey||bypass(e)||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
  const now=performance.now()
+ const idle=now-lastWheel>245
+ lastWheel=now
+ if(e.deltaY>0)reverseReady=false
  // Never renew the tail with each inertial event. Reading can resume on arrival.
  if(turning){take(e);wheelTail=now+145;return}
  if(now<wheelTail&&!(e.deltaY>0&&scrollY>=main.offsetTop-1&&scrollY<runway()-3)){take(e);return}
  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+ const gap=scrollY-main.offsetTop
+ if(delta<0&&gap>=-2){
+  if(idle){reverseReady=gap<=2&&now>=guardUntil;reverseSum=0}
+  if(gap>2){
+   reverseReady=false
+   if(-delta>=gap){take(e);scrollTo(0,main.offsetTop);holdTop()}
+   else guardUntil=now+260
+   return
+  }
+  take(e)
+  if(!reverseReady)return
+  reverseSum-=delta
+  if(reverseSum<96)return
+  reverseReady=false;guardUntil=0
+ }
  const target=destination(Math.sign(delta))
  if(target===gate){
   take(e)
@@ -399,13 +432,24 @@ addEventListener('touchstart',e=>{
  contact=null
  if(e.touches.length!==1||bypass(e))return
  const {clientX:x,clientY:y}=e.touches[0]
- contact={x,y,used:!!turning,atEnd:scrollY>=runway()-3}
+ const gap=scrollY-main.offsetTop
+ contact={x,y,reading:gap>2,top:Math.abs(gap)<=2,used:!!turning,atEnd:scrollY>=runway()-3}
 },{passive:true})
 addEventListener('touchmove',e=>{
  if(!contact||e.touches.length!==1)return
  if(contact.used||turning){take(e);return}
  const dx=contact.x-e.touches[0].clientX,dy=contact.y-e.touches[0].clientY
  if(!dy||Math.abs(dx)>Math.abs(dy))return
+ if(dy<0&&contact.reading){
+  guardUntil=performance.now()+420
+  if(scrollY<=main.offsetTop+2){take(e);holdTop()}
+  return
+ }
+ if(dy<0&&contact.top){
+  take(e)
+  if(-dy>=threshold()&&e.cancelable){contact.used=true;guardUntil=0;beginTurn($('#second'))}
+  return
+ }
  const target=destination(Math.sign(dy))
  if(target===gate){
   if(!contact.atEnd)return
@@ -416,6 +460,7 @@ addEventListener('touchmove',e=>{
  }else if(target&&e.cancelable){take(e);contact.used=true;beginTurn(target)}
 },{passive:false})
 for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{
+ if(contact?.reading)guardUntil=performance.now()+520
  if(contact?.atEnd)hint(0)
  contact=null
 },{passive:true})

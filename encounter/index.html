@@ -422,29 +422,73 @@
 <style>
 @font-face{font-family:MeetSong;src:url(/encounter/song.woff) format('woff');font-display:swap}
 #folio{--ink:#153851;--paper:#eef8fc;color:var(--ink);background:linear-gradient(120deg,#ffffff80,transparent 60%),var(--paper);border:1px solid #7998ab3d;border-radius:20px;box-shadow:0 12px 25px -20px #163d6659;overflow:hidden;margin:1em 0 2em}
-#folio:has(#smoke:target){--paper:#f4f1e6;--ink:#374234}
+#folio[data-song="smoke"]{--paper:#f4f1e6;--ink:#374234}
 #folio nav{display:flex;padding:0 5%;gap:6%;border-bottom:1px solid #7892a333}
 #folio nav a{color:inherit;display:flex;align-items:center;gap:9px;min-height:72px;opacity:.63;font-size:clamp(13px,3.55vw,16px);background:none;box-shadow:none;border:none;position:relative}
 #folio nav img{width:clamp(30px,8vw,44px);aspect-ratio:1;border-radius:5px;margin:0}
-#folio:not(:has(#smoke:target)) a:first-child,#folio:has(#smoke:target) a:last-child{opacity:1;box-shadow:inset 0 -2px currentColor}
+#folio:not([data-song="smoke"]) a:first-child,#folio[data-song="smoke"] a:last-child{opacity:1;box-shadow:inset 0 -2px currentColor}
 #folio section{scroll-margin-top:28vh}
-#folio #smoke:not(:target),#folio:has(#smoke:target) #met{display:none}
+#folio :is(section[hidden]){display:none}
 #folio .leaves{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 #folio .leaves::-webkit-scrollbar{display:none}
-#folio .leaf{box-sizing:border-box;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;align-content:center;text-align:center;position:relative;padding:1.25em .5em;font:clamp(17px,4.5vw,21px)/2.05 MeetSong,serif;letter-spacing:.055em}
+#folio .leaf{box-sizing:border-box;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:normal;display:grid;align-content:center;text-align:center;position:relative;padding:1.25em .5em;font:clamp(17px,4.5vw,21px)/2.05 MeetSong,serif;letter-spacing:.055em}
 #folio .turn{display:flex;align-items:center;justify-content:space-between;margin:0 5%;border-top:1px solid #7892a333;font-size:13px}
 #folio button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:48px;padding:0 6px}
 #folio button:disabled{opacity:.33;cursor:default}
 #folio output{font-variant-numeric:tabular-nums;letter-spacing:.14em}
-@media(prefers-color-scheme:dark){#folio{--ink:#dbeaf5;--paper:#152433;background:var(--paper)}#folio:has(#smoke:target){--ink:#ebe6cd;--paper:#202a23}}
+@media(prefers-color-scheme:dark){#folio{--ink:#dbeaf5;--paper:#152433;background:var(--paper)}#folio[data-song="smoke"]{--ink:#ebe6cd;--paper:#202a23}}
+
+#folio{position:relative;isolation:isolate;--wash:url('/encounter/cover.webp');--accent:#239ac9}
+#folio[data-song=smoke]{--wash:url('/encounter/smoke.webp');--accent:#b28446}
+#folio::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--wash) center 62%/cover;opacity:.18;mask-image:linear-gradient(145deg,transparent 40%,#000);-webkit-mask-image:linear-gradient(145deg,transparent 40%,#000)}
+#folio nav a{transition:opacity .3s}
+#folio nav a[aria-current=true]{color:var(--ink);box-shadow:none}
+#folio .leaf{perspective:950px;overflow:clip}#folio .paper{display:grid}
+#folio .leaf{min-height:14.8em;transform-origin:center;backface-visibility:hidden}
+#folio .turn{position:relative}
+#folio .turn:before{content:'';position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55}
+#folio .ripple{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#fff6 47%,var(--accent) 49%,transparent 56%);opacity:0}
+@supports(animation-timeline:view(inline)){
+ @media(prefers-reduced-motion:no-preference){
+ #folio .paper{animation:leafArc linear both;animation-timeline:view(inline)}
+ @keyframes leafArc{0%{transform:rotateY(-43deg) scale(.84);opacity:.15}50%{transform:none;opacity:1}100%{transform:rotateY(43deg) scale(.84);opacity:.15}}
+ }}
 </style>
-<article id="meet" class="md-text content slide-up"><div id="folio"><nav class="duet" aria-label="切换歌词"><a onclick="event.stopPropagation();location.hash=this.hash;return false" href="#met"><img alt="" src="/encounter/cover.webp">如果我们不曾相遇</a><a onclick="event.stopPropagation();location.hash=this.hash;return false" href="#smoke"><img alt="" src="/encounter/smoke.webp">如烟</a></nav><section id="met" aria-label="如果我们不曾相遇歌词"><div class="leaves" tabindex="0" aria-label="左右翻页"><div class="leaf" data-num="01"><span>如果我们不曾相遇</span><span>我会是在哪里</span><span>如果我们从不曾相识</span><span>不存在这首歌曲</span></div><div class="leaf" data-num="02"><span>每秒都活着 每秒都死去</span><span>每秒都问着自己</span><span>谁不曾找寻 谁不曾怀疑</span><span>茫茫人生奔向何地</span></div><div class="leaf" data-num="03"><span>那一天 那一刻 那个场景</span><span>你出现在我生命</span><span>从此后 从人生 重新定义</span><span>从我故事里苏醒</span></div><div class="leaf" data-num="04"><span>如果我们不曾相遇</span><span>你又会在哪里</span><span>如果我们从不曾相识</span><span>人间又如何运行</span></div><div class="leaf" data-num="05"><span>晒伤的脱皮 意外的雪景</span><span>与你相依的四季</span><span>苍狗又白云 身旁有了你</span><span>匆匆轮回又有何惧</span></div><div class="leaf" data-num="06"><span>那一天 那一刻 那个场景</span><span>你出现在我生命</span><span>每一分 每一秒 每个表情</span><span>故事都充满惊奇</span></div><div class="leaf" data-num="07"><span>偶然与巧合 舞动了蝶翼</span><span>谁的心头风起</span><span>前仆而后继 万千人追寻</span><span>荒漠唯一菩提</span></div><div class="leaf" data-num="08"><span>是擦身相遇 或擦肩而去</span><span>命运犹如险棋</span><span>无数时间线 无尽可能性</span><span>终于交织向你</span></div><div class="leaf" data-num="09"><span>那一天 那一刻 那个场景</span><span>你出现在我生命</span><span>未知的 未来里 未定机率</span><span>然而此刻拥有你</span></div><div class="leaf" data-num="10"><span>某一天 某一刻 某次呼吸</span><span>我们终将再分离</span><span>而我的 自传里 曾经有你</span><span>没有遗憾的诗句</span><span>诗句里 充满感激</span></div><div class="leaf" data-num="11"><span>如果我们不曾相遇</span><span>我会是在哪里</span><span>如果我们从不曾相识</span><span>不存在这首歌曲</span></div></div><div class="turn"><button type="button" disabled>上一页</button><output aria-live="polite">1 / 11</output><button type="button">下一页</button></div></section><section id="smoke" aria-label="如烟歌词"><div class="leaves" tabindex="0" aria-label="左右翻页"><div class="leaf" data-num="01"><span>我坐在床前</span><span>望着窗外回忆满天</span><span>生命是华丽错觉</span><span>时间是贼偷走一切</span></div><div class="leaf" data-num="02"><span>七岁的那一年</span><span>抓住那只蝉</span><span>以为能抓住夏天</span><span>十七岁的那年</span><span>吻过他的脸</span><span>就以为和他能永远</span></div><div class="leaf" data-num="03"><span>有没有那么一种永远</span><span>永远不改变</span><span>拥抱过的美丽</span><span>都再也不破碎</span></div><div class="leaf" data-num="04"><span>让险峻岁月不能</span><span>在脸上撒野</span><span>让生离和死别都遥远</span><span>有谁能听见</span></div><div class="leaf" data-num="05"><span>我坐在床前</span><span>转过头看谁在沉睡</span><span>那一张苍老的脸</span><span>好像是我紧闭双眼</span></div><div class="leaf" data-num="06"><span>曾经是爱我的</span><span>和我深爱的</span><span>都围绕在我身边</span><span>带不走的那些</span><span>遗憾和眷恋</span><span>就化成最后一滴泪</span></div><div class="leaf" data-num="07"><span>有没有那么一滴眼泪</span><span>能洗掉后悔</span><span>化成大雨降落在</span><span>回不去的街</span></div><div class="leaf" data-num="08"><span>再给我一次机会</span><span>将故事改写</span><span>还欠了他一生的</span><span>一句抱歉</span></div><div class="leaf" data-num="09"><span>有没有那么一个世界</span><span>永远不天黑</span><span>星星太阳万物都</span><span>听我的指挥</span></div><div class="leaf" data-num="10"><span>月亮不忙着圆缺</span><span>春天不走远</span><span>树梢紧紧拥抱着树叶</span><span>有谁能听见</span></div><div class="leaf" data-num="11"><span>耳际眼前此生重演</span><span>是我来自漆黑</span><span>而又回归漆黑</span><span>人间瞬间天地之间</span><span>下次我又是谁</span></div><div class="leaf" data-num="12"><span>有没有那么一朵玫瑰</span><span>永远不凋谢</span><span>永远骄傲和完美</span><span>永远不妥协</span></div><div class="leaf" data-num="13"><span>为何人生最后会像</span><span>一张纸屑</span><span>还不如一片花瓣</span><span>曾经鲜艳</span></div><div class="leaf" data-num="14"><span>有没有那么一张书签</span><span>停止那一天</span><span>最单纯的笑脸和</span><span>最美那一年</span></div><div class="leaf" data-num="15"><span>书包里面装满了</span><span>蛋糕和汽水</span><span>双眼只有无猜和无邪</span><span>让我们无法无天</span></div><div class="leaf" data-num="16"><span>有没有那么一首诗篇</span><span>找不到句点</span><span>青春永远定居在</span><span>我们的岁月</span></div><div class="leaf" data-num="17"><span>男孩和女孩都有</span><span>吉他和舞鞋</span><span>笑忘人间的苦痛</span><span>只有甜美</span></div><div class="leaf" data-num="18"><span>有没有那么一个明天</span><span>重头活一遍</span><span>让我再次感受</span><span>曾挥霍的昨天</span></div><div class="leaf" data-num="19"><span>无论生存或生活</span><span>我都不浪费</span><span>不让故事这么的后悔</span><span>有谁能听见</span><span>我不要告别</span></div><div class="leaf" data-num="20"><span>我坐在床前</span><span>看着指尖已经如烟</span></div></div><div class="turn"><button type="button" disabled>上一页</button><output aria-live="polite">1 / 20</output><button type="button">下一页</button></div></section></div>
+<article id="meet" class="md-text content slide-up"><div id="folio"><nav class="duet" aria-label="切换歌词"><a href="#met"><img alt="" src="/encounter/cover.webp">如果我们不曾相遇</a><a href="#smoke"><img alt="" src="/encounter/smoke.webp">如烟</a></nav><section id="met" aria-label="如果我们不曾相遇歌词"><div class="leaves" tabindex="0" aria-label="左右翻页"><div class="leaf" data-num="01"><div class="paper"><span>如果我们不曾相遇</span><span>我会是在哪里</span><span>如果我们从不曾相识</span><span>不存在这首歌曲</span></div></div><div class="leaf" data-num="02"><div class="paper"><span>每秒都活着 每秒都死去</span><span>每秒都问着自己</span><span>谁不曾找寻 谁不曾怀疑</span><span>茫茫人生奔向何地</span></div></div><div class="leaf" data-num="03"><div class="paper"><span>那一天 那一刻 那个场景</span><span>你出现在我生命</span><span>从此后 从人生 重新定义</span><span>从我故事里苏醒</span></div></div><div class="leaf" data-num="04"><div class="paper"><span>如果我们不曾相遇</span><span>你又会在哪里</span><span>如果我们从不曾相识</span><span>人间又如何运行</span></div></div><div class="leaf" data-num="05"><div class="paper"><span>晒伤的脱皮 意外的雪景</span><span>与你相依的四季</span><span>苍狗又白云 身旁有了你</span><span>匆匆轮回又有何惧</span></div></div><div class="leaf" data-num="06"><div class="paper"><span>那一天 那一刻 那个场景</span><span>你出现在我生命</span><span>每一分 每一秒 每个表情</span><span>故事都充满惊奇</span></div></div><div class="leaf" data-num="07"><div class="paper"><span>偶然与巧合 舞动了蝶翼</span><span>谁的心头风起</span><span>前仆而后继 万千人追寻</span><span>荒漠唯一菩提</span></div></div><div class="leaf" data-num="08"><div class="paper"><span>是擦身相遇 或擦肩而去</span><span>命运犹如险棋</span><span>无数时间线 无尽可能性</span><span>终于交织向你</span></div></div><div class="leaf" data-num="09"><div class="paper"><span>那一天 那一刻 那个场景</span><span>你出现在我生命</span><span>未知的 未来里 未定机率</span><span>然而此刻拥有你</span></div></div><div class="leaf" data-num="10"><div class="paper"><span>某一天 某一刻 某次呼吸</span><span>我们终将再分离</span><span>而我的 自传里 曾经有你</span><span>没有遗憾的诗句</span><span>诗句里 充满感激</span></div></div><div class="leaf" data-num="11"><div class="paper"><span>如果我们不曾相遇</span><span>我会是在哪里</span><span>如果我们从不曾相识</span><span>不存在这首歌曲</span></div></div></div><div class="turn"><button type="button" disabled>上一页</button><output aria-live="polite">1 / 11</output><button type="button">下一页</button></div></section><section hidden id="smoke" aria-label="如烟歌词"><div class="leaves" tabindex="0" aria-label="左右翻页"><div class="leaf" data-num="01"><div class="paper"><span>我坐在床前</span><span>望着窗外回忆满天</span><span>生命是华丽错觉</span><span>时间是贼偷走一切</span></div></div><div class="leaf" data-num="02"><div class="paper"><span>七岁的那一年</span><span>抓住那只蝉</span><span>以为能抓住夏天</span><span>十七岁的那年</span><span>吻过他的脸</span><span>就以为和他能永远</span></div></div><div class="leaf" data-num="03"><div class="paper"><span>有没有那么一种永远</span><span>永远不改变</span><span>拥抱过的美丽</span><span>都再也不破碎</span></div></div><div class="leaf" data-num="04"><div class="paper"><span>让险峻岁月不能</span><span>在脸上撒野</span><span>让生离和死别都遥远</span><span>有谁能听见</span></div></div><div class="leaf" data-num="05"><div class="paper"><span>我坐在床前</span><span>转过头看谁在沉睡</span><span>那一张苍老的脸</span><span>好像是我紧闭双眼</span></div></div><div class="leaf" data-num="06"><div class="paper"><span>曾经是爱我的</span><span>和我深爱的</span><span>都围绕在我身边</span><span>带不走的那些</span><span>遗憾和眷恋</span><span>就化成最后一滴泪</span></div></div><div class="leaf" data-num="07"><div class="paper"><span>有没有那么一滴眼泪</span><span>能洗掉后悔</span><span>化成大雨降落在</span><span>回不去的街</span></div></div><div class="leaf" data-num="08"><div class="paper"><span>再给我一次机会</span><span>将故事改写</span><span>还欠了他一生的</span><span>一句抱歉</span></div></div><div class="leaf" data-num="09"><div class="paper"><span>有没有那么一个世界</span><span>永远不天黑</span><span>星星太阳万物都</span><span>听我的指挥</span></div></div><div class="leaf" data-num="10"><div class="paper"><span>月亮不忙着圆缺</span><span>春天不走远</span><span>树梢紧紧拥抱着树叶</span><span>有谁能听见</span></div></div><div class="leaf" data-num="11"><div class="paper"><span>耳际眼前此生重演</span><span>是我来自漆黑</span><span>而又回归漆黑</span><span>人间瞬间天地之间</span><span>下次我又是谁</span></div></div><div class="leaf" data-num="12"><div class="paper"><span>有没有那么一朵玫瑰</span><span>永远不凋谢</span><span>永远骄傲和完美</span><span>永远不妥协</span></div></div><div class="leaf" data-num="13"><div class="paper"><span>为何人生最后会像</span><span>一张纸屑</span><span>还不如一片花瓣</span><span>曾经鲜艳</span></div></div><div class="leaf" data-num="14"><div class="paper"><span>有没有那么一张书签</span><span>停止那一天</span><span>最单纯的笑脸和</span><span>最美那一年</span></div></div><div class="leaf" data-num="15"><div class="paper"><span>书包里面装满了</span><span>蛋糕和汽水</span><span>双眼只有无猜和无邪</span><span>让我们无法无天</span></div></div><div class="leaf" data-num="16"><div class="paper"><span>有没有那么一首诗篇</span><span>找不到句点</span><span>青春永远定居在</span><span>我们的岁月</span></div></div><div class="leaf" data-num="17"><div class="paper"><span>男孩和女孩都有</span><span>吉他和舞鞋</span><span>笑忘人间的苦痛</span><span>只有甜美</span></div></div><div class="leaf" data-num="18"><div class="paper"><span>有没有那么一个明天</span><span>重头活一遍</span><span>让我再次感受</span><span>曾挥霍的昨天</span></div></div><div class="leaf" data-num="19"><div class="paper"><span>无论生存或生活</span><span>我都不浪费</span><span>不让故事这么的后悔</span><span>有谁能听见</span><span>我不要告别</span></div></div><div class="leaf" data-num="20"><div class="paper"><span>我坐在床前</span><span>看着指尖已经如烟</span></div></div></div><div class="turn"><button type="button" disabled>上一页</button><output aria-live="polite">1 / 20</output><button type="button">下一页</button></div></section></div>
 <script>
 (()=>{
  const root=document.querySelector('#folio'), reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const tabs=[...root.querySelectorAll('nav a')], sheen=document.createElement('i')
+ sheen.className='ripple';root.append(sheen)
+ let motion=[]
+ function select(id,animate){
+  if(id!=='smoke')id='met'
+  if(root.dataset.song===id)return
+  motion.forEach(a=>a.cancel())
+  root.dataset.song=id
+  tabs.forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+id)))
+  for(const el of root.querySelectorAll('section'))el.hidden=el.id!==id
+  const panel=root.querySelector('#'+id)
+  if(animate&&!reduce.matches){
+   const x=id==='met'?'20%':'78%'
+   motion=[
+    panel.animate([{clipPath:'circle(0% at '+x+' 0%)',opacity:.3},{clipPath:'circle(150% at '+x+' 0%)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.65,.25,1)'}),
+    sheen.animate([{transform:'translateX(-85%)',opacity:0},{opacity:.26,offset:.42},{transform:'translateX(85%)',opacity:0}],{duration:680,direction:id==='met'?'reverse':'normal'})
+   ]
+  }
+ }
+ select(location.hash.slice(1),false)
+ addEventListener('hashchange',()=>select(location.hash.slice(1),true))
+ document.querySelectorAll('#folio nav a,#data-toc a[href="#met"],#data-toc a[href="#smoke"]').forEach(a=>a.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault();e.stopPropagation()
+  select(a.hash.slice(1),true)
+  history.replaceState(history.state,'',a.hash)
+  if(!root.contains(a))root.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'})
+ }))
  for(const book of root.querySelectorAll('section')){
   const row=book.firstElementChild, pages=row.children, [prev,next]=book.querySelectorAll('button'), count=book.querySelector('output')
-  let index=0,frame
+  let index=0,frame,requested=0,settle
   function draw(animate){
    const w=row.clientWidth
    if(!w)return
@@ -453,17 +497,13 @@
    index=n
    prev.disabled=n===0;next.disabled=n===pages.length-1
    count.value=(n+1)+' / '+pages.length
-   if(animate&&!reduce.matches)Array.from(pages[n].children).forEach((line,i)=>{
-    line.getAnimations().forEach(a=>a.cancel())
-    line.animate([{opacity:.38,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*42,fill:'backwards',easing:'ease-out'})
-   })
   }
-  function turn(n){row.scrollTo({left:n*row.clientWidth,behavior:reduce.matches?'instant':'smooth'})}
-  prev.onclick=()=>turn(index-1);next.onclick=()=>turn(index+1)
+  function turn(n){requested=Math.max(0,Math.min(n,pages.length-1));n=requested;row.scrollTo({left:n*row.clientWidth,behavior:reduce.matches?'instant':'smooth'})}
+  prev.onclick=()=>turn(requested-1);next.onclick=()=>turn(requested+1)
   row.onkeydown=e=>{
-   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(index+(e.key==='ArrowRight'?1:-1))}
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(requested+(e.key==='ArrowRight'?1:-1))}
   }
-  row.onscroll=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw(true)})}
+  row.onscroll=()=>{clearTimeout(settle);settle=setTimeout(()=>requested=index,160);if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw(true)})}
   new ResizeObserver(()=>{if(row.clientWidth)row.scrollTo({left:index*row.clientWidth,behavior:'instant'})}).observe(row)
  }
 })()
@@ -507,7 +547,7 @@
       <button type="button" class="cap-action ui-interactive card-hover card-hover--spotlight" data-shell-action="toggle-toc" aria-label="Toggle table of contents" aria-pressed="false"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></span></button>
     </div>
   
-  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" onclick="event.stopPropagation();location.hash=this.hash;return false" href="#met"><span class="toc-text">如果我们不曾相遇</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" onclick="event.stopPropagation();location.hash=this.hash;return false" href="#smoke"><span class="toc-text">如烟</span></a></li></ol></div>
+  <div class="widget-body"><ol class="toc ui-collection-adapter"><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#met"><span class="toc-text">如果我们不曾相遇</span></a></li><li class="toc-item toc-level-4"><a class="toc-link ui-interactive" href="#smoke"><span class="toc-text">如烟</span></a></li></ol></div>
   <div class="widget-footer"><a class="top ui-interactive" onclick="util.scrollTop()"><span class="ui-icon"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="currentColor" d="M20.536 3.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12s0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464" opacity=".5"/><path fill="currentColor" d="M9.53 12.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 9.56z"/><path fill="currentColor" d="M9.53 16.03a.75.75 0 0 1-1.06-1.06l3-3a.75.75 0 0 1 1.06 0l3 3a.75.75 0 1 1-1.06 1.06L12 13.56z"/></svg></span><span>回到顶部</span></a></div>
 </widget>
 
