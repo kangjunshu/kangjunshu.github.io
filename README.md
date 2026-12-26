@@ -19,7 +19,7 @@
 | 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`projects.css`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `coast37`；`projects.html` 独立挂 `projects.css?v=proj7`（顶部标题、分类栏与首卡起始高度完全对齐 `writing.html`，卡片统一舒展高度 `168px`/`142px` 与间距 `28px`/`20px`，配朦胧毛玻璃封面过渡与左侧中长宋；不改首页，回退提交 `c2dd6e1` / `08bfa95`）；其余延续 `coast37` 小传/工具/二级页定稿 |
 | 媒体与校徽 | `beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`、`media/film-01~06.webp` | 4 枚透明底圆形校徽 + 6 张 1280px 16:9 短片封面（43–139 KB，均 <1 MB） |
 | 博客列表与栏目 | `blog/`、`categories/`、`tags/`、`wiki/`、`archives/` | 沿用 Stellar 主题规范；右栏 `海边来信` 无外链，左侧 `欢迎` 已精简 |
-| 博客共用脚本样式 | `dial.js`、`extras.css` | 博客首页样式 `2512g`，其余 `2512f`；电台、五栏指示器、右栏 `索引` 单层高度动画与三段 `海边来信` |
+| 博客共用脚本样式 | `dial.js`、`extras.css` | 博客首页/`wuxiangren/`/`wiki/` 等已升至 `2512h`；统一《无相人》封面比例与正文配图尺寸、修复 `/wiki/`（`拾句`）桌面/移动标题框间距；电台、五栏指示器、右栏 `索引` 单层高度动画与三段 `海边来信` |
 | 正文与检索 | 各文章路径、`search.json` | 仅改文章时须保留 `</article>` 后评论区 |
 | 评论与部署 | `guestbook.js`、`waline.js`、`waline.css`、`api/comment.js`、`vercel.json`、`package.json` | PostgreSQL `yuye_messages`，勿传密钥到前端 |
 
