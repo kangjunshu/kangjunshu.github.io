@@ -557,14 +557,15 @@ function current({ctx:c,w,h},t,hero=false){
  const glow=(X,Y,W,H,a,col,rot=0)=>{c.globalAlpha=a;halo(c,X,Y,W,H,col,rot)}
  const blue=night?'#226dfaab':'#639fffb0',cyan=night?'#29bce697':'#80ebffb0',iris=night?'#584de184':'#9597ff96'
  const crest=X=>h*(mobile?.32:.43)+u*(.12*Math.sin(t*.49+X/w*2.1)-.54*(X/w-.4))+py
+ let ax,ay
  if(hero){
   const silkTones=tonesForEntry(reduce.matches)
   const tone=night?4:0
   // A wide wash across the top, with the brightest part clear of the name.
-  const ay=h*(.155+.04*Math.cos(.7*t))+py
-  const ax=w*((mobile?.755:.77)+.1*Math.sin(.52*t))+px
-  glow(w*(mobile?.325:.35),ay+u*.025,w*.94,u*(mobile?.79:.55),mobile?.5:.455,silkTones[tone+0]+(night?'99':'ab'),.05)
-  glow(ax,ay,w*(mobile?.88:.86),u*(mobile?.94:.61),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
+  ay=h*(.155+.04*Math.cos(.7*t))+py
+  ax=w*((mobile?.755:.77)+.1*Math.sin(.52*t))+px
+  glow(w*(mobile?.37:.41),ay+u*.025,w*.88,u*(mobile?.77:.52),mobile?.5:.455,silkTones[tone+0]+(night?'99':'ab'),.05)
+  glow(ax,ay,w*(mobile?.86:.83),u*(mobile?.92:.59),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
   glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
  }else{
@@ -610,13 +611,17 @@ function current({ctx:c,w,h},t,hero=false){
  c.textAlign='center';c.textBaseline='middle'
  for(let i=-1;i<w/step+1;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
-  const hx=((X-w*.69)/(w*.62))**2,hy=h*.16+py-u*.09*Math.sin(t*.56+f*3)
+  // Use the moving wash as the centre of the ambient glyph field.
+  // Keep the touch response outside this fade so the quieter edge stays interactive.
+  const hx=hero?((X-ax)/(w*(mobile?.51:.49)))**2:0
+  const hy=hero?ay-u*.055*Math.sin(t*.56+f*3):0
+  const side=hero?ease((f-(mobile?.015:.055))/.46):1
   let shift=hero?0:v*.15*(base-crest(0))+q*row*Math.sin(t*.5+f*3)
   for(let j=-Math.ceil(u*.16/row);j<h/row+Math.ceil(u*.16/row);j++){
    const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=impulse>.01?Math.sqrt(dx*dx+dy*dy):r
    const near=impulse>.01?clamp(1-dist/r)**2*impulse:0
    let fade
-   if(hero)fade=Math.exp(-(hx+((Y-hy)/(u*.26))**2))
+   if(hero)fade=side*ease((Y/u+.035)/.14)*Math.exp(-(hx+((Y-hy)/(u*.235))**2))
    else{
     const dx=X-cx,dy=Y-cy
     fade=(v?v*Math.exp(-(((Y-base)/(u*.18))**2)):0)+(q?q*Math.exp(-(((Math.sqrt(dx*dx+dy*dy)-rad)/(u*.11))**2)):0)

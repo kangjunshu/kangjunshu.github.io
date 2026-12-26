@@ -15,6 +15,12 @@ export async function mount(root, context) {
     Thumbs: { autoStart: false },
     caption: (_instance, slide) => slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
   };
+  if (config.storyGallery) {
+    options.mainClass = 'story-gallery';
+    options.Thumbs = false;
+    options.Toolbar = { display: { left: ['infobar'], middle: [], right: ['iterateZoom', 'close'] } };
+    options.l10n = { CLOSE: '关闭', NEXT: '下一张', PREV: '上一张', ITERATEZOOM: '缩放' };
+  }
   const isDocumentRoot = root.nodeType === 9;
   if (isDocumentRoot) {
     window.Fancybox.bind(selector, options);
