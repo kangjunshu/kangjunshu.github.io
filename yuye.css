@@ -295,8 +295,27 @@ dialog.closing #links a,dialog.closing :is(#search input,#results a){animation:h
 #portfolio .files .empty{gap:16px}
 #portfolio .files .inside,.files article{overflow-wrap:anywhere}
 #portfolio .files .row small{white-space:nowrap}
-#portfolio .files summary{font-weight:500}
-#portfolio #film .files summary{font-weight:400}
+/* Portfolio hierarchy. PuHui has static weights: 450 would resolve to 500.
+   Reinforce only antialiased edges, without changing glyph width or size. */
+:root{
+ --section-weight:500;
+ --label-weight:400;
+ --label-ink:0 0 0 color-mix(in srgb,currentColor 28%,transparent);
+ --work-ink:none
+}
+#portfolio .files summary,.about-head{
+ font-weight:var(--label-weight);
+ text-shadow:var(--label-ink)
+}
+@media(max-width:700px){
+ :root{--work-ink:0 0 0 color-mix(in srgb,currentColor 17%,transparent)}
+ .home #portfolio section>h2{ text-shadow:var(--work-ink) }
+ .home #portfolio section>h2 small{ text-shadow:none }
+}
+#portfolio .files .row>span,.selection .grid h3{
+ font-weight:var(--label-weight);
+ text-shadow:var(--work-ink)
+}
 @media(max-width:460px){
  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
  .filters button{padding:7px 8px;gap:4px}
@@ -453,7 +472,7 @@ header::before{
 #portfolio #print .media-row:first-child{border-top:1px solid var(--line)}
 #portfolio #print .media-row img{width:84px;height:56px;margin:0;object-fit:cover;border-radius:8px;flex:none;display:block}
 #portfolio #print .media-meta{min-width:0;flex:1}
-#portfolio #print .media-meta strong{display:block;font-size:15px;font-weight:500;line-height:1.4;color:var(--ink)}
+#portfolio #print .media-meta strong{font-weight:var(--label-weight);text-shadow:var(--work-ink);display:block;font-size:15px;line-height:1.4;color:var(--ink)}
 #portfolio #print .media-meta small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #portfolio #print .media-row .icon{width:15px;height:15px;color:var(--blue);flex:none;transition:transform .25s}
 #portfolio #print .media-row:hover .icon{transform:translate(3px,-2px)}
@@ -476,7 +495,7 @@ header::before{
 [data-mode=dark] .contact-ico{background:var(--soft)}
 .contact-ico svg{width:18px;height:18px;display:block}
 .contact-text{min-width:0}
-.contact-text strong{display:block;font-size:15px;font-weight:500;color:var(--ink);line-height:1.4}
+.contact-text strong{display:block;font-size:15px;font-weight:var(--label-weight);text-shadow:var(--label-ink);color:var(--ink);line-height:1.4}
 .contact-text span{display:block;font-size:13px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .contact-card .out{margin-left:auto;width:15px;height:15px;color:var(--muted);flex:none;transition:transform .25s,color .25s}
 .contact-card:hover .out{transform:translate(3px,-2px);color:var(--accent)}
@@ -525,7 +544,7 @@ figure .reel-poster-bot small{font-size:11.5px}
  --surface:color-mix(in srgb,var(--soft) 62%,var(--paper));
 }
 body{font:400 16px/1.8 PuHui,var(--cjk)}
-.plane h1,#hero h1,h2,#links a{font-family:PuHui,var(--cjk);font-weight:500;-webkit-text-stroke:0}
+.plane h1,#hero h1,h2,#links a{font-family:PuHui,var(--cjk);font-weight:var(--section-weight);-webkit-text-stroke:0}
 .skip,nav a:first-child,#hero em{font-family:Tall,PuHui,sans-serif;font-weight:400;-webkit-text-stroke:0}
 
 @media(max-width:700px){
@@ -647,7 +666,7 @@ nav button,#close{
 }
 .about-head{
  display:flex;align-items:center;justify-content:flex-start;gap:10px;
- margin:0 0 14px;font-size:16.5px;font-weight:500;line-height:1.4;color:var(--ink)
+ margin:0 0 14px;font-size:16.5px;line-height:1.4;color:var(--ink)
 }
 .about-head .cat-icon{
  width:18px;height:18px;color:var(--muted);flex:none;stroke-width:1.5;fill:none
