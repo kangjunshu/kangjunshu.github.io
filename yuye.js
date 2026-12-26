@@ -571,7 +571,7 @@ function current({ctx:c,w,h},t,hero=false){
   // Keep the name on paper as the light moves, without clipping the upper right.
   if(!night){
    c.save()
-   c.globalAlpha=1
+   c.globalAlpha=.5
    c.translate(w*(mobile?.32:.16),h*.56)
    c.scale(w*(mobile?.83:.63),h*(mobile?.40:1.04))
    const quiet=c.createRadialGradient(0,0,0,0,0,1)
