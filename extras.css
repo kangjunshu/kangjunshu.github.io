@@ -199,11 +199,11 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 .harbour a+a{border-top:1px solid color-mix(in srgb,var(--text-p1) 8%,transparent)}
 .harbour span{color:var(--text-p3);font-size:.74rem}
 .harbour a:hover,.harbour a:focus-visible{color:var(--link)}
-.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover img{aspect-ratio:2.65;object-fit:cover}
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"],[href="/wuxiangren/"]) .cover img{aspect-ratio:2.65;object-fit:cover}
 @media(max-width:600px){
-.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover img{aspect-ratio:2.07}
-.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover .cover-info{padding: .78rem .95rem}
-.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"]) .cover .cover-info .headline{font-size:clamp(15px,4.25vw,18px)}
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"],[href="/wuxiangren/"]) .cover img{aspect-ratio:2.07}
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"],[href="/wuxiangren/"]) .cover .cover-info{padding: .78rem .95rem}
+.post-list .post-card.post.photo:is([href="/paper/"],[href="/galgame.html"],[href="/fuyou/"],[href="/wuxiangren/"]) .cover .cover-info .headline{font-size:clamp(15px,4.25vw,18px)}
 }
 #noel .wish{overflow:hidden;position:relative;max-width:calc(100% - 36px);padding:0!important;mask-image:linear-gradient(90deg,transparent,black 9% 91%,transparent)}
 #noel button.wish:before,#noel button.wish:after{display:none}
@@ -341,50 +341,51 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
   html:has(> body:is([data-page-layout="post"],[data-page-type="index"])){background-color:var(--background)}
 }
 
-/* === v2512h: 《无相人》 uniform card/banner + compact inline photos + /wiki/ title box spacing === */
+/* === v2512i: 《无相人》 risograph cover parity with /paper/ & /fuyou/ + Stellar 24px desktop radius === */
 .post-list .post-card.post.photo[href="/wuxiangren/"] .cover{overflow:hidden;isolation:isolate}
-.post-list .post-card.post.photo[href="/wuxiangren/"] .cover img{aspect-ratio:2.65;object-fit:cover;object-position:50% 45%}
+.post-list .post-card.post.photo[href="/wuxiangren/"] .cover img{object-position:50% 42%}
 .post-list .post-card.post.photo[href="/wuxiangren/"] .cover:before{
- background-position:50% 45%;filter:blur(8px);inset:-10px;width:auto;height:auto;
- -webkit-mask-image:linear-gradient(transparent 48%,black 88%);mask-image:linear-gradient(transparent 48%,black 88%);
+ background-position:50% 42%;--blur-px:8px;--blur-sat:105%;--blur-height:35%;
  transition:transform 1.5s ease-out
 }
 .post-list .post-card.post.photo[href="/wuxiangren/"] .cover:after{
- background:linear-gradient(transparent 28%,rgba(10,14,22,.52) 64%,rgba(8,12,18,.88));
- -webkit-mask-image:linear-gradient(transparent 36%,black 82%);mask-image:linear-gradient(transparent 36%,black 82%)
+ background:linear-gradient(180deg,rgba(16,24,36,.16),transparent 28%,transparent 50%,rgba(12,18,28,.82))
 }
-.post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info .text{color:#fff;text-shadow:0 1px 5px rgba(8,12,18,.55)}
-.post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info .caption{margin-top:5px;color:#f1f4f8}
+.post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info .text{color:#fff;text-shadow:0 1px 5px rgba(8,14,22,.55);line-height:1.4}
+.post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info .headline,
+.article.banner[style*="/wuxiangren/cover.webp"] .content .title{text-indent:-.45em}
+.article.banner[style*="/wuxiangren/cover.webp"] .bg+.content .banner-mask.banner-mask-top{background-image:linear-gradient(rgba(16,22,32,.46),rgba(16,22,32,.14) 30%,transparent 52%)}
+.article.banner[style*="/wuxiangren/cover.webp"] .bg+.content .top{text-shadow:0 1px 4px rgba(10,16,24,.45)}
 @media(max-width:600px){
- .post-list .post-card.post.photo[href="/wuxiangren/"] .cover img{aspect-ratio:2.07;object-fit:cover}
- .post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info{padding:.78rem .95rem}
- .post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info .headline{font-size:clamp(15px,4.25vw,18px);line-height:1.35}
- .post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info .caption{display:block;font-size:clamp(12px,3.4vw,14px);line-height:1.48;white-space:normal}
- .article.banner[style*="/wuxiangren/cover.webp"] .bg+.content{min-height:13.5rem}
+ .post-list .post-card.post.photo[href="/wuxiangren/"] .cover:after{background:linear-gradient(180deg,rgba(16,24,36,.16),transparent 26%,rgba(12,18,28,.46) 54%,rgba(12,18,28,.9))}
+ .post-list .post-card.post.photo[href="/wuxiangren/"] .cover img,.article.banner[style*="/wuxiangren/cover.webp"] .bg{object-position:66% 42%}
+ .post-list .post-card.post.photo[href="/wuxiangren/"] .cover:before,.article.banner[style*="/wuxiangren/cover.webp"],.article.banner[style*="/wuxiangren/cover.webp"] .bg+.content:before,.article.banner[style*="/wuxiangren/cover.webp"] .bg+.content:after{background-position:66% 42%}
+ .post-list .post-card.post.photo[href="/wuxiangren/"] .cover .cover-info .caption{font-size:13px;white-space:normal}
+ .article.banner[style*="/wuxiangren/cover.webp"] .bg+.content{min-height:13.5rem;--blur-height-top:3rem;--blur-height-bottom:5rem}
  .article.banner[style*="/wuxiangren/cover.webp"] .content .subtitle{font-size:14px;line-height:1.5}
 }
 
-/* Compact editorial inline photos inside article body */
+/* Compact editorial inline photos inside article body (Stellar story radius: 24px desktop / 16px mobile) */
 .md-text.content .post-photo{margin:1.5rem auto;max-width:540px;text-align:center}
-.md-text.content .post-photo img{display:block;width:auto;max-width:100%;height:auto;max-height:390px;border-radius:12px;margin:0 auto;background:transparent}
+.md-text.content .post-photo img{display:block;width:auto;max-width:100%;height:auto;max-height:390px;border-radius:24px;margin:0 auto;background:transparent}
 .md-text.content .post-photo.is-portrait{max-width:340px}
 .md-text.content .post-photo.is-portrait img{max-height:430px}
 .md-text.content .post-photo figcaption{margin-top:.55rem;font-size:.8rem;color:var(--text-p3);line-height:1.5}
 .md-text.content .post-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:1.5rem auto;max-width:580px}
-.md-text.content .post-photo-pair img{width:100%;aspect-ratio:3/4;max-height:350px;object-fit:cover;border-radius:12px}
+.md-text.content .post-photo-pair img{width:100%;aspect-ratio:3/4;max-height:350px;object-fit:cover;border-radius:24px}
 @media(max-width:600px){
  .md-text.content .post-photo{max-width:100%}
  .md-text.content .post-photo.is-portrait{max-width:270px}
- .md-text.content .post-photo img{max-height:300px}
+ .md-text.content .post-photo img{max-height:300px;border-radius:16px}
  .md-text.content .post-photo.is-portrait img{max-height:360px}
  .md-text.content .post-photo-pair{gap:8px}
- .md-text.content .post-photo-pair img{max-height:240px}
+ .md-text.content .post-photo-pair img{max-height:240px;border-radius:16px}
 }
 
 /* Separate the /wiki/ (拾句) title card cleanly below the listing navigation bar */
 @media(min-width:769px){
  .site-main > .listing-nav + .article-banner-wrap{margin:1.35rem 1rem 0}
- .site-main > .listing-nav + .article-banner-wrap .article.banner{border-radius:18px;clip-path:inset(0 round 18px)}
+ .site-main > .listing-nav + .article-banner-wrap .article.banner{border-radius:24px;clip-path:inset(0 round 24px)}
  .site-main > .listing-nav + .article-banner-wrap .article.banner .content{min-height:148px}
 }
 @media(max-width:768px){
