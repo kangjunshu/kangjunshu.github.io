@@ -296,6 +296,7 @@ dialog.closing #links a,dialog.closing :is(#search input,#results a){animation:h
 #portfolio .files .inside,.files article{overflow-wrap:anywhere}
 #portfolio .files .row small{white-space:nowrap}
 #portfolio .files summary{font-weight:500}
+#portfolio #film .files summary{font-weight:400}
 @media(max-width:460px){
  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
  .filters button{padding:7px 8px;gap:4px}
