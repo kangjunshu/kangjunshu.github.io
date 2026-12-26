@@ -1,0 +1,517 @@
+/* Isolated styles for projects.html — proj3
+ * Single-column horizontal gradient-cover strips with left-pressed 中长宋 typography.
+ * Keeps homepage tokens (--col, --paper, --surface, --line, --blue) and 16px card radius.
+ */
+
+html.projects-page {
+  --song: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif CJK SC", "SimSun", serif;
+}
+
+html.projects-page main#portfolio {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+html.projects-page nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+html.projects-page #list {
+  margin-top: clamp(44px, 6.5vh, 72px);
+  margin-bottom: 0;
+  flex: 1;
+}
+
+html.projects-page #list > h2 {
+  margin-bottom: clamp(18px, 2.6vh, 26px);
+}
+
+/* Minimal filter pill rail */
+html.projects-page .filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: clamp(28px, 4vh, 40px);
+}
+
+html.projects-page .filters button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+html.projects-page .filters button:hover {
+  color: var(--ink);
+}
+
+html.projects-page .filters button[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+html.projects-page .filters sup {
+  font-size: 10.5px;
+  opacity: 0.72;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Spacious single-column editorial strip stack */
+html.projects-page .proj-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  counter-reset: proj;
+}
+
+html.projects-page .proj-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 158px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  isolation: isolate;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+html.projects-page .proj-strip:hover,
+html.projects-page .proj-strip:focus-visible {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+/* Left surface gradient scrim for crisp typography legibility */
+html.projects-page .proj-strip::before,
+html.projects-page .proj-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+html.projects-page .proj-strip::before {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--surface) 32%,
+    color-mix(in srgb, var(--surface) 76%, transparent) 52%,
+    transparent 78%
+  );
+}
+
+html.projects-page .proj-strip::after {
+  background: linear-gradient(
+    90deg,
+    var(--paper) 0%,
+    var(--paper) 32%,
+    color-mix(in srgb, var(--paper) 76%, transparent) 52%,
+    transparent 78%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+html.projects-page .proj-strip:hover::after,
+html.projects-page .proj-strip:focus-visible::after {
+  opacity: 1;
+}
+
+/* Right bleeding cover image with seamless left alpha fade (overrides global yuye.css figure rules) */
+html.projects-page .proj-strip .proj-media {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 66%;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  display: block;
+  background: transparent;
+  overflow: hidden;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.14) 18%,
+    rgba(0, 0, 0, 0.68) 46%,
+    rgba(0, 0, 0, 0.96) 76%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.14) 18%,
+    rgba(0, 0, 0, 0.68) 46%,
+    rgba(0, 0, 0, 0.96) 76%,
+    #000 100%
+  );
+}
+
+html.projects-page .proj-strip .proj-media img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center 45%;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+
+/* Tailored focal points so faces and subjects stay nicely framed */
+html.projects-page .proj-strip[data-focus="bell"] .proj-media img {
+  object-position: center 30%;
+}
+
+html.projects-page .proj-strip[data-focus="summer"] .proj-media img {
+  object-position: center 25%;
+}
+
+html.projects-page .proj-strip[data-focus="portrait"] .proj-media img {
+  object-position: center 37%;
+}
+
+html.projects-page .proj-strip[data-focus="off"] .proj-media img {
+  object-position: center 24%;
+}
+
+html.projects-page .proj-strip[data-focus="sea"] .proj-media img {
+  object-position: center 62%;
+}
+
+html.projects-page .proj-strip[data-focus="avatar"] .proj-media img {
+  object-position: center 14%;
+}
+
+:root[data-mode="dark"] html.projects-page .proj-strip .proj-media img,
+html.projects-page[data-mode="dark"] .proj-strip .proj-media img {
+  filter: brightness(0.86) saturate(0.95);
+}
+
+html.projects-page .proj-strip:hover .proj-media img,
+html.projects-page .proj-strip:focus-visible .proj-media img {
+  transform: scale(1.03);
+}
+
+:root[data-mode="dark"] html.projects-page .proj-strip:hover .proj-media img,
+:root[data-mode="dark"] html.projects-page .proj-strip:focus-visible .proj-media img,
+html.projects-page[data-mode="dark"] .proj-strip:hover .proj-media img,
+html.projects-page[data-mode="dark"] .proj-strip:focus-visible .proj-media img {
+  filter: brightness(0.98) saturate(1.02);
+}
+
+/* Left-pressed editorial typography column */
+html.projects-page .proj-content {
+  position: relative;
+  z-index: 2;
+  max-width: 56%;
+  padding: 26px 0 26px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.projects-page .proj-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: DM, Body, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+html.projects-page .proj-strip:not([hidden]) .proj-num::before {
+  counter-increment: proj;
+  content: counter(proj, decimal-leading-zero);
+}
+
+/* 中长宋 elongated editorial title */
+html.projects-page .proj-content h3 {
+  margin: 0;
+  display: block;
+  font-family: var(--song);
+  font-weight: 500;
+  font-size: clamp(23px, 2.3vw, 29px);
+  line-height: 1.28;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  font-synthesis: none;
+}
+
+html.projects-page .proj-content h3 > span {
+  display: inline-block;
+  transform: scaleX(0.92) scaleY(1.06);
+  transform-origin: left center;
+}
+
+html.projects-page .proj-content p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--muted);
+  max-width: 36em;
+}
+
+/* Lead strip on "全部" gets slightly taller breathing room */
+html.projects-page #list:has(.filters button[data-filter="全部"][aria-pressed="true"]) .proj-list > .proj-strip:first-child {
+  min-height: 196px;
+}
+
+html.projects-page #list:has(.filters button[data-filter="全部"][aria-pressed="true"]) .proj-list > .proj-strip:first-child .proj-content h3 {
+  font-size: clamp(26px, 2.7vw, 33px);
+}
+
+html.projects-page #list:has(.filters button[data-filter="全部"][aria-pressed="true"]) .proj-list > .proj-strip:first-child .proj-content p {
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+
+/* Quiet top-right frosted arrow cue */
+html.projects-page .proj-arrow {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+html.projects-page[data-mode="dark"] .proj-arrow {
+  background: color-mix(in srgb, var(--paper) 64%, transparent);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html.projects-page .proj-arrow svg.out {
+  width: 15px;
+  height: 15px;
+  color: var(--blue);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 3px #2196f338);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.projects-page .proj-strip:hover .proj-arrow,
+html.projects-page .proj-strip:focus-visible .proj-arrow {
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+html.projects-page .proj-strip:hover .proj-arrow svg.out,
+html.projects-page .proj-strip:focus-visible .proj-arrow svg.out {
+  transform: translate(2px, -2px);
+}
+
+/* Clean closing footer mirroring index.html */
+html.projects-page .proj-footer {
+  width: var(--col);
+  margin: clamp(72px, 10vh, 112px) auto 0;
+  padding: 26px 0 60px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+html.projects-page .proj-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.2s ease;
+}
+
+html.projects-page .proj-footer a:hover {
+  color: var(--accent);
+}
+
+html.projects-page .proj-footer .proj-foot-blog {
+  margin-left: auto;
+  color: var(--ink);
+}
+
+html.projects-page .proj-footer .proj-foot-blog svg.arrow {
+  width: 15px;
+  height: 15px;
+  color: var(--blue);
+  transition: transform 0.25s ease;
+}
+
+html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
+  transform: translateX(3px);
+}
+
+/* Mobile responsive */
+@media (max-width: 700px) {
+  html.projects-page #list {
+    margin-top: 36px;
+  }
+
+  html.projects-page .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    gap: 4px;
+    margin-bottom: 22px;
+    padding-bottom: 2px;
+  }
+
+  html.projects-page .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.projects-page .filters button {
+    padding: 6px 12px;
+    font-size: 13px;
+    flex: none;
+  }
+
+  html.projects-page .proj-list {
+    gap: 14px;
+  }
+
+  html.projects-page .proj-strip {
+    min-height: 136px;
+    border-radius: 16px;
+  }
+
+  html.projects-page #list:has(.filters button[data-filter="全部"][aria-pressed="true"]) .proj-list > .proj-strip:first-child {
+    min-height: 152px;
+  }
+
+  html.projects-page .proj-strip::before {
+    background: linear-gradient(
+      90deg,
+      var(--surface) 0%,
+      var(--surface) 44%,
+      color-mix(in srgb, var(--surface) 88%, transparent) 62%,
+      color-mix(in srgb, var(--surface) 22%, transparent) 84%,
+      transparent 100%
+    );
+  }
+
+  html.projects-page .proj-strip::after {
+    background: linear-gradient(
+      90deg,
+      var(--paper) 0%,
+      var(--paper) 44%,
+      color-mix(in srgb, var(--paper) 88%, transparent) 62%,
+      color-mix(in srgb, var(--paper) 22%, transparent) 84%,
+      transparent 100%
+    );
+  }
+
+  html.projects-page .proj-strip .proj-media {
+    width: 66%;
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.08) 28%,
+      rgba(0, 0, 0, 0.62) 60%,
+      rgba(0, 0, 0, 0.94) 86%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.08) 28%,
+      rgba(0, 0, 0, 0.62) 60%,
+      rgba(0, 0, 0, 0.94) 86%,
+      #000 100%
+    );
+  }
+
+  html.projects-page .proj-content {
+    max-width: 62%;
+    padding: 20px 0 20px 18px;
+    gap: 7px;
+  }
+
+  html.projects-page .proj-meta {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+
+  html.projects-page .proj-content h3 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  html.projects-page #list:has(.filters button[data-filter="全部"][aria-pressed="true"]) .proj-list > .proj-strip:first-child .proj-content h3 {
+    font-size: 22px;
+  }
+
+  html.projects-page .proj-content p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  html.projects-page #list:has(.filters button[data-filter="全部"][aria-pressed="true"]) .proj-list > .proj-strip:first-child .proj-content p {
+    font-size: 13px;
+    line-height: 1.62;
+  }
+
+  html.projects-page .proj-arrow {
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+  }
+
+  html.projects-page .proj-arrow svg.out {
+    width: 13.5px;
+    height: 13.5px;
+  }
+
+  html.projects-page .proj-footer {
+    margin-top: 64px;
+    padding: 22px 0 48px;
+    gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.projects-page .proj-strip,
+  html.projects-page .proj-strip::after,
+  html.projects-page .proj-strip .proj-media img,
+  html.projects-page .proj-arrow,
+  html.projects-page .proj-arrow svg.out,
+  html.projects-page .filters button {
+    transition: none;
+  }
+}

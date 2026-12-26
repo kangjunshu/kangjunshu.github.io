@@ -16,7 +16,7 @@
 
 | 范围 | 文件 | 说明 |
 | --- | --- | --- |
-| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `coast37`；更新小传文案与`求学`城市右置（`北海艺术设计学院`/`驻马店市第三高级中学`），工具英文改标（`DaVinci`/`Canva`/`Antigravity`）并适度收紧尺寸，收紧二级目录顶留白并消除底部断层 |
+| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`projects.css`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `coast37`；`projects.html` 独立挂 `projects.css?v=proj3` 重构为横向渐变封面条 + 左侧中长宋标题排版，保留 `16px` 圆角与页脚（不改首页，基线回退提交 `08bfa95`）；其余延续 `coast37` 小传/工具/二级页定稿 |
 | 媒体与校徽 | `beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`、`media/film-01~06.webp` | 4 枚透明底圆形校徽 + 6 张 1280px 16:9 短片封面（43–139 KB，均 <1 MB） |
 | 博客列表与栏目 | `blog/`、`categories/`、`tags/`、`wiki/`、`archives/` | 沿用 Stellar 主题规范；右栏 `海边来信` 无外链，左侧 `欢迎` 已精简 |
 | 博客共用脚本样式 | `dial.js`、`extras.css` | 博客首页样式 `2512g`，其余 `2512f`；电台、五栏指示器、右栏 `索引` 单层高度动画与三段 `海边来信` |
