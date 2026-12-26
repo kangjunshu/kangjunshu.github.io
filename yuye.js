@@ -361,6 +361,7 @@ function beginTurn(target){
  const start=performance.now()
  const duration=reduce.matches?0:blog?1820:target===main?930:820
  const trip=turning={target}
+ if(target===main&&scene===1&&!reduce.matches)arrivalStart=start
 
  function move(now){
   if(turning!==trip)return
@@ -619,9 +620,61 @@ function transition({ctx:c,w,h},q,t,top){
  c.restore()
 }
 let last=0,rain=0
+// Only the second -> portfolio gesture owns this transient light.
+let arrivalStart=null
+function arrivalLight(ms){
+ if(arrivalStart===null)return
+ const {el}=zones[0],silk=zones[1].el
+ const k=(ms-arrivalStart)/1340
+ if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
+  el.style.removeProperty('transform')
+  el.style.removeProperty('transform-origin')
+  veil?.remove();veil=null;arrivalStart=null
+  return
+ }
+ const mobile=innerWidth<700
+ if(k<.7){
+  el.style.transformOrigin=mobile?'67% 28.5%':'71% 42%'
+  el.style.transform='scale('+(1+1.55*ease((k-.04)/.62)**2)+')'
+ }
+ if(k<.19)return
+ if(!veil){
+  veil=document.createElement('canvas')
+  veil.width=256;veil.height=160
+  veil.setAttribute('aria-hidden','true')
+  veil.style.cssText='height:100svh;z-index:-1;pointer-events:none'
+  silk.after(veil)
+ }
+ const c=veil.getContext('2d'),night=dark()
+ const t=ease((k-.19)/.81)
+ const alpha=ease((k-.19)/.26)*(1-ease((k-.48)/.52))
+ const lens=.38+1.35*t
+ const palette=night?['#235deb','#3977ea','#29bce6']:['#438efe','#86baff','#80ebff']
+ c.clearRect(0,0,256,160)
+ const colors=palette.map(hex=>{
+  const g=c.createLinearGradient(0,-1,0,1)
+  for(const [pos,a] of [[0,'00'],[.27,'65'],[.44,'df'],[.5,'ff'],[.57,'b4'],[.72,'22'],[1,'00']])g.addColorStop(pos,hex+a)
+  return g
+ })
+ for(let j=0;j<3;j++){
+  for(let i=0;i<256;i++){
+   const f=i/256,z=(f-.69)/lens
+   const bend=Math.sin(4*z+3.6*t+j*.48)+.31*Math.sin(8*z-3*t+j*.55)
+   const edge=.085+.64*t+.105*bend+.09*z*z-.018*j
+   const width=[.39,.22,.088][j]*lens
+   c.setTransform(1,0,0,160*width,i,160*edge)
+   c.globalAlpha=alpha*[.34,.32,.55][j]*Math.exp(-z*z*1.75)
+   c.fillStyle=colors[j];c.fillRect(0,-1,1,2)
+  }
+ }
+ c.resetTransform()
+}
+let veil=null
+
 function tick(ms){
  requestAnimationFrame(tick)
  if(turning)turning.move(ms)
+ if(arrivalStart!==null)arrivalLight(ms)
  if(pending){pending=false;sync()}
  const quiet=reduce.matches
  if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<30)))return
