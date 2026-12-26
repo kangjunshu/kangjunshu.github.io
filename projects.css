@@ -1,7 +1,7 @@
-/* Isolated styles for projects.html — proj5
- * Independent rounded-rectangle filter chips (no divider line or connected bar),
- * uniform lower strip height across all categories, dreamy frosted-glass atmospheric haze
- * (with mobile cover pulled further left), and left-pressed 中长宋 typography.
+/* Isolated styles for projects.html — proj6
+ * Native writing.html header & filter layout with generous top/list whitespace,
+ * uniform cinema-proportion horizontal strips (168px desktop / 142px mobile),
+ * dreamy frosted-glass atmospheric haze, and left-pressed 中长宋 typography.
  * Keeps homepage tokens and 16px card radius.
  */
 
@@ -20,111 +20,33 @@ html.projects-page nav a[aria-current="page"] {
   font-weight: 500;
 }
 
-html.projects-page #list {
-  margin-top: clamp(44px, 6.5vh, 72px);
+/* Native writing.html h2 / .filters styling with generous breathing room */
+html.projects-page #portfolio section#list {
+  margin-top: clamp(54px, 7.5vh, 84px);
   margin-bottom: 0;
   flex: 1;
 }
 
-/* Open masthead — no horizontal line, independent rounded-rectangle chips */
-html.projects-page .proj-head-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 0;
-  margin-bottom: clamp(24px, 3.4vh, 34px);
-  border-bottom: none;
+html.projects-page #portfolio section#list > h2 {
+  margin-bottom: 28px;
 }
 
-html.projects-page #portfolio .proj-head-bar h2 {
-  margin: 0;
-  padding: 0;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 12px;
-  font-family: var(--serif);
-  font-size: clamp(28px, 2.6vw, 34px);
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  flex: none;
-}
-
-html.projects-page .proj-head-bar h2 small {
-  margin-left: 0;
-  font-family: DM, sans-serif;
-  font-size: 11.5px;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  opacity: 0.62;
-}
-
-html.projects-page .proj-head-bar .filters {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  flex-wrap: nowrap;
-}
-
-html.projects-page .proj-head-bar .filters button {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
-  padding: 7px 13px;
-  margin-bottom: 0;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.25;
-  white-space: nowrap;
-  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-
-html.projects-page .proj-head-bar .filters button:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
-}
-
-html.projects-page .proj-head-bar .filters button[aria-pressed="true"] {
-  color: var(--ink);
-  font-weight: 500;
-  background: var(--surface);
-  border-color: var(--line);
-  box-shadow: 0 1px 2px rgba(17, 22, 29, 0.04);
-}
-
-:root[data-mode="dark"] html.projects-page .proj-head-bar .filters button[aria-pressed="true"],
-html.projects-page[data-mode="dark"] .proj-head-bar .filters button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--soft) 88%, white 5%);
-  border-color: rgba(255, 255, 255, 0.13);
-  box-shadow: none;
-}
-
-html.projects-page .proj-head-bar .filters sup {
-  font-size: 10px;
-  margin-left: 3px;
-  opacity: 0.65;
-  font-variant-numeric: tabular-nums;
+html.projects-page #portfolio section#list > .filters {
+  margin-bottom: clamp(36px, 5vh, 52px);
 }
 
 /* Spacious uniform-height single-column strip stack */
 html.projects-page .proj-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 28px;
 }
 
 html.projects-page .proj-strip {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 132px;
+  min-height: 168px;
   overflow: hidden;
   border-radius: 16px;
   border: 1px solid var(--line);
@@ -133,13 +55,31 @@ html.projects-page .proj-strip {
   text-decoration: none;
   isolation: isolate;
   contain: paint;
-  transition: background 0.35s ease, border-color 0.35s ease;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent);
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease;
+}
+
+:root[data-mode="dark"] html.projects-page .proj-strip,
+html.projects-page[data-mode="dark"] .proj-strip {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 html.projects-page .proj-strip:hover,
 html.projects-page .proj-strip:focus-visible {
   background: var(--paper);
-  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 12px 30px -20px rgba(17, 22, 29, 0.16);
+}
+
+:root[data-mode="dark"] html.projects-page .proj-strip:hover,
+:root[data-mode="dark"] html.projects-page .proj-strip:focus-visible,
+html.projects-page[data-mode="dark"] .proj-strip:hover,
+html.projects-page[data-mode="dark"] .proj-strip:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 34px -20px rgba(0, 0, 0, 0.55);
 }
 
 /* Right bleeding cover image with soft left alpha fade (overrides global yuye.css figure rules) */
@@ -325,11 +265,11 @@ html.projects-page .proj-strip:focus-visible::after {
 html.projects-page .proj-content {
   position: relative;
   z-index: 3;
-  max-width: 56%;
-  padding: 20px 0 20px 30px;
+  max-width: 55%;
+  padding: 32px 0 32px 38px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
 
 /* 中长宋 elongated editorial title */
@@ -338,8 +278,8 @@ html.projects-page .proj-content h3 {
   display: block;
   font-family: var(--song);
   font-weight: 500;
-  font-size: clamp(21px, 2.05vw, 26px);
-  line-height: 1.28;
+  font-size: clamp(23px, 2.25vw, 28px);
+  line-height: 1.3;
   letter-spacing: 0.06em;
   color: var(--ink);
   font-synthesis: none;
@@ -353,8 +293,8 @@ html.projects-page .proj-content h3 > span {
 
 html.projects-page .proj-content p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.62;
+  font-size: 14px;
+  line-height: 1.72;
   color: var(--muted);
   max-width: 36em;
 }
@@ -362,11 +302,11 @@ html.projects-page .proj-content p {
 /* Quiet top-right frosted arrow cue */
 html.projects-page .proj-arrow {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 20px;
+  right: 20px;
   z-index: 3;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -383,8 +323,8 @@ html.projects-page[data-mode="dark"] .proj-arrow {
 }
 
 html.projects-page .proj-arrow svg.out {
-  width: 14.5px;
-  height: 14.5px;
+  width: 15px;
+  height: 15px;
   color: var(--blue);
   stroke-width: 1.5;
   filter: drop-shadow(0 0 3px #2196f338);
@@ -405,7 +345,7 @@ html.projects-page .proj-strip:focus-visible .proj-arrow svg.out {
 /* Clean closing footer mirroring index.html */
 html.projects-page .proj-footer {
   width: var(--col);
-  margin: clamp(72px, 10vh, 112px) auto 0;
+  margin: clamp(80px, 11vh, 120px) auto 0;
   padding: 26px 0 60px;
   border-top: 1px solid var(--line);
   display: flex;
@@ -443,79 +383,32 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
   transform: translateX(3px);
 }
 
-/* Mobile top redesign — clean edge-aligned header + single-row rounded chips */
-@media (max-width: 760px) {
-  html.projects-page #list {
-    margin-top: 22px;
-  }
-
-  html.projects-page .proj-head-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-    padding-bottom: 0;
-    border-bottom: none;
-    margin-bottom: 20px;
-  }
-
-  html.projects-page #portfolio .proj-head-bar h2 {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    font-size: 25px;
-    padding: 0;
-    margin: 0;
-  }
-
-  html.projects-page .proj-head-bar h2 small {
-    font-size: 10.5px;
-    opacity: 0.56;
-  }
-
-  html.projects-page .proj-head-bar .filters {
-    border-bottom: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-    padding: 0;
-  }
-
-  html.projects-page .proj-head-bar .filters::-webkit-scrollbar {
-    display: none;
-  }
-
-  html.projects-page .proj-head-bar .filters button {
-    padding: 6px 8px;
-    border-radius: 9px;
-    font-size: 12.5px;
-    margin-bottom: 0;
-    flex: none;
-  }
-
-  html.projects-page .proj-head-bar .filters sup {
-    font-size: 9.5px;
-    margin-left: 2px;
-  }
-}
-
-/* Mobile uniform compact cards with wider frosted haze cover */
+/* Mobile responsive — native writing.html header + roomy uniform cards */
 @media (max-width: 700px) {
+  html.projects-page #portfolio section#list {
+    margin-top: 38px;
+    margin-bottom: 0;
+  }
+
+  html.projects-page #portfolio section#list > h2 {
+    margin-bottom: 22px;
+  }
+
+  html.projects-page #portfolio section#list > .filters {
+    margin-bottom: 30px;
+  }
+
   html.projects-page .proj-list {
-    gap: 12px;
+    gap: 20px;
   }
 
   html.projects-page .proj-strip {
-    min-height: 116px;
+    min-height: 142px;
     border-radius: 16px;
   }
 
   html.projects-page .proj-strip .proj-media {
-    width: 90%;
+    width: 88%;
     -webkit-mask-image: linear-gradient(
       90deg,
       transparent 0%,
@@ -568,34 +461,34 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
 
   html.projects-page .proj-content {
     max-width: 60%;
-    padding: 18px 0 18px 18px;
-    gap: 6px;
+    padding: 24px 0 24px 22px;
+    gap: 8px;
   }
 
   html.projects-page .proj-content h3 {
-    font-size: 19px;
-    line-height: 1.28;
+    font-size: 20.5px;
+    line-height: 1.3;
   }
 
   html.projects-page .proj-content p {
-    font-size: 12.5px;
-    line-height: 1.56;
+    font-size: 13px;
+    line-height: 1.62;
   }
 
   html.projects-page .proj-arrow {
-    top: 12px;
-    right: 12px;
-    width: 28px;
-    height: 28px;
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
   }
 
   html.projects-page .proj-arrow svg.out {
-    width: 13px;
-    height: 13px;
+    width: 13.5px;
+    height: 13.5px;
   }
 
   html.projects-page .proj-footer {
-    margin-top: 64px;
+    margin-top: 72px;
     padding: 22px 0 48px;
     gap: 18px;
   }
@@ -606,8 +499,7 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
   html.projects-page .proj-strip::after,
   html.projects-page .proj-strip .proj-media img,
   html.projects-page .proj-arrow,
-  html.projects-page .proj-arrow svg.out,
-  html.projects-page .proj-head-bar .filters button {
+  html.projects-page .proj-arrow svg.out {
     transition: none;
   }
 }
