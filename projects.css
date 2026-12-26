@@ -20,19 +20,9 @@ html.projects-page nav a[aria-current="page"] {
   font-weight: 500;
 }
 
-/* Native writing.html h2 / .filters styling with generous breathing room */
+/* Native writing.html vertical offset, h2, and .filters styling */
 html.projects-page #portfolio section#list {
-  margin-top: clamp(54px, 7.5vh, 84px);
-  margin-bottom: 0;
   flex: 1;
-}
-
-html.projects-page #portfolio section#list > h2 {
-  margin-bottom: 28px;
-}
-
-html.projects-page #portfolio section#list > .filters {
-  margin-bottom: clamp(36px, 5vh, 52px);
 }
 
 /* Spacious uniform-height single-column strip stack */
@@ -385,19 +375,6 @@ html.projects-page .proj-footer .proj-foot-blog:hover svg.arrow {
 
 /* Mobile responsive — native writing.html header + roomy uniform cards */
 @media (max-width: 700px) {
-  html.projects-page #portfolio section#list {
-    margin-top: 38px;
-    margin-bottom: 0;
-  }
-
-  html.projects-page #portfolio section#list > h2 {
-    margin-bottom: 22px;
-  }
-
-  html.projects-page #portfolio section#list > .filters {
-    margin-bottom: 30px;
-  }
-
   html.projects-page .proj-list {
     gap: 20px;
   }
