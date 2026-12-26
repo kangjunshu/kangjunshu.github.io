@@ -406,7 +406,10 @@ addEventListener('wheel',e=>{
   if(pause<150){take(e);return}
   landingTail=false
  }
- // Never renew the tail with each inertial event. Reading can resume on arrival.
+ // The opening and the portfolio both sit at scrollY=0. During the opening,
+ // wait for a quiet gap between gestures, including the last momentum pixels.
+ if(scene<2&&pause<200){take(e);return}
+ // Once reading, let the next downward gesture scroll immediately.
  if(turning){take(e);wheelTail=now+145;return}
  if(now<wheelTail&&!(e.deltaY>0&&scrollY>=main.offsetTop-1&&scrollY<runway()-3)){take(e);return}
  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
