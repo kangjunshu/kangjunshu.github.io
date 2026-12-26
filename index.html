@@ -4,8 +4,12 @@ html.home{scroll-snap-type:none!important}
  opacity:var(--nav-glass,0);
  background:linear-gradient(to bottom,color-mix(in srgb,var(--paper) 21%,transparent),color-mix(in srgb,var(--paper) 3%,transparent) 80%,transparent);
  transition:opacity .16s ease-out;
- will-change:opacity;
+ -webkit-backdrop-filter:blur(16px) saturate(115%);
+ backdrop-filter:blur(16px) saturate(115%);
+ -webkit-mask-image:linear-gradient(#000 0%,#000 64%,transparent 100%);
+ mask-image:linear-gradient(#000 0%,#000 64%,transparent 100%);
 }
+.home .nav-blur i{display:none}
 @media(prefers-reduced-motion:reduce){.home .nav-blur{transition:none}}
 .home #opening{position:fixed;inset:0;height:100svh;margin:0;overflow:hidden}
 .home #second{display:none}
