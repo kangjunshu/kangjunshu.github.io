@@ -510,7 +510,7 @@ const tonesForEntry = (() => {
   let start = -1;
   let finished = false;
   const original = blue.map(color => '#' + color.toString(16).padStart(6, '0'));
-  return (quiet) => {
+  return (quiet, mobile) => {
     if (finished || quiet) return original;
     const now = performance.now();
     if (start < 0) start = now;
@@ -520,10 +520,13 @@ const tonesForEntry = (() => {
       return original;
     }
     const mix = weight * (1 - progress * progress * (3 - 2 * progress));
+    // Ease only the violet entry tints toward the resting blue on narrow screens.
+    const soften = mobile && (pick === 2 || pick === 3);
     return blue.map((base, i) => '#' + [16, 8, 0].map(shift => {
       const a = (base >> shift) & 255;
       const b = (swatches[pick][i] >> shift) & 255;
-      return Math.round(a + (b - a) * mix).toString(16).padStart(2, '0');
+      const tint = soften ? mix * (i % 4 === 0 ? .85 : .91) : mix;
+      return Math.round(a + (b - a) * tint).toString(16).padStart(2, '0');
     }).join(''));
   };
 })();
@@ -559,14 +562,14 @@ function current({ctx:c,w,h},t,hero=false){
  const crest=X=>h*(mobile?.32:.43)+u*(.12*Math.sin(t*.49+X/w*2.1)-.54*(X/w-.4))+py
  let ax,ay
  if(hero){
-  const silkTones=tonesForEntry(reduce.matches)
+  const silkTones=tonesForEntry(reduce.matches, mobile)
   const tone=night?4:0
   // A wide wash across the top, with the brightest part clear of the name.
   ay=h*(.155+.04*Math.cos(.7*t))+py
   ax=w*((mobile?.755:.77)+.1*Math.sin(.52*t))+px
   // Carry the mobile wash to the top left, tapering diagonally below the header.
   const sky=silkTones[tone]+(night?'99':'ab')
-  if(mobile)glow(w*.27,ay*.40,w*1.18,u*.65,.63,sky,.48)
+  if(mobile)glow(w*.29,ay*.40,w*1.22,u*.65,.60,sky,.46)
   else glow(w*.41,ay+u*.025,w*.88,u*.52,.455,sky,.05)
   glow(ax,ay,w*(mobile?.86:.83),u*(mobile?.92:.59),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
@@ -773,7 +776,7 @@ function arrivalLight(ms){
  const mobile=innerWidth<700
  const sweep=.89-(mobile?.46:.53)*t
  const slope=mobile?.24:.42
- const silkTones=tonesForEntry(reduce.matches)
+ const silkTones=tonesForEntry(reduce.matches, mobile)
  const palette=night?silkTones.slice(5,8):silkTones.slice(1,4)
  c.clearRect(0,0,256,160)
  const colors=palette.map(hex=>{
