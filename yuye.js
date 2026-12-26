@@ -191,6 +191,7 @@ function finishIntro(){
  history.scrollRestoration='auto'
  pending=true
 }
+const navGlass=$('.nav-blur')
 const planes=all('.plane'),titles=planes.map(e=>e.querySelector('h1'))
 titles.forEach(h=>{const str=h.textContent;h.setAttribute('aria-label',str);h.replaceChildren(...[...str].map(c=>{let s=document.createElement('span');s.textContent=c;return s}))})
 const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
@@ -291,7 +292,9 @@ function sync(){
  p=scene<2?scene:2+Math.max(0,scrollY)/h
  const r=gate.getBoundingClientRect(),locked=parked()
  root.classList.toggle('free',scene===2)
- main.classList.toggle('scrolled',scene===2&&scrollY>0)
+ // Ramp the existing glass without switching header backgrounds.
+ const glass=scene===2?ease((scrollY-16)/96):0
+ navGlass.style.setProperty('--nav-glass',glass.toFixed(4))
  if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
  advance.href=p<.55?'#second':'#portfolio'
  const arrival=ease((p-1.08)/.86)
@@ -328,8 +331,16 @@ let pending=false
 addEventListener('scroll',()=>{if(scene<2&&scrollY)scrollTo({top:0,behavior:'instant'});pending=true},{passive:true})
 let resizePending=false
 addEventListener('resize',()=>{resizePending=true})
-addEventListener('pointermove',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=Math.min(1,impulse+.13)},{passive:true})
-addEventListener('pointerdown',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=1},{passive:true})
+// Native scrolling may cancel pointermove. Track the finger independently
+// from the spring that steers the light and desktop pointer.
+let finger=null,touchActive=false
+function trackFinger(e){
+ finger=e.touches.length===1?e.touches[0]:null
+ touchActive=!!finger
+ if(finger&&p<3.2&&!reduce.matches){impulse=1;dirty=true}
+}
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;finger=null;touchActive=false;tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=Math.min(1,impulse+.13)},{passive:true})
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;finger=null;touchActive=false;tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=1},{passive:true})
 addEventListener('pagehide',()=>{clearTimeout(navTimer);leaving=true})
 addEventListener('pageshow',e=>{
  if(e.persisted&&scene<2)finishIntro()
@@ -432,12 +443,14 @@ addEventListener('wheel',e=>{
  if(target){take(e);wheelTail=now+145;beginTurn(target)}
 },{passive:false})
 addEventListener('touchstart',e=>{
+ trackFinger(e)
  contact=null;landingTail=false
  if(e.touches.length!==1||bypass(e))return
  const {clientX:x,clientY:y}=e.touches[0]
  contact={x,y,used:!!turning,atEnd:scrollY>=runway()-3}
 },{passive:true})
 addEventListener('touchmove',e=>{
+ trackFinger(e)
  if(!contact||e.touches.length!==1)return
  if(contact.used||turning){take(e);return}
  const dx=contact.x-e.touches[0].clientX,dy=contact.y-e.touches[0].clientY
@@ -452,6 +465,7 @@ addEventListener('touchmove',e=>{
  }else if(target&&e.cancelable){take(e);contact.used=true;beginTurn(target)}
 },{passive:false})
 for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{
+ touchActive=false
  if(contact?.atEnd)hint(0)
  contact=null
 },{passive:true})
@@ -515,7 +529,17 @@ const tonesForEntry = (() => {
 })();
 function current({ctx:c,w,h},t,hero=false){
  const night=dark(),mobile=w<700,u=Math.min(w,h),q=ease(p),v=1-q
- const mx=w*x,my=h*y,r=mobile?106:171,px=(x-.5)*u*.07,py=(y-.5)*u*.05
+ let mx=w*x,my=h*y
+ if(finger){
+  const rect=zones[hero?1:0].el.getBoundingClientRect()
+  mx=finger.clientX-rect.left;my=finger.clientY-rect.top
+  if(!hero&&arrivalStart!==null){
+   const scale=ringScale(performance.now())
+   mx=mx/scale+w*(mobile?.67:.71)*(1-1/scale)
+   my=my/scale+h*(mobile?.285:.42)*(1-1/scale)
+  }
+ }
+ const r=mobile?106:171,px=(x-.5)*u*.07,py=(y-.5)*u*.05
  const cx=w*(mobile?.67:.71)+px+Math.sin(t*.37)*u*.032
  const cy=h*(mobile?.285:.42)+py+Math.cos(t*.45)*u*.037
  const rad=u*((mobile?.32:.33)+.014*Math.sin(t*.95))
@@ -679,6 +703,10 @@ let last=0,rain=0
 let arrivalStart=null,ringFrame=null
 // Scale the finished ring inside a viewport-sized surface. A transformed
 // full-screen canvas can otherwise exceed the compositor's tile budget.
+function ringScale(ms){
+ const k=arrivalStart===null?0:(ms-arrivalStart)/1340
+ return 1+1.55*ease((k-.04)/.62)**2
+}
 function paintRing(ms,redraw){
  const zone=zones[0],{el,ctx}=zone
  if(!el.width||!el.height)return
@@ -693,8 +721,7 @@ function paintRing(ms,redraw){
   current({...zone,ctx:buffer},phase)
   zone.paintAt=ms
  }
- const k=arrivalStart===null?0:(ms-arrivalStart)/1340
- const scale=1+1.55*ease((k-.04)/.62)**2
+ const scale=ringScale(ms)
  const mobile=innerWidth<700
  const w=el.width/scale,h=el.height/scale
  ctx.save()
@@ -780,7 +807,8 @@ function tick(ms){
  const dt=Math.min(.055,(ms-last)/1000);last=ms
  if(!quiet){
   vx+=(75*(tx-x)-15*vx)*dt;vy+=(75*(ty-y)-15*vy)*dt;x+=vx*dt;y+=vy*dt
-  impulse*=Math.exp(-dt*3);phase+=dt
+  impulse=touchActive?1:impulse*Math.exp(-dt*3);phase+=dt
+  if(impulse<.01)finger=null
  }
  // During the dissolve, alternate the two live backgrounds. Keep
  // text, compositing and scroll position on the display clock.
