@@ -273,7 +273,8 @@ function sync(){
  const h=zones[0].h
  p=scrollY/h
  const Y=main.offsetTop, r=gate.getBoundingClientRect(),locked=parked()
- root.classList.toggle('free',scrollY>=Y-1)
+ // Keep the compensating transform through the last pixel of travel.
+ root.classList.toggle('free',scrollY>=Y)
  const heroH=$('#hero')?.offsetHeight||0
  main.classList.toggle('scrolled',scrollY>Y+Math.max(260,heroH*.65))
  if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
@@ -328,6 +329,7 @@ addEventListener('pageshow',e=>{
 // One vertical gesture commits a whole scene. Leave the long reading sections native.
 let turning=null,contact=null,wheelTail=0,wheelSum=0,wheelAt=0,awayAt=-Infinity,resetTimer
 // Third-screen boundary: a gesture that started below the header ends here.
+let confirmUntil=0,confirmBurst=false,landingTail=false
 let lastWheel=-Infinity,reverseSum=0,reverseReady=false,guardUntil=0
 function holdTop(){
  guardUntil=performance.now()+360
@@ -336,6 +338,7 @@ function holdTop(){
 }
 addEventListener('scroll',()=>{
  if(turning||inside||restoring||leaving||dlg.open)return
+ if(scrollY>main.offsetTop+2)confirmUntil=0
  if(contact?.reading||performance.now()<guardUntil){
   if(scrollY<main.offsetTop-1)holdTop()
   else if(scrollY>main.offsetTop+2)guardUntil=performance.now()+260
@@ -352,6 +355,7 @@ const threshold=()=>Math.min(104,Math.max(64,innerHeight*.10))
 const runway=()=>gate.offsetTop-innerHeight-(parked()?0:zones[2].h)
 function beginTurn(target){
  if(turning||inside||dlg.open||leaving)return
+ confirmUntil=0;landingTail=false
  guardUntil=0;reverseReady=false
  hint(0);wheelSum=0
  const blog=target===gate
@@ -370,7 +374,14 @@ function beginTurn(target){
   const u=blog?ease(t)*.76+.24*t:ease(t)
   scrollTo(0,from+(at-from)*u)
   pending=true
-  if(t===1)cancelTurn()
+  if(t===1){
+   if(target===main){
+    // Release native snapping only after the reading state owns the viewport.
+    root.classList.add('free')
+    landingTail=performance.now()-lastWheel<150
+   }
+   cancelTurn()
+  }
  }
  trip.move=move
 }
@@ -394,17 +405,28 @@ function take(e){
 addEventListener('wheel',e=>{
  if(e.ctrlKey||bypass(e)||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
  const now=performance.now()
- const idle=now-lastWheel>245
+ const pause=now-lastWheel, idle=pause>300
  lastWheel=now
- if(e.deltaY>0)reverseReady=false
+ if(e.deltaY>0){reverseReady=false;confirmUntil=0}
+ // The tail of the swipe that opened the portfolio must not scroll its text.
+ if(landingTail){
+  if(pause<150){take(e);return}
+  landingTail=false
+ }
  // Never renew the tail with each inertial event. Reading can resume on arrival.
  if(turning){take(e);wheelTail=now+145;return}
  if(now<wheelTail&&!(e.deltaY>0&&scrollY>=main.offsetTop-1&&scrollY<runway()-3)){take(e);return}
  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
  const gap=scrollY-main.offsetTop
  if(delta<0&&gap>=-2){
-  if(idle){reverseReady=gap<=2&&now>=guardUntil;reverseSum=0}
+  // Two separate upward bursts at rest. No single high-delta event can exit.
+  if(idle){
+   reverseReady=gap<=2&&now>=guardUntil
+   confirmBurst=reverseReady&&now<confirmUntil
+   reverseSum=0
+  }
   if(gap>2){
+   confirmUntil=0
    reverseReady=false
    if(-delta>=gap){take(e);scrollTo(0,main.offsetTop);holdTop()}
    else guardUntil=now+260
@@ -413,7 +435,8 @@ addEventListener('wheel',e=>{
   take(e)
   if(!reverseReady)return
   reverseSum-=delta
-  if(reverseSum<96)return
+  if(reverseSum<38)return
+  if(!confirmBurst){confirmUntil=now+1600;reverseReady=false;return}
   reverseReady=false;guardUntil=0
  }
  const target=destination(Math.sign(delta))
@@ -429,7 +452,7 @@ addEventListener('wheel',e=>{
  if(target){take(e);wheelTail=now+145;beginTurn(target)}
 },{passive:false})
 addEventListener('touchstart',e=>{
- contact=null
+ contact=null;confirmUntil=0;landingTail=false
  if(e.touches.length!==1||bypass(e))return
  const {clientX:x,clientY:y}=e.touches[0]
  const gap=scrollY-main.offsetTop
