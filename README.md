@@ -16,7 +16,7 @@
 
 | 范围 | 文件 | 说明 |
 | --- | --- | --- |
-| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`projects.css`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `coast37`；`projects.html` 独立挂 `projects.css?v=proj4`（同行刊头 + 下划线分类栏，去掉卡片序号与分类标签，双层渐进光学模糊过渡，保留 `16px` 圆角、左侧中长宋与页脚；不改首页，回退提交 `11e198e` / `08bfa95`）；其余延续 `coast37` 小传/工具/二级页定稿 |
+| 个人站与二级页 | `index.html`、`selected.html`、`projects.html`、`projects.css`、`writing.html`、`yuye.css`、`yuye.js` | 四页共用 `coast37`；`projects.html` 独立挂 `projects.css?v=proj5`（去除底线改独立圆角分类块，全分类统一紧凑高度 `132px`/`116px`，封面左移并加强朦胧毛玻璃过渡，优化手机顶部排版，保留 `16px` 圆角、左侧中长宋与页脚；不改首页，回退提交 `92c33b1` / `11e198e` / `08bfa95`）；其余延续 `coast37` 小传/工具/二级页定稿 |
 | 媒体与校徽 | `beiyi.webp`、`sangao.webp`、`shizhong.webp`、`yixiao.webp`、`media/film-01~06.webp` | 4 枚透明底圆形校徽 + 6 张 1280px 16:9 短片封面（43–139 KB，均 <1 MB） |
 | 博客列表与栏目 | `blog/`、`categories/`、`tags/`、`wiki/`、`archives/` | 沿用 Stellar 主题规范；右栏 `海边来信` 无外链，左侧 `欢迎` 已精简 |
 | 博客共用脚本样式 | `dial.js`、`extras.css` | 博客首页样式 `2512g`，其余 `2512f`；电台、五栏指示器、右栏 `索引` 单层高度动画与三段 `海边来信` |
