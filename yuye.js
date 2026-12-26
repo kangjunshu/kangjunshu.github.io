@@ -178,6 +178,18 @@ for(const panel of all('.files')){
 }
 
 const main=$('main'),opening=$('#opening'),advance=$('#advance'),gate=$('#gate'),dest=$('#enter').href
+// The opening owns a virtual timeline, never two real viewports of history.
+let scene=root.classList.contains('intro-running')?0:2
+main.inert=scene<2
+function finishIntro(){
+ scene=2
+ root.classList.add('free')
+ root.classList.remove('intro-running')
+ main.inert=false
+ opening.inert=true
+ history.scrollRestoration='auto'
+ pending=true
+}
 const planes=all('.plane'),titles=planes.map(e=>e.querySelector('h1'))
 titles.forEach(h=>{const str=h.textContent;h.setAttribute('aria-label',str);h.replaceChildren(...[...str].map(c=>{let s=document.createElement('span');s.textContent=c;return s}))})
 const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
@@ -246,7 +258,7 @@ function handover(){
  if(history.state?.readingY)frame.contentWindow.scrollTo(0,history.state.readingY)
 }
 function undo(){
- inside=false;park(true);main.inert=false;opening.inert=false
+ inside=false;park(true);main.inert=false;opening.inert=true
  frame.inert=true;frame.tabIndex=-1;frame.classList.remove('live')
  document.title=homeTitle
 }
@@ -271,10 +283,9 @@ function size(){
 }
 function sync(){
  const h=zones[0].h
- p=scrollY/h
+ p=scene<2?scene:2+Math.max(0,scrollY)/h
  const Y=main.offsetTop, r=gate.getBoundingClientRect(),locked=parked()
- // Keep the compensating transform through the last pixel of travel.
- root.classList.toggle('free',scrollY>=Y)
+ root.classList.toggle('free',scene===2)
  const heroH=$('#hero')?.offsetHeight||0
  main.classList.toggle('scrolled',scrollY>Y+Math.max(260,heroH*.65))
  if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
@@ -282,7 +293,7 @@ function sync(){
  const arrival=ease((p-1.08)/.86)
  root.style.setProperty('--arrival',arrival)
  root.style.setProperty('--caption',ease((p-1.59)/.35))
- root.style.setProperty('--offset',Math.min(0,scrollY-Y)+'px')
+ root.style.setProperty('--offset','0px')
  opening.inert=p>=1.94
  main.style.pointerEvents=p<1.94?'none':''
  if(p<2.1){
@@ -310,12 +321,14 @@ function sync(){
  dirty=true
 }
 let pending=false
-addEventListener('scroll',()=>{pending=true},{passive:true})
+addEventListener('scroll',()=>{if(scene<2&&scrollY)scrollTo({top:0,behavior:'instant'});pending=true},{passive:true})
 addEventListener('resize',()=>{size()})
 addEventListener('pointermove',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=Math.min(1,impulse+.13)},{passive:true})
 addEventListener('pointerdown',e=>{tx=e.clientX/innerWidth;ty=e.clientY/innerHeight;impulse=1},{passive:true})
 addEventListener('pagehide',()=>{clearTimeout(navTimer);leaving=true})
 addEventListener('pageshow',e=>{
+ if(e.persisted&&scene<2)finishIntro()
+ if(scene<2&&scrollY)scrollTo({top:0,behavior:'instant'})
  sync()
  restoring=e.persisted||performance.getEntriesByType('navigation')[0]?.type==='back_forward'
  leaving=false
@@ -328,22 +341,7 @@ addEventListener('pageshow',e=>{
 })
 // One vertical gesture commits a whole scene. Leave the long reading sections native.
 let turning=null,contact=null,wheelTail=0,wheelSum=0,wheelAt=0,awayAt=-Infinity,resetTimer
-// Third-screen boundary: a gesture that started below the header ends here.
-let confirmUntil=0,confirmBurst=false,landingTail=false
-let lastWheel=-Infinity,reverseSum=0,reverseReady=false,guardUntil=0
-function holdTop(){
- guardUntil=performance.now()+360
- reverseReady=false
- if(scrollY<main.offsetTop)scrollTo(0,main.offsetTop)
-}
-addEventListener('scroll',()=>{
- if(turning||inside||restoring||leaving||dlg.open)return
- if(scrollY>main.offsetTop+2)confirmUntil=0
- if(contact?.reading||performance.now()<guardUntil){
-  if(scrollY<main.offsetTop-1)holdTop()
-  else if(scrollY>main.offsetTop+2)guardUntil=performance.now()+260
- }
-},{passive:true})
+let lastWheel=-Infinity,landingTail=false
 const entry=$('#enter')
 function hint(n){
  clearTimeout(resetTimer)
@@ -355,30 +353,28 @@ const threshold=()=>Math.min(104,Math.max(64,innerHeight*.10))
 const runway=()=>gate.offsetTop-innerHeight-(parked()?0:zones[2].h)
 function beginTurn(target){
  if(turning||inside||dlg.open||leaving)return
- confirmUntil=0;landingTail=false
- guardUntil=0;reverseReady=false
+ landingTail=false
  hint(0);wheelSum=0
  const blog=target===gate
  if(blog){park(false);prepare()}
- const from=scrollY
+ const from=blog?scrollY:scene
  const start=performance.now()
  const duration=reduce.matches?0:blog?1820:target===main?930:820
  const trip=turning={target}
- root.style.scrollSnapType='none'
+
  function move(now){
   if(turning!==trip)return
   if(leaving||dlg.open){cancelTurn();return}
   const t=duration?clamp((now-start)/duration):1
   // Give the final narrowing and glints time to read.
-  const at=blog?gate.offsetTop:target===main?main.offsetTop:target===$('#second')?zones[0].h:0
-  const u=blog?ease(t)*.76+.24*t:ease(t)
-  scrollTo(0,from+(at-from)*u)
+  const at=blog?gate.offsetTop:target===main?2:target===opening?0:1
+  if(blog)scrollTo(0,from+(at-from)*(ease(t)*.76+.24*t))
+  else scene=from+(at-from)*ease(t)
   pending=true
   if(t===1){
    if(target===main){
-    // Release native snapping only after the reading state owns the viewport.
-    root.classList.add('free')
     landingTail=performance.now()-lastWheel<150
+    finishIntro()
    }
    cancelTurn()
   }
@@ -386,15 +382,13 @@ function beginTurn(target){
  trip.move=move
 }
 function cancelTurn(){
- turning=null;root.style.scrollSnapType=''
+ turning=null
 }
 addEventListener('pagehide',cancelTurn)
 addEventListener('popstate',cancelTurn)
 function destination(dir){
- const y=scrollY,h=zones[0].h
- if(y<main.offsetTop-2)return dir>0?(y<h*.5?$('#second'):main):(y>1.5*h?$('#second'):opening)
- if(dir<0&&y<=main.offsetTop+2)return $('#second')
- if(dir>0&&y>=runway()-3)return gate
+ if(scene<2)return dir>0?(scene<.5?$('#second'):main):opening
+ if(dir>0&&scrollY>=runway()-3)return gate
 }
 function bypass(e){
  return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,details[open],.reel-stage.dragging')
@@ -405,9 +399,8 @@ function take(e){
 addEventListener('wheel',e=>{
  if(e.ctrlKey||bypass(e)||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
  const now=performance.now()
- const pause=now-lastWheel, idle=pause>300
+ const pause=now-lastWheel
  lastWheel=now
- if(e.deltaY>0){reverseReady=false;confirmUntil=0}
  // The tail of the swipe that opened the portfolio must not scroll its text.
  if(landingTail){
   if(pause<150){take(e);return}
@@ -417,28 +410,6 @@ addEventListener('wheel',e=>{
  if(turning){take(e);wheelTail=now+145;return}
  if(now<wheelTail&&!(e.deltaY>0&&scrollY>=main.offsetTop-1&&scrollY<runway()-3)){take(e);return}
  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
- const gap=scrollY-main.offsetTop
- if(delta<0&&gap>=-2){
-  // Two separate upward bursts at rest. No single high-delta event can exit.
-  if(idle){
-   reverseReady=gap<=2&&now>=guardUntil
-   confirmBurst=reverseReady&&now<confirmUntil
-   reverseSum=0
-  }
-  if(gap>2){
-   confirmUntil=0
-   reverseReady=false
-   if(-delta>=gap){take(e);scrollTo(0,main.offsetTop);holdTop()}
-   else guardUntil=now+260
-   return
-  }
-  take(e)
-  if(!reverseReady)return
-  reverseSum-=delta
-  if(reverseSum<38)return
-  if(!confirmBurst){confirmUntil=now+1600;reverseReady=false;return}
-  reverseReady=false;guardUntil=0
- }
  const target=destination(Math.sign(delta))
  if(target===gate){
   take(e)
@@ -452,27 +423,16 @@ addEventListener('wheel',e=>{
  if(target){take(e);wheelTail=now+145;beginTurn(target)}
 },{passive:false})
 addEventListener('touchstart',e=>{
- contact=null;confirmUntil=0;landingTail=false
+ contact=null;landingTail=false
  if(e.touches.length!==1||bypass(e))return
  const {clientX:x,clientY:y}=e.touches[0]
- const gap=scrollY-main.offsetTop
- contact={x,y,reading:gap>2,top:Math.abs(gap)<=2,used:!!turning,atEnd:scrollY>=runway()-3}
+ contact={x,y,used:!!turning,atEnd:scrollY>=runway()-3}
 },{passive:true})
 addEventListener('touchmove',e=>{
  if(!contact||e.touches.length!==1)return
  if(contact.used||turning){take(e);return}
  const dx=contact.x-e.touches[0].clientX,dy=contact.y-e.touches[0].clientY
  if(!dy||Math.abs(dx)>Math.abs(dy))return
- if(dy<0&&contact.reading){
-  guardUntil=performance.now()+420
-  if(scrollY<=main.offsetTop+2){take(e);holdTop()}
-  return
- }
- if(dy<0&&contact.top){
-  take(e)
-  if(-dy>=threshold()&&e.cancelable){contact.used=true;guardUntil=0;beginTurn($('#second'))}
-  return
- }
  const target=destination(Math.sign(dy))
  if(target===gate){
   if(!contact.atEnd)return
@@ -483,7 +443,6 @@ addEventListener('touchmove',e=>{
  }else if(target&&e.cancelable){take(e);contact.used=true;beginTurn(target)}
 },{passive:false})
 for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{
- if(contact?.reading)guardUntil=performance.now()+520
  if(contact?.atEnd)hint(0)
  contact=null
 },{passive:true})
