@@ -469,6 +469,31 @@ function halo(c,cx,cy,rx,ry,color,tilt=0){
  const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00')
  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
 }
+// One soft tint per visit. Keep the original blue as the mixing base.
+// Each row has four light stops followed by the matching four dark stops.
+const silkTones = (() => {
+  const blue = [0x96cfff, 0x438efe, 0x86baff, 0x80ebff, 0x265abc, 0x235deb, 0x3977ea, 0x29bce6];
+  const swatches = [
+    [0xa0d5ff, 0x509bfa, 0x8ac4ff, 0x86e4ff, 0x285dbc, 0x2668eb, 0x4181e9, 0x40b8ef],
+    [0x98d8fa, 0x369ff0, 0x81cdfb, 0x89ebf6, 0x2262b6, 0x1972df, 0x3287de, 0x27c3da],
+    [0xb4c9ff, 0x7287fa, 0xa2b1fc, 0x9ddaff, 0x394eb3, 0x485de4, 0x6375e7, 0x60b1ee],
+    [0xc2caff, 0x998dec, 0xb8b5f7, 0xb4d8ff, 0x4859b5, 0x6864da, 0x817ee1, 0x91aceb],
+    [0xa5cfff, 0x548af8, 0xadaffa, 0xc0cbff, 0x3255b9, 0x365ce4, 0x706be4, 0x87a6ee],
+  ];
+  let pick = Math.floor(Math.random() * swatches.length);
+  try {
+    const key = 'silkTone:' + location.pathname;
+    if (sessionStorage.getItem(key) === String(pick))
+      pick = (pick + 1 + Math.floor(Math.random() * (swatches.length - 1))) % swatches.length;
+    sessionStorage.setItem(key, String(pick));
+  } catch { /* Storage is optional. */ }
+  const weight = .55 + Math.random() * .32;
+  return blue.map((base, i) => '#' + [16, 8, 0].map(shift => {
+    const a = (base >> shift) & 255;
+    const b = (swatches[pick][i] >> shift) & 255;
+    return Math.round(a + (b - a) * weight).toString(16).padStart(2, '0');
+  }).join(''));
+})();
 function current({ctx:c,w,h},t,hero=false){
  const night=dark(),mobile=w<700,u=Math.min(w,h),q=ease(p),v=1-q
  const mx=w*x,my=h*y,r=mobile?106:171,px=(x-.5)*u*.07,py=(y-.5)*u*.05
@@ -481,13 +506,14 @@ function current({ctx:c,w,h},t,hero=false){
  const blue=night?'#226dfaab':'#639fffb0',cyan=night?'#29bce697':'#80ebffb0',iris=night?'#584de184':'#9597ff96'
  const crest=X=>h*(mobile?.32:.43)+u*(.12*Math.sin(t*.49+X/w*2.1)-.54*(X/w-.4))+py
  if(hero){
+  const tone=night?4:0
   // A wide wash across the top, with the brightest part clear of the name.
   const ay=h*(.155+.04*Math.cos(.7*t))+py
   const ax=w*(.745+.1*Math.sin(.52*t))+px
-  glow(w*.31,ay+u*.025,w*.94,u*(mobile?.8:.57),.53,night?'#265abc99':'#96cfffab',.05)
-  glow(ax,ay,w*.89,u*(mobile?.95:.63),.91,night?'#235debca':'#438efed1',-.08)
-  glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,night?'#3977eaad':'#86baffc8',-.13)
-  glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,cyan,-.07)
+  glow(w*.31,ay+u*.025,w*.94,u*(mobile?.8:.57),.53,silkTones[tone+0]+(night?'99':'ab'),.05)
+  glow(ax,ay,w*.89,u*(mobile?.95:.63),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
+  glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
+  glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
  }else{
   if(v>.001){
    glow(w*.64,crest(w*.64),w*.92,u*.57,v*.65,blue,-.3)
@@ -673,7 +699,7 @@ function arrivalLight(ms){
  const t=ease((k-.19)/.81)
  const alpha=ease((k-.19)/.26)*(1-ease((k-.48)/.52))
  const lens=.38+1.35*t
- const palette=night?['#235deb','#3977ea','#29bce6']:['#438efe','#86baff','#80ebff']
+ const palette=night?silkTones.slice(5,8):silkTones.slice(1,4)
  c.clearRect(0,0,256,160)
  const colors=palette.map(hex=>{
   const g=c.createLinearGradient(0,-1,0,1)

@@ -335,3 +335,8 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 .site-shell .dial .source-title{float:none;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
 .site-shell .dial button{position:static;white-space:nowrap}
 #rightbar-region .coastnote{background:var(--card,transparent);border:1px solid var(--block-border,color-mix(in srgb,var(--text-p1) 10%,transparent))}
+
+/* Carry Stellar's own canvas color to the top edge on wide screens. */
+@media (min-width:1181px){
+  html:has(> body:is([data-page-layout="post"],[data-page-type="index"])){background-color:var(--background)}
+}
