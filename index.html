@@ -1,16 +1,14 @@
 <!doctype html><html lang="zh-CN" class="home"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>裕野 · YUYE</title><link rel="icon" href="yuye.jpeg"><script>try{document.documentElement.dataset.mode=localStorage.yuyeMode||''}catch{}</script><script>try{if(new URLSearchParams(location.search).get('from')==='studio')document.documentElement.classList.add('from-studio')}catch{}</script><link rel="stylesheet" href="yuye.css?v=coast37"><link rel="preconnect" href="https://kangjunshu.github.io"><style>
 html.home{scroll-snap-type:none!important}
-.home .nav-blur{
+.home .nav-blur{opacity:1;background:none;transition:none}
+.home .nav-blur i{
  opacity:var(--nav-glass,0);
- background:linear-gradient(to bottom,color-mix(in srgb,var(--paper) 21%,transparent),color-mix(in srgb,var(--paper) 3%,transparent) 80%,transparent);
  transition:opacity .16s ease-out;
- -webkit-backdrop-filter:blur(16px) saturate(115%);
- backdrop-filter:blur(16px) saturate(115%);
- -webkit-mask-image:linear-gradient(#000 0%,#000 64%,transparent 100%);
- mask-image:linear-gradient(#000 0%,#000 64%,transparent 100%);
 }
-.home .nav-blur i{display:none}
-@media(prefers-reduced-motion:reduce){.home .nav-blur{transition:none}}
+.home .nav-blur i:first-child{
+ background:linear-gradient(color-mix(in srgb,var(--paper) 21%,transparent),color-mix(in srgb,var(--paper) 3%,transparent) 80%,transparent);
+}
+@media(prefers-reduced-motion:reduce){.home .nav-blur i{transition:none}}
 .home #opening{position:fixed;inset:0;height:100svh;margin:0;overflow:hidden}
 .home #second{display:none}
 .home #opening,.home #opening canvas,.home #hero canvas{dynamic-range-limit:standard}
