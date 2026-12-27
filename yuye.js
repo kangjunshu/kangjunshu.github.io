@@ -319,7 +319,7 @@ function size(){
 function sync(){
  const h=zones[0].h
  p=scene<2?scene:2+Math.max(0,scrollY)/h
- const inHandoff=!!introGPU&&scene>=1&&scene<2&&arrivalStart!==null
+ const inHandoff=scene>=1&&scene<2&&arrivalStart!==null
  const r=inHandoff?null:gate.getBoundingClientRect(),locked=parked()
  root.classList.toggle('free',scene===2)
  // Ramp the existing glass without switching header backgrounds.
@@ -330,12 +330,14 @@ function sync(){
  const arrival=ease((p-1.08)/.86)
  if(inHandoff){
   opening.style.setProperty('--arrival',arrival)
+  if(!introGPU)zones[1].el.style.setProperty('--arrival',arrival)
   const label=$('#hero>div')
   label.style.setProperty('--arrival',arrival)
   label.style.setProperty('--caption',ease((p-1.59)/.35))
  }else{
   if(opening.style.getPropertyValue('--arrival')){
    opening.style.removeProperty('--arrival')
+   zones[1].el.style.removeProperty('--arrival')
    const label=$('#hero>div')
    label.style.removeProperty('--arrival');label.style.removeProperty('--caption')
   }
@@ -437,7 +439,7 @@ function beginTurn(target){
   pending=true
   if(t===1){
    if(target===main){
-    landingTail=performance.now()-lastWheel<150
+    landingTail=performance.now()-lastWheel<230
     finishIntro()
    }
    cancelTurn()
@@ -467,7 +469,7 @@ addEventListener('wheel',e=>{
  lastWheel=now
  // The tail of the swipe that opened the portfolio must not scroll its text.
  if(landingTail){
-  if(pause<150){take(e);return}
+  if(pause<200){take(e);return}
   landingTail=false
  }
  // The opening and the portfolio both sit at scrollY=0. During the opening,
@@ -525,7 +527,7 @@ addEventListener('keydown',e=>{
 })
 for(let a of [$('.skip'),advance,$('#enter')])a.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
- if(a.id==='enter')return
+ if(a.id==='enter'){e.preventDefault();beginTurn(gate);return}
  e.preventDefault()
  const target=$(a.hash)
  beginTurn(target)
@@ -687,7 +689,7 @@ function makeIntroGPU(){
  const layer=gl.createFramebuffer(),paint=gl.createRenderbuffer()
  let W,H,inkStart,compact
  // Keep the outgoing image on the GPU. No canvas readback or CSS zoom.
- let ringWidth,ringHeight,ringNight,ringTarget,ringTexture,rw,rh,landing=false,renderRing=false
+ let ringGrid,ringWidth,ringHeight,ringNight,ringTarget,ringTexture,rw,rh,landing=false,renderRing=false
  function target(width,height){
   if(!ringTarget){
    ringTarget=gl.createFramebuffer()
@@ -737,7 +739,12 @@ function makeIntroGPU(){
  }
  function flush(){
   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW,0,used)
-  if(renderRing){gl.drawArrays(gl.TRIANGLES,0,used/9);return}
+  if(renderRing){
+   // Cache only light in the reduced texture. Keep the grid as vertices.
+   gl.drawArrays(gl.TRIANGLES,0,inkStart)
+   ringGrid=data.slice(inkStart*9,used)
+   return
+  }
   if(compact)gl.drawArrays(gl.TRIANGLES,0,used/9)
   else{
    gl.drawArrays(gl.TRIANGLES,0,inkStart)
@@ -771,7 +778,7 @@ function makeIntroGPU(){
    for(let i=0;i<=64;i++){
     const f=i/64,z=(f-center)/lens
     const bend=Math.sin(4*z+3.6*t+j*.48)+.31*Math.sin(8*z-3*t+j*.55)
-    const y=.07+(night?.83:.64)*t+slope*(f-center)+.075*bend+.055*z*z-.018*j
+    const y=.07+(night?.83:.74)*t+slope*(f-center)+.075*bend+.055*z*z-.018*j
     const alpha=opacity*[.34,.32,.55][j]*Math.exp(-z*z*1.75)/255
     if(i)for(let n=1;n<stops.length;n++){
      const top=width*(2*stops[n-1]-1),bottom=width*(2*stops[n]-1)
@@ -797,12 +804,12 @@ function makeIntroGPU(){
    if(!ringTarget||ringWidth!==w||ringHeight!==h||ringNight!==dark()){
     ringWidth=w;ringHeight=h;ringNight=dark()
     renderRing=true
-    current(zones[0],phase,false,introGPU)
+    current(zones[0],phase,false,introGPU,0)
     renderRing=false
    }
   }else if(ringTarget){
    gl.deleteFramebuffer(ringTarget);gl.deleteTexture(ringTexture)
-   ringTarget=ringTexture=null;rw=rh=0
+   ringGrid=ringTarget=ringTexture=null;rw=rh=0
   }
   if(remaining===1){
    start(zone.el,w,h,paper,glyphAtlas(w<700,dark()))
@@ -823,6 +830,22 @@ function makeIntroGPU(){
    quad(0,0,w,0,0,h,left,left+span,1-top,1-top-span)
    drawOverlay()
    gl.bindTexture(gl.TEXTURE_2D,glyphs)
+   // Rasterize the atlas at display resolution after zoom, before touch.
+   const zoom=1/span
+   data.set(ringGrid)
+   used=ringGrid.length
+   for(let i=0;i<used;i+=9){
+    data[i]=(data[i]-left*w)*zoom
+    data[i+1]=(data[i+1]-top*h)*zoom
+    data[i+6]*=remaining*remaining
+   }
+   drawOverlay()
+   // Only the ring is magnified. Draw the live response in viewport space
+   // as the underlying hero takes over, without rebuilding the ring.
+   if(impulse>.01){
+    current(zone,phase,true,introGPU,impulse,remaining)
+    drawOverlay()
+   }
   }
   if(canvas.parentNode!==zone.el.parentNode){
    canvas.style.height='100svh';canvas.style.zIndex='-1'
@@ -838,12 +861,12 @@ function makeIntroGPU(){
 function releaseIntro(){
  if(introGPU){introGPU.dispose();introGPU=null}
 }
-function current({ctx:output,w,h},t,hero=false,gpu=null){
+function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay=0){
  let c=output
  // Only the soft wash is sampled more sparsely. Keep type and interactive
  // glyphs on the original pixel grid, including during the handoff.
- if(webkitIntro&&!hero&&!gpu){
-  const scale=Math.min(.55,576/Math.max(w,h))
+ if(!gpu&&!hero&&(webkitIntro||(w>=1280&&arrivalStart!==null))){
+  const scale=webkitIntro?Math.min(.55,576/Math.max(w,h)):960/Math.max(w,h)
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
   if(!washLayer)washLayer=document.createElement('canvas').getContext('2d',openingContext)
   c=washLayer
@@ -853,7 +876,7 @@ function current({ctx:output,w,h},t,hero=false,gpu=null){
  }
  const night=dark(),mobile=w<700,u=Math.min(w,h),q=ease(p),v=1-q
  let mx=w*x,my=h*y
- if(finger){
+ if(response&&finger){
   const rect=zones[hero?1:0].el.getBoundingClientRect()
   mx=finger.clientX-rect.left;my=finger.clientY-rect.top
   if(!hero&&arrivalStart!==null){
@@ -870,7 +893,7 @@ function current({ctx:output,w,h},t,hero=false,gpu=null){
   paintMode=night;paper=getComputedStyle(root).getPropertyValue('--paper').trim()
  }
  const atlas=glyphAtlas(mobile,night)
- if(gpu)gpu.start(output.canvas,w,h,paper,atlas)
+ if(gpu){if(!overlay)gpu.start(output.canvas,w,h,paper,atlas)}
  else{
   c.save()
   c.resetTransform()
@@ -883,7 +906,8 @@ function current({ctx:output,w,h},t,hero=false,gpu=null){
  const blue=night?'#226dfaab':'#639fffb0',cyan=night?'#29bce697':'#80ebffb0',iris=night?'#584de184':'#9597ff96'
  const crest=X=>h*(mobile?.32:.43)+u*(.12*Math.sin(t*.49+X/w*2.1)-.54*(X/w-.4))+py
  let ax,ay
- if(hero){
+ const skyPass=hero&&!overlay
+ if(skyPass){
   const tone=night?4:0
   // A wide wash across the top, with the brightest part clear of the name.
   ay=h*(.155+.04*Math.cos(.7*t))+py
@@ -911,7 +935,7 @@ function current({ctx:output,w,h},t,hero=false,gpu=null){
    c.fillRect(-1,-1,2,2)
    c.restore()
   }
- }else{
+ }else if(!hero){
   if(v>.001){
    glow(w*.64,crest(w*.64),w*.92,u*.57,v*.65,blue,-.3)
    glow(w*.38,crest(w*.38)+.02*u,w*.63,u*.31,v*.54,cyan,-.4)
@@ -962,23 +986,31 @@ function current({ctx:output,w,h},t,hero=false,gpu=null){
  }
  const step=mobile?13:15,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18)
  if(gpu)gpu.ink(night?'#b2e7ff':'#185aa9',1,1)
- for(let i=-1;i<w/step+1;i++){
+ const first=overlay?Math.max(-1,Math.floor((mx-r)/step)-1):-1
+ const limit=overlay?Math.min(w/step+1,(mx+r)/step+1):w/step+1
+ for(let i=first;i<limit;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
   // Use the moving wash as the centre of the ambient glyph field.
   // Keep the touch response outside this fade so the quieter edge stays interactive.
-  const hx=hero?((X-ax)/(w*(mobile?.51:.49)))**2:0
-  const hy=hero?ay-u*.055*Math.sin(t*.56+f*3):0
-  const side=hero?ease((f-(mobile?.015:.055))/.46):1
+  const hx=skyPass?((X-ax)/(w*(mobile?.51:.49)))**2:0
+  const hy=skyPass?ay-u*.055*Math.sin(t*.56+f*3):0
+  const side=skyPass?ease((f-(mobile?.015:.055))/.46):1
   let shift=hero?0:v*.15*(base-crest(0))+q*row*Math.sin(t*.5+f*3)
   // Cull only fully offscreen glyphs, allowing for pointer displacement.
-  const pad=impulse>.01?36:9
+  const pad=response>.01?36:9
+  // Skip columns where even peak glyph opacity is below the cutoff.
+  const local=response>.01&&Math.abs(X-mx)<r
+  if(skyPass&&!local&&side*Math.exp(-hx)*.415<.046)continue
   const from=Math.max(-Math.ceil(u*.16/row),Math.ceil((-pad-shift)/row))
   const to=Math.min(h/row+Math.ceil(u*.16/row),(h+pad-shift)/row)
-  for(let j=from;j<to;j++){
-   const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=impulse>.01?Math.sqrt(dx*dx+dy*dy):r
-   const near=impulse>.01?clamp(1-dist/r)**2*impulse:0
+  const startRow=overlay?Math.max(from,Math.floor((my-r)/row)):from
+  const endRow=overlay?Math.min(to,(my+r)/row):skyPass?Math.min(to,Math.max(hy+u*.36,local?my+r:0)/row):to
+  for(let j=startRow;j<endRow;j++){
+   const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=response>.01?Math.sqrt(dx*dx+dy*dy):r
+   const near=response>.01?clamp(1-dist/r)**2*response:0
    let fade
-   if(hero)fade=side*ease((Y/u+.035)/.14)*Math.exp(-(hx+((Y-hy)/(u*.235))**2))
+   if(overlay)fade=0
+   else if(hero)fade=side*ease((Y/u+.035)/.14)*Math.exp(-(hx+((Y-hy)/(u*.235))**2))
    else{
     const dx=X-cx,dy=Y-cy
     fade=(v?v*Math.exp(-(((Y-base)/(u*.18))**2)):0)+(q?q*Math.exp(-(((Math.sqrt(dx*dx+dy*dy)-rad)/(u*.11))**2)):0)
@@ -988,13 +1020,14 @@ function current({ctx:output,w,h},t,hero=false,gpu=null){
    const strength=(fade*(.32+.095*Math.sin(seed+t*1.5))+near*.93)*(1-.92*(1-ease((f-.2)/.44))*ease((Y/h-.36)/.11)*(1-ease((Y/h-.58)/.13)))
    if(strength<.046)continue
    const push=near*27/(dist+1)
-   const alpha=Math.min(.95,strength)
+   const alpha=Math.min(.95,strength)*(overlay||1)
    const symbol=letters[Math.abs(seed+Math.floor(t*(near>.22?10:.42)+f*3))%letters.length]
    if(gpu){gpu.glyph(atlas.chars.indexOf(symbol),X+dx*push,Y+dy*push,alpha);continue}
    c.globalAlpha=alpha
    c.drawImage(atlas.tile,32*atlas.chars.indexOf(symbol),0,32,32,X+dx*push-8,Y+dy*push-8,16,16)
   }
  }
+ if(overlay)return
  if(gpu)gpu.flush()
  else c.globalAlpha=1
 }
@@ -1127,9 +1160,9 @@ function paintRing(ms,redraw){
 }
 function arrivalProgress(ms){
  const elapsed=ms-arrivalStart
- // Preserve the crest timing, then extend the night sweep past the fold.
- return dark() && elapsed>643.2
-  ? .48+.52*clamp((elapsed-643.2)/1150)
+ // Both themes preserve the crest timing and fade gradually below it.
+ return elapsed>643.2
+  ? .48+.52*clamp((elapsed-643.2)/(dark()?1150:1020))
   : elapsed/1340
 }
 function arrivalLight(ms){
@@ -1164,7 +1197,7 @@ function arrivalLight(ms){
   for(let i=0;i<256;i++){
    const f=i/256,z=(f-sweep)/lens
    const bend=Math.sin(4*z+3.6*t+j*.48)+.31*Math.sin(8*z-3*t+j*.55)
-   const edge=.07+(night?.83:.64)*t+slope*(f-sweep)+.075*bend+.055*z*z-.018*j
+   const edge=.07+(night?.83:.74)*t+slope*(f-sweep)+.075*bend+.055*z*z-.018*j
    const width=[.39,.22,.088][j]*lens
    c.setTransform(1,0,0,160*width,i,160*edge)
    c.globalAlpha=alpha*[.34,.32,.55][j]*Math.exp(-z*z*1.75)
@@ -1222,25 +1255,30 @@ function tick(ms){
   dirty=true
  }
  if(turning)turning.move(ms)
- if(arrivalStart!==null){
-  arrivalLight(ms)
-  if(veilBuffer&&ms-last<30&&!dirty&&(!dark()||scene>=1.94))paintSilk(ms,false)
- }
+ if(arrivalStart!==null)arrivalLight(ms)
  if(pending){pending=false;sync()}
  // Scroll changes the text on every RAF; avoid running both sets of
  // translucent strokes at 60/120Hz during the first turn.
  if(webkitIntro&&!introGPU&&turning&&scene>0&&scene<1&&!reduce.matches&&ms-last<28&&zones[0].paintAt&&paintMode===dark())return
  if(p>1.08&&p<3.2&&!zones[1].paintAt)dirty=true
  const quiet=reduce.matches
- if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<(introGPU?14:30))))return
+ const interactive=scene===2&&p<3&&impulse>.01
+ const interval=introGPU||interactive?14:30
+ if(veilBuffer&&!dirty&&!quiet&&ms-last<interval&&scene===2)paintSilk(ms,false)
+ if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<interval)))return
  const dt=Math.min(.055,(ms-last)/1000);last=ms
  if(!quiet){
   vx+=(75*(tx-x)-15*vx)*dt;vy+=(75*(ty-y)-15*vy)*dt;x+=vx*dt;y+=vy*dt
   impulse=touchActive?1:impulse*Math.exp(-dt*3);phase+=dt
   if(impulse<.01)finger=null
  }
+ // A return visit to the hero may start without an opening surface.
+ if(webkitIntro&&scene===2&&p<3&&!quiet&&!introGPU&&!gpuUnavailable){
+  try{introGPU=makeIntroGPU()}catch{gpuUnavailable=true}
+  if(!introGPU)gpuUnavailable=true
+ }
  // Carry the WebKit surface through the dissolve, sweep and hero.
- // Retire it once the hero is offscreen; the rest of the page uses Canvas.
+ // Keep the context idle offscreen so scrolling back does not switch renderers.
  if(introGPU&&(arrivalStart!==null||scene===2)){
   if(p<3&&!quiet){
    try{
@@ -1250,14 +1288,17 @@ function tick(ms){
     return
    }catch(error){console.warn('Arrival renderer',error);gpuUnavailable=true}
   }
-  releaseIntro()
+  if(p>=3&&!quiet){
+   // Pause offscreen. The spectrum at the foot still needs its own tick.
+   if(parked()){dirty=false;rain=0;return}
+  }else releaseIntro()
  }
  // During the dissolve, alternate the two live backgrounds. Keep
  // text, compositing and scroll position on the display clock.
  const overlap=p>1.08&&p<1.94
  const first=!overlap||!zones[0].paintAt||zones[0].paintAt<=zones[1].paintAt
  const night=dark()
- const showHero=p>1.08&&p<3.2
+ const showHero=p>1.08&&p<3.2&&!introGPU
  const redrawHero=!overlap||!first||quiet||!zones[1].paintAt
  if(night&&showHero)paintSilk(ms,redrawHero||!veilBuffer)
  if(p<1.96){
@@ -1274,6 +1315,83 @@ function tick(ms){
  if(parked())rain=0
  dirty=false
 }
+// The tide has a small, independent surface. Stop it outside the viewport.
+function installHorizon(){
+ const box=$('#contact'),wave=$('#tide-light'),name=$('#dot-name')
+ const c=wave.getContext('2d'),dots=name.getContext('2d')
+ if(!c||!dots)return
+ let visible=false,raf=0,last=0,phase=0,aim=.65,focus=aim
+ function wordmark(){
+  const w=name.clientWidth,h=name.clientHeight
+  if(!w||!h)return
+  const dpi=Math.min(devicePixelRatio,2),step=Math.max(3,w/148)
+  name.width=Math.round(w*dpi);name.height=Math.round(h*dpi)
+  dots.setTransform(dpi,0,0,dpi,0,0)
+  dots.fillStyle=dark()?'#8ebeff59':'#5288cf87'
+  for(let y=step*.5;y<h+step;y+=step){
+   for(let x=step*.5;x<w;x+=step){
+    const r=step*.33
+    dots.beginPath()
+    if(x<w*.32){dots.moveTo(x,y-r);dots.lineTo(x+r,y+r);dots.lineTo(x-r,y+r)}
+    else if(x<w*.68)dots.arc(x,y,r,0,pi*2)
+    else dots.rect(x-r,y-r,2*r,2*r)
+    dots.fill()
+   }
+  }
+  dots.globalCompositeOperation='destination-out'
+  dots.fillStyle='#000'
+  dots.font='bold 100px DM, sans-serif'
+  const text='Kang Junshu',m=dots.measureText(text)
+  dots.scale(w*.986/m.width,h*1.03/(m.actualBoundingBoxAscent||73))
+  dots.fillText(text,m.width*.007,(m.actualBoundingBoxAscent||73)*1.29)
+  dots.globalCompositeOperation='source-over'
+ }
+ function draw(){
+  const w=wave.width,h=wave.height,t=phase
+  c.resetTransform();c.clearRect(0,0,w,h)
+  const colors=dark()?['#265abc','#235deb','#29bce6']:['#86baff','#438efe','#80ebff']
+  for(let j=0;j<3;j++){
+   const g=c.createLinearGradient(0,-1,0,1),color=colors[j]
+   for(const [k,a] of [[0,'00'],[.31,'14'],[.48,'77'],[.53,'a0'],[.72,'44'],[1,'00']])g.addColorStop(k,color+a)
+   c.globalAlpha=dark()?.57:.46
+   c.fillStyle=g
+   for(let i=0;i<w;i++){
+    const x=i/w,d=x-focus
+    const crest=Math.sin(x*6+t+j*.42)+.37*Math.cos(13*x-t*.76+j)
+    const y=.88+.082*crest+.042*j-.16*Math.exp(-d*d*10)+.023*Math.sin(23*x+t+j*.65)
+    const span=.40+.10*Math.cos(x*9+t*.67+j*.6)
+    c.setTransform(1,0,0,h*span,i,y*h)
+    c.fillRect(0,-1,1,2)
+   }
+  }
+ }
+ function loop(ms){
+  raf=0
+  if(!visible||document.hidden||reduce.matches)return
+  if(ms-last>=32){
+   phase+=Math.min(60,ms-last)*.00048;last=ms
+   focus+=(aim-focus)*.085;draw()
+  }
+  raf=requestAnimationFrame(loop)
+ }
+ function refresh(){
+  if(!visible)return
+  wave.width=Math.min(720,wave.clientWidth);wave.height=180
+  wordmark();draw()
+  if(!raf&&!reduce.matches)raf=requestAnimationFrame(loop)
+ }
+ wave.parentElement.addEventListener('pointermove',e=>{
+  const rect=wave.getBoundingClientRect()
+  aim=clamp((e.clientX-rect.left)/rect.width)
+ })
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh()}).observe(box)
+ new ResizeObserver(refresh).observe(box)
+ new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['data-mode']})
+ reduce.addEventListener('change',refresh)
+ document.addEventListener('visibilitychange',refresh)
+ document.fonts.ready.then(refresh)
+}
+installHorizon()
 function issue(){if(location.hash==='#print')$('#print').open=true; if(location.hash==='#research')$('#research details').open=true; if(location.hash==='#play')$('#play details').open=true}
 issue();addEventListener('hashchange',issue)
 size();if(scene<2)paintRing(performance.now(),true);else paintSilk(performance.now(),true);requestAnimationFrame(tick)
