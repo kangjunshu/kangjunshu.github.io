@@ -184,7 +184,7 @@ const main=$('main'),opening=$('#opening'),advance=$('#advance'),gate=$('#gate')
 let scene=root.classList.contains('intro-running')?0:2
 main.inert=scene<2
 function finishIntro(){
- releaseIntro()
+ if(arrivalStart===null)releaseIntro()
  ringFrame=washLayer=null
  scene=2
  root.classList.add('free')
@@ -319,7 +319,8 @@ function size(){
 function sync(){
  const h=zones[0].h
  p=scene<2?scene:2+Math.max(0,scrollY)/h
- const r=gate.getBoundingClientRect(),locked=parked()
+ const inHandoff=!!introGPU&&scene>=1&&scene<2&&arrivalStart!==null
+ const r=inHandoff?null:gate.getBoundingClientRect(),locked=parked()
  root.classList.toggle('free',scene===2)
  // Ramp the existing glass without switching header backgrounds.
  const glass=scene===2?ease((scrollY-16)/96):0
@@ -327,8 +328,20 @@ function sync(){
  if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
  advance.href=p<.55?'#second':'#portfolio'
  const arrival=ease((p-1.08)/.86)
- root.style.setProperty('--arrival',arrival)
- root.style.setProperty('--caption',ease((p-1.59)/.35))
+ if(inHandoff){
+  opening.style.setProperty('--arrival',arrival)
+  const label=$('#hero>div')
+  label.style.setProperty('--arrival',arrival)
+  label.style.setProperty('--caption',ease((p-1.59)/.35))
+ }else{
+  if(opening.style.getPropertyValue('--arrival')){
+   opening.style.removeProperty('--arrival')
+   const label=$('#hero>div')
+   label.style.removeProperty('--arrival');label.style.removeProperty('--caption')
+  }
+  root.style.setProperty('--arrival',arrival)
+  root.style.setProperty('--caption',ease((p-1.59)/.35))
+ }
  root.style.setProperty('--offset','0px')
  opening.inert=p>=1.94
  main.style.pointerEvents=p<1.94?'none':''
@@ -341,6 +354,11 @@ function sync(){
     s.style.opacity=1-q;s.style.transform='translateY('+(reduce.matches?0:q*(i&&p<1?28:-28))+'px)'
   }))
  }
+ }
+ if(inHandoff){
+  $('header').style.opacity=ease((p-1.56)/.44)
+  dirty=true
+  return
  }
  end=locked?0:clamp((innerHeight-r.top)/r.height)
 
@@ -573,6 +591,12 @@ function makeIntroGPU(){
   float opacity=color.a;
   if(mode==0.) opacity*=max(0.,1.-length(coord));
   else if(mode==1.) opacity*=texture(atlas,coord).a;
+  else if(mode==6.){
+   float r=length(coord);
+   opacity*=1.-.5*clamp((r-.23)/.33,0.,1.)-.5*clamp((r-.56)/.44,0.,1.);
+  }
+  else if(mode==7.){frag=vec4(texture(atlas,coord).rgb,opacity);return;}
+  else if(mode==8.){frag=color;return;}
   else {
    // One ribbon replaces overlapping strokes of the same color. Preserve
    // their individual widths and source-over transmittance.
@@ -608,7 +632,8 @@ function makeIntroGPU(){
   gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,[0,8,16,32][i])
  })
  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
- gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ const glyphs=gl.createTexture()
+ gl.bindTexture(gl.TEXTURE_2D,glyphs)
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
  for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
  let data=new Float32Array(54*5000),used=0,lastTile,R,G,B,A,mode
@@ -626,8 +651,8 @@ function makeIntroGPU(){
   point(x,y,l,v);point(x+X,y+Y,r,v);point(x+S,y+T,l,b)
   point(x+S,y+T,l,b);point(x+X,y+Y,r,v);point(x+X+S,y+Y+T,r,b)
  }
- function glow(x,y,w,h,a,col,angle=0){
-  ink(col,a,0)
+ function glow(x,y,w,h,a,col,angle=0,kind=0){
+  ink(col,a,kind)
   const cos=Math.cos(angle),sin=Math.sin(angle),X=cos*w,Y=sin*w,S=-sin*h,T=cos*h
   quad(x-X-S,y-Y-T,2*X,2*Y,2*S,2*T,-1,1,-1,1)
  }
@@ -661,6 +686,24 @@ function makeIntroGPU(){
  // the GPU before adding the glyphs at the original backing resolution.
  const layer=gl.createFramebuffer(),paint=gl.createRenderbuffer()
  let W,H,inkStart,compact
+ // Keep the outgoing image on the GPU. No canvas readback or CSS zoom.
+ let ringWidth,ringHeight,ringNight,ringTarget,ringTexture,rw,rh,landing=false,renderRing=false
+ function target(width,height){
+  if(!ringTarget){
+   ringTarget=gl.createFramebuffer()
+   ringTexture=gl.createTexture()
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,ringTarget)
+  if(rw===width&&rh===height)return
+  rw=width;rh=height
+  gl.bindTexture(gl.TEXTURE_2D,ringTexture)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,rw,rh,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ringTexture,0)
+  gl.bindTexture(gl.TEXTURE_2D,glyphs)
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Ring framebuffer')
+ }
  function start(el,w,h,paper,atlas){
   if(canvas.width!==el.width||canvas.height!==el.height){
    canvas.width=el.width;canvas.height=el.height
@@ -676,7 +719,10 @@ function makeIntroGPU(){
    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,paint)
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Opening framebuffer')
   }
-  gl.viewport(0,0,compact?canvas.width:W,compact?canvas.height:H)
+  if(renderRing){
+   target(width,height)
+   gl.viewport(0,0,rw,rh)
+  }else gl.viewport(0,0,compact?canvas.width:W,compact?canvas.height:H)
   gl.uniform2f(size,w,h)
   if(lastTile!==atlas.tile){
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas.tile)
@@ -691,6 +737,7 @@ function makeIntroGPU(){
  }
  function flush(){
   gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW,0,used)
+  if(renderRing){gl.drawArrays(gl.TRIANGLES,0,used/9);return}
   if(compact)gl.drawArrays(gl.TRIANGLES,0,used/9)
   else{
    gl.drawArrays(gl.TRIANGLES,0,inkStart)
@@ -700,10 +747,92 @@ function makeIntroGPU(){
    gl.viewport(0,0,canvas.width,canvas.height)
    gl.drawArrays(gl.TRIANGLES,inkStart,used/9-inkStart)
   }
-  if(!canvas.isConnected)zones[0].el.after(canvas)
+  if(!canvas.isConnected&&!landing)zones[0].el.after(canvas)
  }
- canvas.addEventListener('webglcontextlost',()=>{if(canvas.isConnected){canvas.remove();gpuUnavailable=true;introGPU=null;dirty=true}})
- return {start,glow,ribbon,arc,ink,glyph,flush,dispose(){canvas.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()}}
+ function band(w,top,bottom,a,b){
+  ink(paper==='#fff'?'#ffffff':paper,a,8)
+  point(0,top,0,0);point(w,top,0,0);A=b;point(0,bottom,0,0)
+  point(0,bottom,0,0);point(w,bottom,0,0);A=a;point(w,top,0,0)
+ }
+ function drawOverlay(){
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW,0,used)
+  gl.drawArrays(gl.TRIANGLES,0,used/9);used=0
+ }
+ function sweep(w,h,k,night){
+  if(k<.19||k>=1)return
+  const t=ease((k-.19)/.81),lens=.38+1.35*t
+  const opacity=ease((k-.19)/.26)*(1-ease((k-.48)/.52))
+  const center=.89-(compact?.46:.53)*t,slope=compact?.24:.42
+  const stops=[0,.27,.44,.5,.57,.72,1],weights=[0,101,223,255,180,34,0]
+  for(let j=0;j<3;j++){
+   const width=[.39,.22,.088][j]*lens
+   ink(silkTones[(night?5:1)+j],1,8)
+   let oldY,oldAlpha
+   for(let i=0;i<=64;i++){
+    const f=i/64,z=(f-center)/lens
+    const bend=Math.sin(4*z+3.6*t+j*.48)+.31*Math.sin(8*z-3*t+j*.55)
+    const y=.07+(night?.83:.64)*t+slope*(f-center)+.075*bend+.055*z*z-.018*j
+    const alpha=opacity*[.34,.32,.55][j]*Math.exp(-z*z*1.75)/255
+    if(i)for(let n=1;n<stops.length;n++){
+     const top=width*(2*stops[n-1]-1),bottom=width*(2*stops[n]-1)
+     const x0=w*(i-1)/64,x1=w*f
+     A=oldAlpha*weights[n-1];point(x0,(oldY+top)*h,0,0)
+     A=alpha*weights[n-1];point(x1,(y+top)*h,0,0)
+     A=oldAlpha*weights[n];point(x0,(oldY+bottom)*h,0,0)
+     point(x0,(oldY+bottom)*h,0,0)
+     A=alpha*weights[n-1];point(x1,(y+top)*h,0,0)
+     A=alpha*weights[n];point(x1,(y+bottom)*h,0,0)
+    }
+    oldY=y;oldAlpha=alpha
+   }
+  }
+ }
+ function arrive(ms){
+  const zone=zones[1],{w,h}=zone
+  const remaining=1-ease((p-1.08)/.86)
+  landing=true
+  if(remaining>0){
+   // The outgoing frame is magnified for less than a second. Retain it
+   // in texture memory rather than rasterizing two scenes on every tick.
+   if(!ringTarget||ringWidth!==w||ringHeight!==h||ringNight!==dark()){
+    ringWidth=w;ringHeight=h;ringNight=dark()
+    renderRing=true
+    current(zones[0],phase,false,introGPU)
+    renderRing=false
+   }
+  }else if(ringTarget){
+   gl.deleteFramebuffer(ringTarget);gl.deleteTexture(ringTexture)
+   ringTarget=ringTexture=null;rw=rh=0
+  }
+  if(remaining===1){
+   start(zone.el,w,h,paper,glyphAtlas(w<700,dark()))
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+   gl.viewport(0,0,canvas.width,canvas.height)
+  }else current(zone,phase,true,introGPU)
+  used=0
+  if(arrivalStart!==null)sweep(w,h,arrivalProgress(ms),dark())
+  const fadeStart=h*(compact?.48:.54),end=h*(compact?.86:.96)
+  const mix=remaining/(1+remaining)
+  if(mix)band(w,0,fadeStart,mix,mix)
+  band(w,fadeStart,end,mix,1);band(w,end,h,1,1)
+  drawOverlay()
+  if(remaining>0){
+   const span=1/ringScale(ms),left=(1-span)*(compact?.67:.71),top=(1-span)*(compact?.285:.42)
+   gl.bindTexture(gl.TEXTURE_2D,ringTexture)
+   ink('#ffffff',remaining*remaining,7)
+   quad(0,0,w,0,0,h,left,left+span,1-top,1-top-span)
+   drawOverlay()
+   gl.bindTexture(gl.TEXTURE_2D,glyphs)
+  }
+  if(canvas.parentNode!==zone.el.parentNode){
+   canvas.style.height='100svh';canvas.style.zIndex='-1'
+   zone.el.after(canvas)
+   zone.el.style.visibility='hidden'
+  }
+  zone.paintAt=ms
+ }
+ canvas.addEventListener('webglcontextlost',()=>{if(canvas.isConnected){zones[1].el.style.visibility="";canvas.remove();gpuUnavailable=true;introGPU=null;dirty=true}})
+ return {start,arrive,glow,ribbon,arc,ink,glyph,flush,dispose(){zones[1].el.style.visibility='';canvas.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()}}
 }
 
 function releaseIntro(){
@@ -767,7 +896,8 @@ function current({ctx:output,w,h},t,hero=false,gpu=null){
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
   glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
   // Keep the name on paper as the light moves, without clipping the upper right.
-  if(!night){
+  if(!night&&gpu)gpu.glow(w*(mobile?.32:.16),h*.56,w*(mobile?.83:.63),h*(mobile?.40:1.04),.5,'#ffffff',0,6)
+  else if(!night){
    c.save()
    c.globalAlpha=.5
    c.translate(w*(mobile?.32:.16),h*.56)
@@ -995,19 +1125,22 @@ function paintRing(ms,redraw){
  ctx.drawImage(ringFrame,(el.width-w)*(mobile?.67:.71),(el.height-h)*(mobile?.285:.42),w,h,0,0,el.width,el.height)
  ctx.restore()
 }
-function arrivalLight(ms){
- if(arrivalStart===null)return
+function arrivalProgress(ms){
  const elapsed=ms-arrivalStart
  // Preserve the crest timing, then extend the night sweep past the fold.
- const k=dark() && elapsed>643.2
+ return dark() && elapsed>643.2
   ? .48+.52*clamp((elapsed-643.2)/1150)
   : elapsed/1340
+}
+function arrivalLight(ms){
+ if(arrivalStart===null)return
+ const k=arrivalProgress(ms)
  if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
   ringFrame=null;washLayer=null
   silkBase=null;veilBuffer=null;arrivalStart=null;dirty=true
   return
  }
- if(k<.19)return
+ if(introGPU||k<.19)return
  if(!veilBuffer){
   veilBuffer=document.createElement('canvas')
   veilBuffer.width=256;veilBuffer.height=160
@@ -1105,6 +1238,19 @@ function tick(ms){
   vx+=(75*(tx-x)-15*vx)*dt;vy+=(75*(ty-y)-15*vy)*dt;x+=vx*dt;y+=vy*dt
   impulse=touchActive?1:impulse*Math.exp(-dt*3);phase+=dt
   if(impulse<.01)finger=null
+ }
+ // Carry the WebKit surface through the dissolve, sweep and hero.
+ // Retire it once the hero is offscreen; the rest of the page uses Canvas.
+ if(introGPU&&(arrivalStart!==null||scene===2)){
+  if(p<3&&!quiet){
+   try{
+    introGPU.arrive(ms)
+    opening.style.visibility=p<1.96?'visible':'hidden'
+    dirty=false
+    return
+   }catch(error){console.warn('Arrival renderer',error);gpuUnavailable=true}
+  }
+  releaseIntro()
  }
  // During the dissolve, alternate the two live backgrounds. Keep
  // text, compositing and scroll position on the display clock.
