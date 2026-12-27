@@ -758,7 +758,7 @@ nav button,#close{
 
 @font-face{font-family:DM;src:url(dm-sans.woff);font-display:swap}
 #hero h1 em{vertical-align:-.045em}
-#hero time{white-space:pre}
+#hero time{white-space:pre;font-family:DM,PuHui,var(--cjk)}
 @media(min-width:701px){
  body{-webkit-font-smoothing:antialiased}
  :root{--label-ink:none}
