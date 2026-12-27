@@ -13,6 +13,10 @@ html.home{scroll-snap-type:none!important}
 .home #second{display:none}
 html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk{background-color:var(--paper)}
 .home[data-mode=dark] #silk{-webkit-mask-image:none;mask-image:none;transform:none;opacity:1}
+/* Keep the outgoing title above the WebKit canvas while it is in #hero. */
+.home.intro-running:has(#silk + canvas) #opening{z-index:1}
+.home.intro-running:has(#silk + canvas) .scene{background:transparent}
+.home.intro-running:has(#silk + canvas) #breeze{visibility:hidden}
 .home[data-mode=dark] #opening{z-index:1}
 .home[data-mode=dark] .scene{background:transparent}
 .home[data-mode=dark] #breeze{visibility:hidden}
