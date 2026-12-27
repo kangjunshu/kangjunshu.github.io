@@ -404,3 +404,9 @@ html,.search-wrapper .search-input,.search-wrapper .search-result .search-result
 article.md-text.content{font-weight:400}
 .site-shell .wl-editor,.site-shell .wl-input,.site-shell .wl-btn{font-family:Reading,system-ui,sans-serif}
 @media(min-width:701px){html{-webkit-font-smoothing:antialiased}}
+
+/* Supplementary local glyphs for published text */
+@font-face{font-family:Reading;font-weight:400;font-display:swap;unicode-range:U+50A8,U+5723,U+5824,U+5A18,U+5DFE,U+5F1F,U+7BEE,U+836B,U+867D,U+8877,U+8C5A,U+9274,U+971E;src:url(fonts/extras-400-ext.woff2) format("woff2")}
+@font-face{font-family:Reading;font-weight:500;font-display:swap;unicode-range:U+50A8,U+5723,U+5824,U+5A18,U+5DFE,U+5F1F,U+7BEE,U+836B,U+867D,U+8877,U+8C5A,U+9274,U+971E;src:url(fonts/extras-500-ext.woff2) format("woff2")}
+@font-face{font-family:Reading;font-weight:600;font-display:swap;unicode-range:U+50A8,U+5723,U+5824,U+5A18,U+5DFE,U+5F1F,U+7BEE,U+836B,U+867D,U+8877,U+8C5A,U+9274,U+971E;src:url(fonts/extras-600-ext.woff2) format("woff2")}
+@font-face{font-family:Reading;font-weight:700;font-display:swap;unicode-range:U+50A8,U+5723,U+5824,U+5A18,U+5DFE,U+5F1F,U+7BEE,U+836B,U+867D,U+8877,U+8C5A,U+9274,U+971E;src:url(fonts/extras-700-ext.woff2) format("woff2")}
