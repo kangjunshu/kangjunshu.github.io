@@ -432,6 +432,6 @@ article.md-text.content > p:not([class],[style]){
   font-weight:400;
   text-shadow:none;
 }
-.post-list .post-card.post:not(.photo) .post-title,
+.post-list .post-card.post:not(.photo) .post-title{text-shadow:0 0 0 color-mix(in srgb,currentColor 37%,transparent)}
 .page-footer .sitemap .sitemap-group > span{text-shadow:0 0 0 color-mix(in srgb,currentColor 20%,transparent)}
 .page-footer{-webkit-font-smoothing:antialiased}
