@@ -75,7 +75,8 @@
   border-radius:16px;
   padding:0 22px;
  }
- .shelf{padding:18px 22px 20px}
+ .shelf{padding:24px 22px 24px}
+ .shelf .row{padding-bottom:0}
  .shelf-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin:0 0 14px;
@@ -236,7 +237,8 @@
 
  @media(max-width:700px){
   details{padding:0 15px}
-  .shelf{padding:16px 17px 18px;border-radius:14px}
+  .shelf{padding:20px 17px 20px;border-radius:14px}
+  .shelf .row,.shelf .row[data-kind]{padding-bottom:0}
   .shelf-head{margin-bottom:12px}
   .shelf-title{font-size:15.5px}
   summary{min-height:58px;font-size:15.5px}
@@ -498,7 +500,7 @@
  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
  </style>
  ${compact
-  ? `<div class="shelf"><div class="shelf-head"><span class="shelf-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 9h8M8 13h5"/></svg>作品</span><a class="more" href="/selected.html#editions"><span>全部作品</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div><div class="toolbar"><div class="tabs"><span class="tab-pill" aria-hidden="true"></span>${Object.keys(books).map(s=>'<button>'+s+'</button>').join('')}</div></div><div class="row"></div><slot hidden></slot></div>`
+  ? `<div class="shelf"><div class="shelf-head"><span class="shelf-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 9h8M8 13h5"/></svg>作品</span></div><div class="toolbar"><div class="tabs"><span class="tab-pill" aria-hidden="true"></span>${Object.keys(books).map(s=>'<button>'+s+'</button>').join('')}</div></div><div class="row"></div><slot hidden></slot></div>`
   : `<details open><summary>设计作品</summary><div class="toolbar"><div class="tabs"><span class="tab-pill" aria-hidden="true"></span>${Object.keys(books).map(s=>'<button>'+s+'</button>').join('')}</div></div><div class="row"></div><slot hidden></slot></details>`}
  <dialog aria-label="作品大图"><button class="close" aria-label="关闭"></button><div class="viewer"></div><div class="bar"><button aria-label="上一页"></button><span aria-live="polite"></span><button aria-label="下一页"></button></div></dialog>`
 
