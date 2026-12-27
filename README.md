@@ -11,6 +11,10 @@
 - 博客共用 `extras.css`，正文使用 `fonts/reading-*.woff2` 普惠体四档静态子集。增补字形时按所有文章正文重建，特殊字体保持局部覆盖。检查 `/encounter/` 歌词、正文、评论区和目录。不重建旧 Hexo 分支。
 - 回退前逐文件比较主站 3afa6ec、器材站 0c021c7、培训手册 41e5aaa，避免覆盖后续文章。
 
+## 发文时同步近作
+
+每次发布或改名，更新博客列表后运行 `python3 tools/sync_writing.py`，再运行 `python3 tools/check_blog.py`。把首页和菜单里的独立近作页与文章一起提交。分类维护及验收见[博客维护手册](docs/blog-maintenance.md#同步近作)。
+
 ## 维护入口
 
 - [AGENTS.md](AGENTS.md)：修改边界、常见误操作与交付标准

@@ -47,6 +47,13 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     errors, checked = [], 0
+    if (root/'writing.html').exists() and (root/'blog/index.html').exists():
+        from sync_writing import sync
+        try:
+            if sync(root, check=True):
+                errors.append("近作未同步，请在 main 运行 python3 tools/sync_writing.py")
+        except (OSError, ValueError, IndexError, StopIteration) as exc:
+            errors.append(f"近作检查失败 {exc}")
     for name in ["waline.js", "waline.css", "guestbook.js"]:
         if not (root/name).is_file() or not (root/name).stat().st_size:
             errors.append(f"缺少或为空 {name}")
