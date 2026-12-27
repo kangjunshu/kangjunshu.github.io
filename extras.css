@@ -436,5 +436,8 @@ article.md-text.content > p:not([class],[style]){
   text-shadow:none;
   -webkit-text-stroke:.26px currentColor;
 }
+@media(max-width:768px){
+  .post-list .post-card.post:not(.photo) .excerpt p{font-size:calc(var(--fs-content-base) - 3.5px)}
+}
 .page-footer .sitemap .sitemap-group > span{text-shadow:0 0 0 color-mix(in srgb,currentColor 20%,transparent)}
 .page-footer{-webkit-font-smoothing:antialiased}
