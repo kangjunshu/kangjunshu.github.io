@@ -415,3 +415,19 @@ article.md-text.content{font-weight:400}
 @font-face{font-family:Reading;font-weight:500;font-display:swap;unicode-range:U+50A8,U+5723,U+5824,U+5A18,U+5DFE,U+5F1F,U+7BEE,U+836B,U+867D,U+8877,U+8C5A,U+9274,U+971E;src:url(fonts/extras-500-ext.woff2) format("woff2")}
 @font-face{font-family:Reading;font-weight:600;font-display:swap;unicode-range:U+50A8,U+5723,U+5824,U+5A18,U+5DFE,U+5F1F,U+7BEE,U+836B,U+867D,U+8877,U+8C5A,U+9274,U+971E;src:url(fonts/extras-600-ext.woff2) format("woff2")}
 @font-face{font-family:Reading;font-weight:700;font-display:swap;unicode-range:U+50A8,U+5723,U+5824,U+5A18,U+5DFE,U+5F1F,U+7BEE,U+836B,U+867D,U+8877,U+8C5A,U+9274,U+971E;src:url(fonts/extras-700-ext.woff2) format("woff2")}
+
+/* Match the handbook's Regular text rendering. Only adjust plain article copy. */
+article.md-text.content > p:not([class]){-webkit-font-smoothing:antialiased}
+
+/* Reading uses static faces. Retain some of Medium's ink without changing metrics. */
+.post-list .post-card.post:not(.photo) .post-title,
+.post-list .post-card.post:not(.photo) .meta.cap,
+.post-list .post-card.post:not(.photo) .meta.cap span,
+.page-footer .sitemap .sitemap-group > span,
+.page-footer .text a:not([class]){
+  font-weight:400;
+  text-shadow:0 0 0 color-mix(in srgb,currentColor 42%,transparent);
+}
+.post-list .post-card.post:not(.photo) .post-title,
+.page-footer .sitemap .sitemap-group > span{text-shadow:0 0 0 color-mix(in srgb,currentColor 54%,transparent)}
+.page-footer{-webkit-font-smoothing:antialiased}
