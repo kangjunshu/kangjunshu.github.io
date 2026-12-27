@@ -188,7 +188,7 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
  .post-list .post-card.post.photo[href="/paper/"] .cover:before{background-position:37% 30%}
 }
 
-.brand-header .brand-wrap .brand-name{font-family:Georgia,"Songti SC",STSong,"Noto Serif CJK SC",system-ui,serif;letter-spacing:.005em;font-weight:700}
+.brand-header .brand-wrap .brand-name{font-family:Reading,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.01em;font-weight:600}
 #rightbar-region .widget-body:has(.harbour,.coastnote){background:transparent;padding:0;box-shadow:none}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote){padding-inline:1.1rem}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote) .widget-header{margin:0 0 .7rem;padding:0;color:var(--text-p1);font-weight:600}
