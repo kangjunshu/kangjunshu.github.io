@@ -807,14 +807,17 @@ nav button,#close{
 .play-more svg{width:13px;height:13px;color:var(--blue)}
 .play-strips-wrap{position:relative}
 .play-strips-wrap::after{
- content:"";position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:none;z-index:4;
- background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--surface) 84%,transparent) 72%,var(--surface) 100%);
+ content:"";position:absolute;left:0;right:0;bottom:0;height:58px;pointer-events:none;z-index:4;
+ background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--surface) 78%,transparent) 62%,var(--surface) 100%);
+ backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 52%,#000 100%);
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 52%,#000 100%);
  transition:opacity .22s ease;
 }
 .play-strips-wrap.end::after{opacity:0}
 .play-strips{
  display:flex;flex-direction:column;gap:12px;
- max-height:242px;overflow-y:auto;scrollbar-width:none;padding-bottom:8px;
+ max-height:296px;overflow-y:auto;scrollbar-width:none;padding-bottom:12px;
 }
 .play-strips::-webkit-scrollbar{display:none}
 .play-strip{
@@ -874,7 +877,8 @@ nav button,#close{
  .play-card{padding:16px 17px 16px;border-radius:14px;margin-bottom:12px}
  .play-head{margin-bottom:12px}
  .play-title{font-size:15.5px}
- .play-strips{max-height:216px;gap:10px}
+ .play-strips{max-height:262px;gap:10px}
+ .play-strips-wrap::after{height:52px}
  .play-strip{min-height:96px;border-radius:12px}
  .play-media{width:84%}
  .play-content{max-width:64%;padding:14px 0 14px 16px}

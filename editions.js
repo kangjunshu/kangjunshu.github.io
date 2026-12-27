@@ -8,16 +8,16 @@
   1456:1.78,1380:0.46,3324:0.46,
   new5:1.46,press1:0.71,film10:0.71,
   mark:4.62,wall:1.0,pressmark:1.0,
-  home:1.78,blog:1.78,campus:1.78,'../press':1.78
+  home:1.78,blog:1.78,campus:1.78,press:1.78
  }
  const books={
   '短片':[
-   ['在场','短片','../media/film-01','https://www.douyin.com/video/7704967754818647801'],
-   ['循光','短片','../media/film-02','https://www.douyin.com/video/7643778874521931043'],
-   ['求索','短片','../media/film-03','https://www.douyin.com/video/7507226054604360995'],
-   ['循光而来，如约相见','短片','../media/film-04','https://www.douyin.com/video/7666091699336236338'],
-   ['循光而来，如约相见','短片','../media/film-05','https://www.douyin.com/video/7677157239023891131'],
-   ['循光而来，如约相见','短片','../media/film-06','https://www.douyin.com/video/7681310667651898033']
+   ['在场','北艺 · 记者节短片','../media/film-01','https://www.douyin.com/video/7704967754818647801'],
+   ['循光','驻马店三高 · 2026','../media/film-02','https://www.douyin.com/video/7643778874521931043'],
+   ['求索','驻马店三高 · 2025','../media/film-03','https://www.douyin.com/video/7507226054604360995'],
+   ['循光而来，如约相见','三高 · 开学报到','../media/film-04','https://www.douyin.com/video/7666091699336236338'],
+   ['循光而来，如约相见','三高 · 新生入班','../media/film-05','https://www.douyin.com/video/7677157239023891131'],
+   ['循光而来，如约相见','北艺 · 航拍篇','../media/film-06','https://www.douyin.com/video/7681310667651898033']
   ],
   '海报':[
    ['秋分','北艺 · 节气',1456],
@@ -38,7 +38,7 @@
    ['裕野','个人主页','home','/#portfolio'],
    ['博客','随笔与手记','blog','/blog/'],
    ['校园群矩阵','校园社群运营','campus','/campus.html'],
-   ['记者团培训手册','校园拍摄与剪辑教程','../press','https://kangjunshu.github.io/by-press-handbook/']
+   ['记者团培训手册','校园拍摄与剪辑教程','press','https://kangjunshu.github.io/by-press-handbook/']
   ]
  }
  const compact=root.hasAttribute('compact'),stage=root.hasAttribute('stage')
@@ -185,6 +185,48 @@
   box-shadow:0 16px 32px -10px rgba(15,28,46,.24),0 4px 10px rgba(15,28,46,.09);
  }
  .row[data-kind="标识"] .item:hover figure img{box-shadow:none}
+ .play-badge{
+  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  z-index:2;pointer-events:none;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.58);
+  background:linear-gradient(140deg,rgba(255,255,255,.38),rgba(255,255,255,.14));
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.45),0 4px 12px rgba(0,0,0,.16);
+  backdrop-filter:blur(8px) saturate(130%);-webkit-backdrop-filter:blur(8px) saturate(130%);
+  opacity:.9;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease;
+ }
+ .play-badge::after{
+  content:"";width:32%;height:36%;margin-left:2px;background:#fff;
+  clip-path:polygon(12% 0,100% 50%,12% 100%);
+ }
+ .item.video:hover .play-badge{
+  transform:translate(-50%,calc(-50% - 4px)) scale(1.06);opacity:1;
+ }
+ @media(min-width:701px){
+  .row[data-kind="短片"]{
+   display:flex;overflow-x:auto;gap:14px;scrollbar-width:none;
+   scroll-snap-type:x proximity;cursor:grab;
+  }
+  .row[data-kind="短片"].is-dragging{
+   cursor:grabbing;user-select:none;scroll-snap-type:none;
+  }
+  .row[data-kind="短片"]::-webkit-scrollbar{display:none}
+  .row[data-kind="短片"] .item{flex:0 0 calc((100% - 28px)/3.16);scroll-snap-align:start}
+  .row[data-kind="短片"] figure img{max-width:86%;max-height:82%;border-radius:7px}
+  .row[data-kind="短片"] :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row[data-kind="短片"].at-start:not(.at-end){
+   -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 92%,transparent 100%);
+   mask-image:linear-gradient(90deg,#000 0%,#000 92%,transparent 100%);
+  }
+  .row[data-kind="短片"]:not(.at-start):not(.at-end){
+   -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 4%,#000 94%,transparent 100%);
+   mask-image:linear-gradient(90deg,transparent 0%,#000 4%,#000 94%,transparent 100%);
+  }
+  .row[data-kind="短片"]:not(.at-start).at-end{
+   -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 6%,#000 100%);
+   mask-image:linear-gradient(90deg,transparent 0%,#000 6%,#000 100%);
+  }
+ }
  b,small{display:block;font-weight:400}
  b{margin:11px 2px 2px;font-size:14.5px;color:var(--ink)}
  small{color:var(--muted);font-size:12px;margin:0 2px}
@@ -416,20 +458,25 @@
  .page{
   grid-template:100% / 100%;min-height:0;height:100%;flex:none;width:100%;
   display:grid;place-items:center;overflow:auto;scroll-snap-align:center;
-  padding:36px 20px;
+  padding:40px 28px 64px;
  }
  .page img{
   display:block;max-width:96%;max-height:100%;object-fit:contain;
-  border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.20);cursor:zoom-in;
+  border-radius:8px;
+  box-shadow:0 10px 24px -6px rgba(15,28,46,.16),0 2px 6px rgba(15,28,46,.07);
+  cursor:zoom-in;
+ }
+ :host-context([data-mode="dark"]) .page img{
+  box-shadow:0 12px 28px -6px rgba(0,0,0,.46),0 2px 8px rgba(0,0,0,.26);
  }
  @media(max-width:700px){
-  .page{padding:28px 16px}
+  .page{padding:32px 20px 58px}
  }
- .page.zoom{display:block}
+ .page.zoom{display:block;padding:20px}
  .page.zoom img{max-height:none;max-width:none;width:max(160%,1000px);cursor:zoom-out;margin:0 auto}
  .bar{
   display:flex;align-items:center;justify-content:center;gap:14px;
-  padding:12px 10px max(14px,env(safe-area-inset-bottom));font-size:14px;
+  padding:2px 10px max(14px,env(safe-area-inset-bottom));font-size:14px;
  }
  .bar span{min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
  dialog button{
@@ -441,7 +488,7 @@
  }
  dialog button:hover:not(:disabled){transform:scale(1.05)}
  dialog button:disabled{opacity:.28;cursor:default}
- .close{align-self:flex-end;margin:max(12px,env(safe-area-inset-top)) 16px 6px;flex:none}
+ .close{align-self:flex-end;margin:max(12px,env(safe-area-inset-top)) 16px 2px;flex:none}
  @media(prefers-reduced-motion:no-preference){
   dialog[open]::backdrop{animation:veil .27s both}
   dialog[open] .viewer{animation:enlarge .36s cubic-bezier(.2,.7,.2,1) both}
@@ -730,6 +777,35 @@
   requestAnimationFrame(()=>moveTabPill(tabs[0],true))
  } else {
   const row=$('.row'),slot=$('slot')
+  let dragMoved=false,dragging=false,startX=0,startScroll=0
+  function syncRowEdge(){
+   const max=Math.max(0,row.scrollWidth-row.clientWidth)
+   row.classList.toggle('at-start',row.scrollLeft<=2)
+   row.classList.toggle('at-end',max<=2||row.scrollLeft>=max-2)
+  }
+  row.addEventListener('scroll',syncRowEdge,{passive:true})
+  row.addEventListener('dragstart',e=>e.preventDefault())
+  row.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse'||e.button!==0||row.dataset.kind!=='短片')return
+   if(window.innerWidth<=700)return
+   dragging=true;dragMoved=false;startX=e.clientX;startScroll=row.scrollLeft
+  })
+  window.addEventListener('pointermove',e=>{
+   if(!dragging)return
+   const dx=e.clientX-startX
+   if(Math.abs(dx)>6){dragMoved=true;row.classList.add('is-dragging')}
+   if(dragMoved)row.scrollLeft=startScroll-dx
+  },{passive:true})
+  const stopRowDrag=()=>{
+   if(!dragging)return
+   dragging=false;row.classList.remove('is-dragging')
+   if(dragMoved)requestAnimationFrame(()=>{dragMoved=false})
+  }
+  window.addEventListener('pointerup',stopRowDrag)
+  window.addEventListener('pointercancel',stopRowDrag)
+  row.addEventListener('click',e=>{
+   if(dragMoved){e.preventDefault();e.stopPropagation()}
+  },true)
   function selectShelf(tab){
    if(tab.getAttribute('aria-pressed')==='true')return
    const kind=tab.textContent
@@ -749,14 +825,16 @@
     const item=document.createElement(link?'a':'button')
     if(link){
      item.href=new URL(ids[1],cdn).href
-     if(video){item.target='_blank';item.rel='noopener';item.classList.add('video')}
+     if(video){item.target='_blank';item.rel='noopener'}
     } else item.onclick=()=>show(name,ids)
-    item.className='item'
+    item.className=video?'item video':'item'
     const src=art(ids[0])
-    item.innerHTML=`<figure style="--art:url('${src}')"><img loading="lazy" src="${src}" alt=""></figure><b>${name}</b><small>${sub}</small>`
+    item.innerHTML=`<figure style="--art:url('${src}')"><img loading="lazy" src="${src}" alt=""${video?' draggable="false"':''}>${video?'<i class="play-badge" aria-hidden="true"></i>':''}</figure><b>${name}</b><small>${sub}</small>`
     row.append(item)
    }
    row.scrollLeft=0
+   syncRowEdge()
+   requestAnimationFrame(syncRowEdge)
    if(!reduced())row.animate([{opacity:.45,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})
   }
   tabs.forEach(t=>t.onclick=()=>selectShelf(t))
@@ -764,6 +842,7 @@
   requestAnimationFrame(()=>moveTabPill(tabs[0],true))
   if(typeof ResizeObserver==='function'){
    new ResizeObserver(()=>moveTabPill(tabs.find(t=>t.getAttribute('aria-pressed')==='true'),true)).observe(tabsWrap)
+   new ResizeObserver(syncRowEdge).observe(row)
   }
 
   const refresh=()=>window.ScrollTrigger?.refresh()
