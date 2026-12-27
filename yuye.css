@@ -149,11 +149,11 @@ input{border-bottom:1px solid var(--line);width:100%;font:clamp(23px,3vw,34px) v
 .plane h1,#hero h1,h2,#links a{font-family:PuHui,Body,sans-serif;-webkit-text-stroke:.023em currentColor}
 .plane h1{top:49%;font-size:clamp(39px,4.25vw,68px);letter-spacing:.02em}
 .plane h1:after,#hero h1:after,h2 i{content:"";display:inline-block;vertical-align:top;width:.21em;height:.21em;background:var(--blue);box-shadow:0 0 .25em #2196f340;border-radius:50%;margin:.13em 0 0 .22em;transform:none}
-.skip,nav a:first-child,#hero em{font-family:Tall,PuHui,sans-serif;letter-spacing:-.044em;-webkit-text-stroke:0;line-height:1}
+.skip,nav a:first-child,#hero em{font-family:Tall,DM,sans-serif;letter-spacing:-.044em;-webkit-text-stroke:0;line-height:1}
 .skip{font-size:32px;z-index:2;top:18px}
 nav a:first-child{font-size:29px}
 #hero h1{font-size:clamp(33px,3.3vw,50px)}
-#hero h1 em{font-family:Tall,PuHui,sans-serif;font-size:1.37em;letter-spacing:-.047em;margin:0 .09em 0 0}
+#hero h1 em{font-family:Tall,DM,sans-serif;font-size:1.37em;letter-spacing:-.047em;margin:0 .09em 0 0}
 h2{font-size:29px}
 h2 small{-webkit-text-stroke:0}
 #advance{color:var(--muted);opacity:.58;z-index:2}
@@ -545,7 +545,7 @@ figure .reel-poster-bot small{font-size:11.5px}
 }
 body{font:400 16px/1.8 PuHui,var(--cjk)}
 .plane h1,#hero h1,h2,#links a{font-family:PuHui,var(--cjk);font-weight:var(--section-weight);-webkit-text-stroke:0}
-.skip,nav a:first-child,#hero em{font-family:Tall,PuHui,sans-serif;font-weight:400;-webkit-text-stroke:0}
+.skip,nav a:first-child,#hero em{font-family:Tall,DM,sans-serif;font-weight:400;-webkit-text-stroke:0}
 
 @media(max-width:700px){
  .lead{font-size:16px;line-height:1.85;letter-spacing:.01em}
@@ -763,3 +763,24 @@ nav button,#close{
  #studio-veil{display:none}
  .reel-amb-img{transition:none}
 }
+
+@font-face{font-family:DM;src:url(dm-sans.woff);font-display:swap}
+#hero h1 em{vertical-align:-.045em}
+#hero time{white-space:pre}
+@media(min-width:701px){
+ body{-webkit-font-smoothing:antialiased}
+ :root{--label-ink:none}
+ .plane h1,.catalog .writing-card h3,.catalog .proj-content h3{font-weight:400}
+ #hero h1{-webkit-text-stroke:.012em}
+}
+@media(max-width:700px){
+ .about-card .tools{max-height:107px;overflow-y:auto;scrollbar-width:none;padding-bottom:13px;mask-image:linear-gradient(black 84%,transparent);-webkit-mask-image:linear-gradient(black 84%,transparent)}
+ .about-card .tools.end{mask-image:none;-webkit-mask-image:none}
+}
+
+.play-glass{position:absolute;pointer-events:none;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(41px,4vw,54px);aspect-ratio:1;border:1px solid #ffffff85;border-radius:50%;background:linear-gradient(140deg,#fff5,#fff1);box-shadow:inset 0 1px 4px #fff6,0 5px 18px #0002;backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%)}
+.play-glass:after{content:"";width:34%;height:37%;background:white;clip-path:polygon(12% 0,100% 50%,12% 100%)}
+
+#film yuye-editions{margin-bottom:14px}
+.selection yuye-editions{margin:56px 0 10px;scroll-margin-top:100px}
+@media(min-width:701px){html.projects-page #portfolio .proj-content h3{font-weight:400}}

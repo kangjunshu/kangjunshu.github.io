@@ -196,11 +196,17 @@ const navGlass=$('.nav-blur')
 const planes=all('.plane'),titles=planes.map(e=>e.querySelector('h1'))
 titles.forEach(h=>{const str=h.textContent;h.setAttribute('aria-label',str);h.replaceChildren(...[...str].map(c=>{let s=document.createElement('span');s.textContent=c;return s}))})
 const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
-function updateTime(){$('time').textContent='北海　'+clock.format(new Date())}
+function updateTime(){$('time').textContent='北海  '+clock.format(new Date())}
+const toolsList=$('.about-card .tools')
+if(toolsList){
+ const edge=()=>toolsList.classList.toggle('end',toolsList.scrollTop+toolsList.clientHeight>=toolsList.scrollHeight-1)
+ toolsList.addEventListener('scroll',edge,{passive:true})
+ new ResizeObserver(edge).observe(toolsList)
+}
 updateTime();setInterval(updateTime,1000)
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=Math.PI
 // Use one SDR surface for both opening scenes. Only the page crossfades.
-const openingContext={alpha:false,colorSpace:'srgb',colorType:'unorm8'}
+const openingContext={alpha:false,colorSpace:'srgb',colorType:'unorm8',willReadFrequently:/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium/.test(navigator.userAgent)}
 const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map((el,i)=>({el,ctx:el.getContext('2d',i<2?openingContext:undefined)}))
 let paper,paintMode
 let x=.6,y=.4,tx=x,ty=y,vx=0,vy=0,impulse=0,p=0,end=0,phase=0,restoring=false,prepared=false,navTimer,leaving=false,dirty=true
@@ -409,7 +415,7 @@ function destination(dir){
  if(dir>0&&scrollY>=runway()-3)return gate
 }
 function bypass(e){
- return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,details[open],.reel-stage.dragging')
+ return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,yuye-editions,.tools,details[open],.reel-stage.dragging')
 }
 function take(e){
  if(e.cancelable)e.preventDefault()
@@ -491,6 +497,21 @@ function halo(c,cx,cy,rx,ry,color,tilt=0){
 }
 // Original four light stops, followed by their dark counterparts.
 const silkTones = ['#96cfff','#438efe','#86baff','#80ebff','#265abc','#235deb','#3977ea','#29bce6'];
+// Rasterize the five symbols once. Avoid per-frame glyph texture uploads
+// while the ring is enlarged and composited into the dark canvas.
+let alphabet
+function glyphAtlas(mobile,night){
+ if(alphabet && alphabet.mobile===mobile && alphabet.night===night)return alphabet
+ const tile=document.createElement('canvas'),chars='01YUE'
+ tile.width=32*chars.length;tile.height=32
+ const ink=tile.getContext('2d',{alpha:true,colorSpace:'srgb',willReadFrequently:true})
+ ink.scale(2,2)
+ ink.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
+ ink.textAlign='center';ink.textBaseline='middle'
+ ink.fillStyle=night?'#b2e7ff':'#185aa9'
+ for(let k=0;k<chars.length;k++)ink.fillText(chars[k],k*16+8,8)
+ return alphabet={mobile,night,tile,chars}
+}
 function current({ctx:c,w,h},t,hero=false){
  const night=dark(),mobile=w<700,u=Math.min(w,h),q=ease(p),v=1-q
  let mx=w*x,my=h*y
@@ -588,8 +609,7 @@ function current({ctx:c,w,h},t,hero=false){
  }
  c.globalCompositeOperation='source-over'
  const step=mobile?13:15,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18)
- c.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
- c.textAlign='center';c.textBaseline='middle'
+ const atlas=glyphAtlas(mobile,night)
  for(let i=-1;i<w/step+1;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
   // Use the moving wash as the centre of the ambient glyph field.
@@ -612,8 +632,8 @@ function current({ctx:c,w,h},t,hero=false){
    if(strength<.046)continue
    const push=near*27/(dist+1)
    c.globalAlpha=Math.min(.95,strength)
-   c.fillStyle=night?'#b2e7ff':'#185aa9'
-   c.fillText(letters[Math.abs(seed+Math.floor(t*(near>.22?10:.42)+f*3))%letters.length],X+dx*push,Y+dy*push)
+   const symbol=letters[Math.abs(seed+Math.floor(t*(near>.22?10:.42)+f*3))%letters.length]
+   c.drawImage(atlas.tile,32*atlas.chars.indexOf(symbol),0,32,32,X+dx*push-8,Y+dy*push-8,16,16)
   }
  }
  c.globalAlpha=1
@@ -728,7 +748,11 @@ function paintRing(ms,redraw){
 }
 function arrivalLight(ms){
  if(arrivalStart===null)return
- const k=(ms-arrivalStart)/1340
+ const elapsed=ms-arrivalStart
+ // Preserve the crest timing, then extend the night sweep past the fold.
+ const k=dark() && elapsed>643.2
+  ? .48+.52*clamp((elapsed-643.2)/1150)
+  : elapsed/1340
  if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
   ringFrame=null
   silkBase=null;veilBuffer=null;arrivalStart=null;dirty=true
@@ -739,7 +763,7 @@ function arrivalLight(ms){
   veilBuffer=document.createElement('canvas')
   veilBuffer.width=256;veilBuffer.height=160
  }
- const c=veilBuffer.getContext('2d'),night=dark()
+ const c=veilBuffer.getContext('2d',{...openingContext,alpha:true}),night=dark()
  const t=ease((k-.19)/.81)
  const alpha=ease((k-.19)/.26)*(1-ease((k-.48)/.52))
  const lens=.38+1.35*t
@@ -748,7 +772,7 @@ function arrivalLight(ms){
  const sweep=.89-(mobile?.46:.53)*t
  const slope=mobile?.24:.42
  const palette=night?silkTones.slice(5,8):silkTones.slice(1,4)
- c.clearRect(0,0,256,160)
+ c.resetTransform();c.globalAlpha=1;c.clearRect(0,0,256,160)
  const colors=palette.map(hex=>{
   const g=c.createLinearGradient(0,-1,0,1)
   for(const [pos,a] of [[0,'00'],[.27,'65'],[.44,'df'],[.5,'ff'],[.57,'b4'],[.72,'22'],[1,'00']])g.addColorStop(pos,hex+a)
@@ -758,7 +782,7 @@ function arrivalLight(ms){
   for(let i=0;i<256;i++){
    const f=i/256,z=(f-sweep)/lens
    const bend=Math.sin(4*z+3.6*t+j*.48)+.31*Math.sin(8*z-3*t+j*.55)
-   const edge=.07+.64*t+slope*(f-sweep)+.075*bend+.055*z*z-.018*j
+   const edge=.07+(night?.83:.64)*t+slope*(f-sweep)+.075*bend+.055*z*z-.018*j
    const width=[.39,.22,.088][j]*lens
    c.setTransform(1,0,0,160*width,i,160*edge)
    c.globalAlpha=alpha*[.34,.32,.55][j]*Math.exp(-z*z*1.75)

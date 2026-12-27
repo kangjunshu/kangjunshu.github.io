@@ -393,3 +393,14 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
  .site-main > .listing-nav + .article-banner-wrap .article.banner{border-radius:16px;clip-path:inset(0 round 16px)}
  .site-main > .listing-nav + .article-banner-wrap .article.banner .content{min-height:0;padding-bottom:.35rem}
 }
+
+/* Stellar shell only. Special cards, verse and code keep their own families. */
+@font-face{font-family:Reading;src:url(/fonts/reading-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Reading;src:url(/fonts/reading-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Reading;src:url(/fonts/reading-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Reading;src:url(/fonts/reading-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
+html,.search-wrapper .search-input,.search-wrapper .search-result .search-result-more,.search-shortcut,.site-shell .search-wrapper input,.site-shell .search-wrapper textarea{font-family:Reading,system-ui,"Microsoft YaHei",sans-serif}
+article.md-text.content{font-weight:400}
+.site-shell .wl-editor,.site-shell .wl-input,.site-shell .wl-btn{font-family:Reading,system-ui,sans-serif}
+@media(min-width:701px){html{-webkit-font-smoothing:antialiased}}
