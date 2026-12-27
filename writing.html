@@ -1,9 +1,21 @@
 <!doctype html><html lang="zh-CN" class="catalog"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>近作 · YUYE</title><link rel="icon" href="yuye.jpeg"><script>try{document.documentElement.dataset.mode=localStorage.yuyeMode||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'')}catch{}</script><link rel="stylesheet" href="yuye.css?v=coast67"><style>
-#list .writing-card{padding:clamp(21px,2.3vw,30px) clamp(20px,2.4vw,30px);gap:20px;justify-content:space-between}
-#list .writing-card h3{display:block;margin:0;line-height:1.6;text-wrap:balance}
-#list .writing-card-top{justify-content:flex-start;gap:14px;font-variant-numeric:tabular-nums;line-height:1.5}
-#list .writing-card-top em{border:0;padding:0;background:none}
-@media(max-width:700px){#list .writing-card{gap:13px}#list .writing-card h3{font-size:16px;text-wrap:pretty}}
+#list .writing-grid{gap:16px}
+#list .writing-card{padding:20px 22px 22px;gap:10px;border-radius:17px;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease}
+#list .writing-card:hover{box-shadow:0 6px 20px -12px color-mix(in srgb,var(--ink) 18%,transparent)}
+#list .writing-card-top{justify-content:space-between;align-items:center;gap:12px;font-variant-numeric:tabular-nums;line-height:1.4}
+#list .writing-card-top em{padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:11.5px;line-height:1.5;color:var(--muted)}
+#list .writing-card-top time{font-size:12px;color:var(--muted);letter-spacing:.02em}
+#list .writing-card h3{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 0;font-size:17px;font-weight:500;line-height:1.48;color:var(--ink)}
+#list .writing-card h3 span{min-width:0;text-wrap:pretty}
+#list .writing-card h3 svg{margin-top:4px;flex:none;width:15px;height:15px;color:var(--blue);transition:transform .22s ease}
+#list .writing-card:hover h3 svg{transform:translate(2px,-2px)}
+#list .writing-card p{margin:0;font-size:13.5px;line-height:1.68;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:700px){
+  #list .writing-grid{gap:12px}
+  #list .writing-card{padding:16px 18px 18px;gap:8px;border-radius:15px}
+  #list .writing-card h3{font-size:16px}
+  #list .writing-card p{font-size:13px}
+}
 </style></head><body><main id="portfolio"><header><div class="nav-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><nav><a href="./#portfolio"><img src="yuye.jpeg" alt="">YUYE</a><a href="./#portfolio">首页</a><a href="projects.html">项目</a><a href="/blog/">博客</a><button id="mode" aria-label="切换深浅模式"><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z"/></svg><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button><button id="find" aria-label="搜索"><svg class="icon search" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5"/></svg></button><button id="menu" aria-label="菜单"><svg class="icon menu" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></nav></header>
 <section id="list">
 <h2>近作<small lang="en">Writing</small></h2>
@@ -15,64 +27,79 @@
 </div>
 <div class="writing-grid">
 <a class="writing-card" data-cat="手记" href="/hexo-to-server/">
-<h3>从 Hexo 到独立服务器，近五年的折腾</h3>
 <div class="writing-card-top"><em>手记</em><time datetime="2026-12-27">2026.12.27</time></div>
+<h3><span>从 Hexo 到独立服务器，近五年的折腾</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>2021 年年底，我搭建了自己的第一个 Hexo 静态博客。如今再回头看，已经过去了将近五年。</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/trapped-here/">
-<h3>我不该被困在这里</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-12-27">2026.12.27</time></div>
+<h3><span>我不该被困在这里</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>写下这些，并不是为了证明自己有多么清醒，更不是为了将所有的不幸归咎于某个人、某所学校。我只是确确实实后悔了。</p>
 </a>
 <a class="writing-card" data-cat="手记" href="/safari-opening/">
-<h3>从 2 FPS 到 60 FPS：Safari 开场优化</h3>
 <div class="writing-card-top"><em>手记</em><time datetime="2026-12-27">2026.12.27</time></div>
+<h3><span>从 2 FPS 到 60 FPS：Safari 开场优化</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>针对复杂实时动画在 WebKit 环境下的性能瓶颈，通过绘制管线优化、WebGL2 渲染架构迁移及跨场景画布复用，实现接近 30 倍的帧率提升。</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/wuxiangren/">
-<h3>《无相人》</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-12-26">2026.12.26</time></div>
+<h3><span>《无相人》</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>死生契阔，与子成说。那些未被青史留下姓名的人，也曾有父母兄弟。</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/encounter/">
-<h3>如果我们不曾相遇</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-12-26">2026.12.26</time></div>
+<h3><span>如果我们不曾相遇</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>五月天的两首歌，和一段舍不得剪掉的废片。</p>
 </a>
 <a class="writing-card" data-cat="手记" href="/studio-notes/">
-<h3>给器材单独腾了一间房</h3>
 <div class="writing-card-top"><em>手记</em><time datetime="2026-12-26">2026.12.26</time></div>
+<h3><span>给器材单独腾了一间房</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>五十三张透明底器材图、三段流光圆弧、长虹玻璃调色台与一块纯色幕布。四张截屏，记下器材页的取舍与实现。</p>
 </a>
 <a class="writing-card" data-cat="手记" href="/homepage-update/">
-<h3>主页改了几天，还没改完</h3>
 <div class="writing-card-top"><em>手记</em><time datetime="2026-12-25">2026.12.25</time></div>
+<h3><span>主页改了几天，还没改完</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>把游戏从文章里搬出来，给彩虹留半屏。四组截图，记下这次主页的排版、动效和技术选择。</p>
 </a>
 <a class="writing-card" data-cat="手记" href="/paper/">
-<h3>毕业那天，钟走了三秒</h3>
 <div class="writing-card-top"><em>手记</em><time datetime="2026-12-24">2026.12.24</time></div>
+<h3><span>毕业那天，钟走了三秒</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>《人生算式》里，校门口的那一小段路</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/fuyou/">
-<h3>夜已深，耳机里还有人</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-12-24">2026.12.24</time></div>
+<h3><span>夜已深，耳机里还有人</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>听周深的《浮游》，写给耳机那头的朋友。</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/xian/">
-<h3>在长安，等你下课</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-12-24">2026.12.24</time></div>
+<h3><span>在长安，等你下课</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>西安有十三朝，我大概只能待几天。韩涵、康博涵，你们哪天有空？</p>
 </a>
 <a class="writing-card" data-cat="研究" href="/sibe/">
-<h3>绣见北疆：从一页题录到四月十八</h3>
 <div class="writing-card-top"><em>研究</em><time datetime="2026-12-24">2026.12.24</time></div>
+<h3><span>绣见北疆：从一页题录到四月十八</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>一篇讲苗绣的论文，怎么进了我的核心文献？从这次误判讲起，记录本地模型、批量脚本和 Zotero 之间的分工。</p>
 </a>
 <a class="writing-card" data-cat="手记" href="/galgame.html">
-<h3>灯亮之前，我做了三部校园 Galgame</h3>
 <div class="writing-card-top"><em>手记</em><time datetime="2026-12-23">2026.12.23</time></div>
+<h3><span>灯亮之前，我做了三部校园 Galgame</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>《念白》《失频》《青春荏苒》试玩手记</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/eaves.html">
-<h3>檐下有山海</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-10-23">2026.10.23</time></div>
+<h3><span>檐下有山海</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>写于秋深，记一段寻常光阴。</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/sea.html">
-<h3>向海而生</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-09-28">2026.09.28</time></div>
+<h3><span>向海而生</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>向海而生，这是北海再平凡不过的一天。</p>
 </a>
 <a class="writing-card" data-cat="随笔" href="/rail.html">
-<h3>放学以后，风从铁轨边经过</h3>
 <div class="writing-card-top"><em>随笔</em><time datetime="2026-09-28">2026.09.28</time></div>
+<h3><span>放学以后，风从铁轨边经过</span><svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></h3>
+<p>有些日子没有名字。后来记住它们的，往往只是一阵风，一片偏蓝的天。</p>
 </a>
 </div>
 <p class="catalog-note">更早的年表与旧日摘抄，前往<a href="/blog/">博客<svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a></p>

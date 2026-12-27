@@ -13,6 +13,7 @@ SECTIONS = {
     '研究': {'/sibe/'},
 }
 ARROW = '<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
+OUT_ICON = '<svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>'
 ZONE = timezone(timedelta(hours=8))
 
 
@@ -40,8 +41,17 @@ def feed(root):
             raise ValueError(f'请检查文章标题和日期 {path}')
         date = datetime.fromisoformat(published[1].replace('Z', '+00:00')).astimezone(ZONE)
         if date.year >= 2026:
+            exc = (re.search(r'<div class="excerpt"><p>(.*?)</p></div>', body, re.S)
+                   or re.search(r'class="text caption">(.*?)</div>', body, re.S))
+            if exc:
+                excerpt_raw = exc[1]
+            else:
+                meta = re.search(r'name="description" content="([^"]+)"',
+                                 target.read_text(encoding='utf8'))
+                excerpt_raw = meta[1] if meta else ''
+            excerpt = ' '.join(unescape(re.sub(r'<[^>]+>', '', excerpt_raw)).split())
             cat = next((k for k, urls in SECTIONS.items() if path in urls), '随笔')
-            posts[path] = (date, unescape(title[1]).strip(), cat)
+            posts[path] = (date, unescape(title[1]).strip(), cat, excerpt)
     if len(posts) < 4:
         raise ValueError('博客列表结构或日期范围有变化，请检查近作来源后再生成')
     return sorted(posts.items(), key=lambda entry: entry[1][0], reverse=True)
@@ -57,13 +67,17 @@ def sync(root, check=True):
     posts = feed(root)
     rows, cards = [], []
     counts = {'全部': len(posts), '手记': 0, '随笔': 0, '研究': 0}
-    for url, (date, title, cat) in posts:
+    for url, (date, title, cat, excerpt) in posts:
         href, label = escape(url), escape(title)
         counts[cat] += 1
         rows.append(f'<a class="row" href="{href}"><span>{label}</span>{ARROW}</a>')
-        cards.append(f'<a class="writing-card" data-cat="{cat}" href="{href}">\n'
-                     f'<h3>{label}</h3>\n<div class="writing-card-top"><em>{cat}</em>'
-                     f'<time datetime="{date.date()}">{date:%Y.%m.%d}</time></div>\n</a>')
+        cards.append(
+            f'<a class="writing-card" data-cat="{cat}" href="{href}">\n'
+            f'<div class="writing-card-top"><em>{cat}</em><time datetime="{date.date()}">{date:%Y.%m.%d}</time></div>\n'
+            f'<h3><span>{label}</span>{OUT_ICON}</h3>\n'
+            f'<p>{escape(excerpt)}</p>\n'
+            f'</a>'
+        )
     updates = {}
     for file in ('index.html', 'writing.html'):
         page = root/file
@@ -80,7 +94,7 @@ def sync(root, check=True):
         first = next(i for i, item in enumerate(search) if item[2] == '文章')
         urls = {url for url, _ in posts}
         search = [item for item in search if item[2] != '文章' or item[1] not in urls]
-        search[first:first] = [[title, url, '文章'] for url, (_, title, _) in posts]
+        search[first:first] = [[title, url, '文章'] for url, (_, title, _, _) in posts]
         result = json.dumps(search, ensure_ascii=False).replace('<', r'\u003c')
         html = replace_part(html, marker, '</script>', result)
         if html != old:
