@@ -8,7 +8,7 @@
   1456:1.78,1380:0.46,3324:0.46,
   new5:1.46,press1:0.71,film10:0.71,
   mark:4.62,wall:1.0,pressmark:1.0,
-  home:1.78,blog:1.78,campus:1.78
+  home:1.78,blog:1.78,campus:1.78,'../press':1.78
  }
  const books={
   '短片':[
@@ -25,8 +25,8 @@
    ['小雪','八桂教育 × 北艺',3324]
   ],
   '版式':[
-   ['以梦为马','元旦文艺汇演 · 2026','new5','new1','new2','new3','new4','new6'],
    ['春潮报','校园报刊','press1','press11','press12','press16','may8','may3','may1','oct16','oct15','oct12','oct3'],
+   ['以梦为马','元旦文艺汇演 · 2026','new5','new1','new2','new3','new4','new6'],
    ['招生宣传片','剧本节选 · 2026','film10','film12','film2','film6']
   ],
   '标识':[
@@ -37,7 +37,8 @@
   '网页':[
    ['裕野','个人主页','home','/#portfolio'],
    ['博客','随笔与手记','blog','/blog/'],
-   ['校园群矩阵','校园社群运营','campus','/campus.html']
+   ['校园群矩阵','校园社群运营','campus','/campus.html'],
+   ['记者团培训手册','校园拍摄与剪辑教程','../press','https://kangjunshu.github.io/by-press-handbook/']
   ]
  }
  const compact=root.hasAttribute('compact'),stage=root.hasAttribute('stage')
@@ -64,13 +65,24 @@
  :is(button,a,summary):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
  [hidden]{display:none!important}
 
- /* === Compact & Selected Shelf Drawer === */
- details{
-  background:color-mix(in srgb,var(--paper) 62%,var(--soft));
+ /* === Static Always-Open Shelf (compact homepage) & Collapsible Drawer (selected.html) === */
+ details,.shelf{
+  background:var(--surface,color-mix(in srgb,var(--paper) 62%,var(--soft)));
   border:1px solid var(--line2);
-  border-radius:18px;
-  padding:0 23px;
+  border-radius:16px;
+  padding:0 22px;
  }
+ .shelf{padding:18px 22px 20px}
+ .shelf-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 14px;
+ }
+ .shelf-title{
+  display:inline-flex;align-items:center;gap:9px;
+  font-weight:400;font-size:16.5px;line-height:1.4;color:var(--ink);
+  text-shadow:var(--label-ink,none);
+ }
+ .shelf-title svg{width:18px;height:18px;color:var(--muted);flex:none}
  summary{
   list-style:none;display:flex;align-items:center;justify-content:space-between;
   min-height:66px;font-weight:400;font-size:17px;
@@ -86,11 +98,11 @@
 
  .toolbar{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:0 0 18px;
+  margin:0 0 16px;
  }
  .tabs{
   position:relative;display:inline-flex;align-items:center;gap:2px;
-  padding:3px;border-radius:999px;
+  padding:3px;border-radius:999px;margin-left:-3px;
   background:color-mix(in srgb,var(--ink) 4.2%,transparent);
  }
  .tab-pill{
@@ -126,9 +138,9 @@
   padding:0 0 24px;
  }
  .row[data-kind="海报"]{grid-template-columns:1.48fr 1fr 1fr}
- .row[data-kind="版式"]{grid-template-columns:1.32fr 1fr 1fr}
+ .row[data-kind="版式"]{grid-template-columns:1fr 1.32fr 1fr}
  .row[data-kind="标识"]{grid-template-columns:1.38fr 1fr 1fr}
- .row[data-kind="网页"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .row[data-kind="网页"]{grid-template-columns:repeat(4,minmax(0,1fr))}
  .item{text-align:left;min-width:0;display:block}
  figure{
   position:relative;display:grid;place-items:center;margin:0;
@@ -179,17 +191,20 @@
 
  @media(max-width:700px){
   details{padding:0 15px}
+  .shelf{padding:16px 17px 18px;border-radius:14px}
+  .shelf-head{margin-bottom:12px}
+  .shelf-title{font-size:15.5px}
   summary{min-height:58px;font-size:15.5px}
   .toolbar{gap:8px;margin-bottom:14px}
-  .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none;margin-left:-3px}
   .tabs::-webkit-scrollbar{display:none}
   .tabs button{font-size:12.5px;padding:6px 10px}
   .more{font-size:12px}
   .more span{display:none}
   .row,.row[data-kind]{
    display:flex;overflow-x:auto;gap:12px;
-   margin:0 -15px;padding:0 15px 18px;
-   scroll-padding-inline:15px;scroll-snap-type:x mandatory;
+   margin:0 -17px;padding:0 17px 18px;
+   scroll-padding-inline:17px;scroll-snap-type:x mandatory;
    scrollbar-width:none;
    -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 5%,#000 95%,transparent 100%);
    mask-image:linear-gradient(90deg,transparent 0%,#000 5%,#000 95%,transparent 100%);
@@ -260,8 +275,8 @@
  }
 
  .stage-viewport{
-  position:relative;width:100%;height:clamp(320px,50svh,490px);
-  overflow:hidden;perspective:1400px;perspective-origin:50% 50%;
+  position:relative;width:100%;height:clamp(340px,52svh,510px);
+  overflow-x:clip;overflow-y:visible;perspective:1400px;perspective-origin:50% 50%;
   cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;
  }
  .stage-viewport.is-dragging{cursor:grabbing}
@@ -278,36 +293,23 @@
  .stage-item .frame{
   position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;
   display:grid;place-items:center;
-  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 26px 64px -22px rgba(0,0,0,.78);
+  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 20px 44px -18px rgba(0,0,0,.62);
   transition:box-shadow .38s ease;
  }
  :host-context([data-mode="light"]) .stage-item .frame{
-  box-shadow:0 0 0 1px rgba(17,22,29,.08),0 22px 52px -22px rgba(15,35,66,.24);
+  box-shadow:0 0 0 1px rgba(17,22,29,.08),0 18px 40px -18px rgba(15,35,66,.20);
  }
  .stage-item.active .frame{
   box-shadow:
-   0 0 0 1px rgba(255,255,255,.16),
-   0 34px 86px -22px rgba(0,0,0,.84),
-   0 12px 28px -10px rgba(0,0,0,.46);
+   0 0 0 1px rgba(255,255,255,.14),
+   0 24px 52px -18px rgba(0,0,0,.68),
+   0 8px 20px -10px rgba(0,0,0,.38);
  }
  :host-context([data-mode="light"]) .stage-item.active .frame{
   box-shadow:
    0 0 0 1px rgba(17,22,29,.1),
-   0 30px 72px -24px rgba(15,35,66,.28),
-   0 10px 24px -10px rgba(15,35,66,.12);
- }
- .stage-item .frame::after{
-  content:"";position:absolute;inset:auto 0 0;height:2px;pointer-events:none;z-index:3;
-  background:linear-gradient(90deg,transparent 12%,var(--aqua),#fff 50%,var(--blue),transparent 88%);
-  opacity:0;
- }
- @media(prefers-reduced-motion:no-preference){
-  .stage-item.active .frame::after{animation:stage-light .9s cubic-bezier(.22,.65,.32,1) both}
- }
- @keyframes stage-light{
-  0%{opacity:0;transform:scaleX(.25)}
-  38%{opacity:.95;transform:scaleX(1)}
-  100%{opacity:0;transform:scaleX(1)}
+   0 22px 48px -18px rgba(15,35,66,.22),
+   0 8px 18px -10px rgba(15,35,66,.10);
  }
  .stage-item img{
   display:block;width:100%;height:100%;object-fit:cover;
@@ -414,11 +416,14 @@
  .page{
   grid-template:100% / 100%;min-height:0;height:100%;flex:none;width:100%;
   display:grid;place-items:center;overflow:auto;scroll-snap-align:center;
-  padding:8px 16px;
+  padding:36px 20px;
  }
  .page img{
   display:block;max-width:96%;max-height:100%;object-fit:contain;
-  border-radius:8px;box-shadow:0 16px 48px rgba(0,0,0,.22);cursor:zoom-in;
+  border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.20);cursor:zoom-in;
+ }
+ @media(max-width:700px){
+  .page{padding:28px 16px}
  }
  .page.zoom{display:block}
  .page.zoom img{max-height:none;max-width:none;width:max(160%,1000px);cursor:zoom-out;margin:0 auto}
@@ -445,7 +450,9 @@
  }
  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
  </style>
- <details open><summary>${compact?'作品':'设计作品'}</summary><div class="toolbar"><div class="tabs"><span class="tab-pill" aria-hidden="true"></span>${Object.keys(books).map(s=>'<button>'+s+'</button>').join('')}</div>${compact?'<a class="more" href="/selected.html#editions"><span>全部作品</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>':''}</div><div class="row"></div><slot hidden></slot></details>
+ ${compact
+  ? `<div class="shelf"><div class="shelf-head"><span class="shelf-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 9h8M8 13h5"/></svg>作品</span><a class="more" href="/selected.html#editions"><span>全部作品</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div><div class="toolbar"><div class="tabs"><span class="tab-pill" aria-hidden="true"></span>${Object.keys(books).map(s=>'<button>'+s+'</button>').join('')}</div></div><div class="row"></div><slot hidden></slot></div>`
+  : `<details open><summary>设计作品</summary><div class="toolbar"><div class="tabs"><span class="tab-pill" aria-hidden="true"></span>${Object.keys(books).map(s=>'<button>'+s+'</button>').join('')}</div></div><div class="row"></div><slot hidden></slot></details>`}
  <dialog aria-label="作品大图"><button class="close" aria-label="关闭"></button><div class="viewer"></div><div class="bar"><button aria-label="上一页"></button><span aria-live="polite"></span><button aria-label="下一页"></button></div></dialog>`
 
  const $=s=>el.querySelector(s)
@@ -485,7 +492,7 @@
  viewer.onclick=e=>{if(e.target.tagName==='IMG')e.target.parentElement.classList.toggle('zoom')}
 
  if(stage){
-  const shell=el.querySelector('details')
+  const shell=el.querySelector('details,.shelf')
   const wrap=document.createElement('div')
   wrap.className='tabs-wrap'
   wrap.append(tabsWrap)
@@ -510,7 +517,7 @@
   function itemSize(kind,id,vw,vh){
    const isMob=vw<=700
    const maxW=isMob?vw*0.76:Math.min(vw*0.62,680)
-   const maxH=Math.max(150,vh*0.88)
+   const maxH=Math.max(150,vh*0.80)
    if(kind==='标识'){
     const h=Math.min(maxH*0.78,isMob?200:290)
     const w=Math.min(maxW,h*1.62)

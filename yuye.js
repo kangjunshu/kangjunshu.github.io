@@ -121,7 +121,7 @@ for(const panel of all('.files')){
   const childAnims=[]
   const half=(panel.getBoundingClientRect().width-parseFloat(getComputedStyle(panel).columnGap))/2
   const closed=open?start.height:d.querySelector('summary').getBoundingClientRect().height+2
-  if(wide){
+  if(wide&&other){
    if(open){panel.classList.add('expanded');cell.classList.add('chosen');other.inert=true}
    childAnims.push(other.animate([{opacity:open?1:0},{opacity:open?0:1}],{duration:reduce.matches?0:190,delay:open||reduce.matches?0:200,fill:'both'}))
    if(right)d.style.marginLeft='auto'
@@ -129,7 +129,7 @@ for(const panel of all('.files')){
   d.classList.add('moving')
   d.open=true
   const full=d.getBoundingClientRect()
-  const a={height:closed+'px',width:(wide?half:start.width)+'px'}
+  const a={height:closed+'px',width:(wide&&other?half:start.width)+'px'}
   const b={height:full.height+'px',width:full.width+'px'}
   for(const el of body){
    el.style.width=el.getBoundingClientRect().width+'px'
@@ -152,7 +152,7 @@ for(const panel of all('.files')){
   if(!open||narrow.matches){
    panel.classList.remove('expanded')
    cell.classList.remove('chosen')
-   other.inert=false
+   if(other)other.inert=false
   }
   childAnims.forEach(an=>an.cancel())
   busy=false
@@ -162,6 +162,7 @@ for(const panel of all('.files')){
   if(busy)return
   panel.classList.remove('expanded')
   for(const el of panel.children){el.inert=false;el.classList.remove('chosen')}
+  if(panel.classList.contains('single-file'))return
   const active=pairs.find(d=>d.open)
   if(active&&!narrow.matches){
    panel.classList.add('expanded')
@@ -199,9 +200,27 @@ const clock=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-di
 function updateTime(){$('time').textContent='北海  '+clock.format(new Date())}
 const toolsList=$('.about-card .tools')
 if(toolsList){
- const edge=()=>toolsList.classList.toggle('end',toolsList.scrollTop+toolsList.clientHeight>=toolsList.scrollHeight-1)
+ const toolsWrap=toolsList.closest('.tools-wrap')
+ const edge=()=>{
+  const atEnd=toolsList.scrollTop+toolsList.clientHeight>=toolsList.scrollHeight-2
+  toolsList.classList.toggle('end',atEnd)
+  toolsWrap?.classList.toggle('end',atEnd)
+ }
  toolsList.addEventListener('scroll',edge,{passive:true})
  new ResizeObserver(edge).observe(toolsList)
+ requestAnimationFrame(edge)
+}
+const playStrips=$('.play-strips')
+if(playStrips){
+ const playWrap=playStrips.closest('.play-strips-wrap')
+ const edge=()=>{
+  const atEnd=playStrips.scrollTop+playStrips.clientHeight>=playStrips.scrollHeight-2
+  playStrips.classList.toggle('end',atEnd)
+  playWrap?.classList.toggle('end',atEnd)
+ }
+ playStrips.addEventListener('scroll',edge,{passive:true})
+ new ResizeObserver(edge).observe(playStrips)
+ requestAnimationFrame(edge)
 }
 updateTime();setInterval(updateTime,1000)
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=Math.PI
@@ -415,7 +434,7 @@ function destination(dir){
  if(dir>0&&scrollY>=runway()-3)return gate
 }
 function bypass(e){
- return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,yuye-editions,.tools,details[open],.reel-stage.dragging')
+ return inside||dlg.open||leaving||restoring||e.target.closest?.('dialog,input,textarea,select,yuye-editions,.tools,.play-strips,details[open],.reel-stage.dragging')
 }
 function take(e){
  if(e.cancelable)e.preventDefault()

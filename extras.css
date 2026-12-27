@@ -188,7 +188,11 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
  .post-list .post-card.post.photo[href="/paper/"] .cover:before{background-position:37% 30%}
 }
 
-.brand-header .brand-wrap .brand-name{font-family:Reading,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.01em;font-weight:600}
+@font-face{font-family:Tall;src:url(/tall.woff);font-display:swap}
+.brand-header .brand-wrap .brand-name{display:inline-flex;align-items:baseline;font-family:Reading,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.01em;font-weight:600}
+.brand-header .brand-wrap .brand-name .brand-yuye{position:relative;display:inline-block;font-family:Tall,Reading,sans-serif;font-style:normal;font-weight:400;font-size:1.3em;letter-spacing:-.024em;line-height:1;margin-right:.28em;vertical-align:-.025em}
+.brand-header .brand-wrap .brand-name .brand-yuye::after{content:"";position:absolute;width:.15em;aspect-ratio:1;top:.13em;right:-.21em;background:hsl(207 90% 54%);border-radius:100%;box-shadow:0 0 .24em #2196f353}
+.brand-header .brand-wrap .brand-name .brand-cn{font-family:Reading,system-ui,"Microsoft YaHei",sans-serif;font-weight:600;letter-spacing:.01em}
 #rightbar-region .widget-body:has(.harbour,.coastnote){background:transparent;padding:0;box-shadow:none}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote){padding-inline:1.1rem}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote) .widget-header{margin:0 0 .7rem;padding:0;color:var(--text-p1);font-weight:600}
