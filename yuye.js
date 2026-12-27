@@ -837,7 +837,8 @@ function makeIntroGPU(){
    for(let i=0;i<used;i+=9){
     data[i]=(data[i]-left*w)*zoom
     data[i+1]=(data[i+1]-top*h)*zoom
-    data[i+6]*=remaining*remaining
+    // xy, uv, rgba, mode — alpha is the eighth float.
+    data[i+7]*=remaining*remaining
    }
    drawOverlay()
    // Only the ring is magnified. Draw the live response in viewport space
@@ -1321,30 +1322,64 @@ function installHorizon(){
  const c=wave.getContext('2d'),dots=name.getContext('2d')
  if(!c||!dots)return
  let visible=false,raf=0,last=0,phase=0,aim=.65,focus=aim
+ // Mixed shapes follow a short-lived pointer trail. Build the type mask
+ // only when the size or font changes, never on a pointer event.
+ let cells=[],step=0,active=false,px=0,py=0,markDirty=false,hover=0,lift=0
  function wordmark(){
   const w=name.clientWidth,h=name.clientHeight
   if(!w||!h)return
-  const dpi=Math.min(devicePixelRatio,2),step=Math.max(3,w/148)
+  const dpi=Math.min(devicePixelRatio,2)
   name.width=Math.round(w*dpi);name.height=Math.round(h*dpi)
   dots.setTransform(dpi,0,0,dpi,0,0)
-  dots.fillStyle=dark()?'#8ebeff59':'#5288cf87'
-  for(let y=step*.5;y<h+step;y+=step){
-   for(let x=step*.5;x<w;x+=step){
-    const r=step*.33
-    dots.beginPath()
-    if(x<w*.32){dots.moveTo(x,y-r);dots.lineTo(x+r,y+r);dots.lineTo(x-r,y+r)}
-    else if(x<w*.68)dots.arc(x,y,r,0,pi*2)
-    else dots.rect(x-r,y-r,2*r,2*r)
-    dots.fill()
-   }
+  step=w/Math.round(w/Math.max(2.35,w/161))
+  const mask=document.createElement('canvas')
+  mask.width=w;mask.height=h
+  const ink=mask.getContext('2d',{willReadFrequently:true})
+  ink.font='900 100px DM, sans-serif'
+  const text='Kang Junshu',m=ink.measureText(text),cap=m.actualBoundingBoxAscent||73
+  ink.scale(w*.974/m.width,h*1.05/cap)
+  ink.lineWidth=4.2;ink.lineJoin='round'
+  ink.fillText(text,m.width*.013,cap*1.22)
+  ink.strokeText(text,m.width*.013,cap*1.22)
+  const pixels=ink.getImageData(0,0,w,h).data
+  cells=[]
+  for(let y=step*.5;y<h;y+=step)for(let x=step*.5;x<w;x+=step){
+   if(pixels[4*(Math.floor(y)*w+Math.floor(x))+3]>127)continue
+   const band=x/w+.06*Math.sin(x*.025+y*.041)+.024*Math.cos(x*.047-y*.062)
+   cells.push({x,y,shape:band<.33?0:band<.66?1:2,charge:0})
   }
-  dots.globalCompositeOperation='destination-out'
-  dots.fillStyle='#000'
-  dots.font='bold 100px DM, sans-serif'
-  const text='Kang Junshu',m=dots.measureText(text)
-  dots.scale(w*.986/m.width,h*1.03/(m.actualBoundingBoxAscent||73))
-  dots.fillText(text,m.width*.007,(m.actualBoundingBoxAscent||73)*1.29)
-  dots.globalCompositeOperation='source-over'
+  paintName()
+ }
+ function paintName(){
+  const radius=Math.min(155,name.clientWidth*.24)
+  const base=dark()?'#98bcf36e':'#5282b975'
+  dots.clearRect(0,0,name.clientWidth,name.clientHeight)
+  markDirty=active
+  for(const cell of cells){
+   const {x,y}=cell,dx=x-px,dy=y-py
+   const force=active?ease(1-Math.sqrt(dx*dx+dy*dy)/radius):0
+   const a=cell.charge=Math.max(force,cell.charge*.89)
+   if(a>.01)markDirty=true
+   const shape=(cell.shape+Math.floor(a*2.99))%3
+   const r=step*(.36+.105*a)
+   dots.fillStyle=a>.57?(dark()?'#80ebff':'#2387eb'):a>.23?'#438efebd':a>.07?'#86baffa8':base
+   if(shape===2){dots.fillRect(x-r,y-r,2*r,2*r);continue}
+   dots.beginPath()
+   if(shape===0){dots.moveTo(x,y-r);dots.lineTo(x+r,y+r);dots.lineTo(x-r,y+r)}
+   else dots.arc(x,y,r,0,pi*2)
+   dots.fill()
+  }
+ }
+ function touchName(e){
+  if(reduce.matches)return
+  const rect=name.getBoundingClientRect()
+  px=e.clientX-rect.left;py=e.clientY-rect.top
+  active=markDirty=true
+ }
+ name.addEventListener('pointermove',touchName)
+ name.addEventListener('pointerdown',touchName)
+ for(const type of ['pointerleave','pointercancel','pointerup']){
+  name.addEventListener(type,()=>{active=false})
  }
  function draw(){
   const w=wave.width,h=wave.height,t=phase
@@ -1357,9 +1392,11 @@ function installHorizon(){
    c.fillStyle=g
    for(let i=0;i<w;i++){
     const x=i/w,d=x-focus
-    const crest=Math.sin(x*6+t+j*.42)+.37*Math.cos(13*x-t*.76+j)
-    const y=.88+.082*crest+.042*j-.16*Math.exp(-d*d*10)+.023*Math.sin(23*x+t+j*.65)
-    const span=.40+.10*Math.cos(x*9+t*.67+j*.6)
+    const follow=Math.exp(-d*d*17)
+    const crest=Math.sin(x*6+t+j*.65)+.55*Math.cos(13*x-t*.88+j)
+    const silk=Math.sin(x*19+crest*1.9+t*.5+j*.74)
+    const y=.845+.083*crest+.058*j-.11*follow+.038*silk-lift*follow*.19
+    const span=.44+.12*Math.cos(x*9+t*.67+j*.6)+.065*silk+.14*lift*follow
     c.setTransform(1,0,0,h*span,i,y*h)
     c.fillRect(0,-1,1,2)
    }
@@ -1369,8 +1406,10 @@ function installHorizon(){
   raf=0
   if(!visible||document.hidden||reduce.matches)return
   if(ms-last>=32){
-   phase+=Math.min(60,ms-last)*.00048;last=ms
-   focus+=(aim-focus)*.085;draw()
+   phase+=Math.min(60,ms-last)*.00081;last=ms
+   focus+=(aim-focus)*.17;lift+=(hover-lift)*.13
+   draw()
+   if(markDirty)paintName()
   }
   raf=requestAnimationFrame(loop)
  }
@@ -1380,10 +1419,17 @@ function installHorizon(){
   wordmark();draw()
   if(!raf&&!reduce.matches)raf=requestAnimationFrame(loop)
  }
- wave.parentElement.addEventListener('pointermove',e=>{
+ function steer(e){
   const rect=wave.getBoundingClientRect()
   aim=clamp((e.clientX-rect.left)/rect.width)
- })
+  hover=1.25-.75*clamp((e.clientY-rect.top)/rect.height)
+ }
+ const tide=wave.parentElement
+ tide.addEventListener('pointermove',steer)
+ tide.addEventListener('pointerdown',steer)
+ for(const type of ['pointerleave','pointerup','pointercancel']){
+  tide.addEventListener(type,()=>{hover=0;aim=.65})
+ }
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh()}).observe(box)
  new ResizeObserver(refresh).observe(box)
  new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['data-mode']})

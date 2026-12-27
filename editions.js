@@ -498,6 +498,22 @@
   @keyframes enlarge{from{opacity:0;transform:scale(.95)}}
  }
  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+ :host([compact]) .shelf-title{font-size:var(--drawer-head,17px);line-height:1.52}
+ :host([compact]) .shelf-title svg{width:var(--drawer-icon,19px);height:var(--drawer-icon,19px)}
+ :host([compact]) .shelf-head{margin-bottom:18px}
+ :host([compact]) .toolbar{margin-bottom:19px}
+ :host([compact]) .tabs button{font-size:13.5px;padding:8px 14px}
+ :host([compact]) .row{gap:16px}
+ :host([compact]) figure{height:clamp(174px,19.2vw,222px)}
+ :host([compact]) .item b{font-size:15px;margin-top:13px;line-height:1.55}
+ :host([compact]) .item small{font-size:12.5px}
+ @media(max-width:700px){
+  :host([compact]) .tabs button{font-size:13px;padding:7px 10px}
+  :host([compact]) .row{gap:14px}
+  :host([compact]) .item{flex-basis:68%}
+  :host([compact]) figure{height:174px}
+  :host([compact]) .item b{font-size:14.5px;margin-top:11px}
+ }
  </style>
  ${compact
   ? `<div class="shelf"><div class="shelf-head"><span class="shelf-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 9h8M8 13h5"/></svg>作品</span></div><div class="toolbar"><div class="tabs"><span class="tab-pill" aria-hidden="true"></span>${Object.keys(books).map(s=>'<button>'+s+'</button>').join('')}</div></div><div class="row"></div><slot hidden></slot></div>`
