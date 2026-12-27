@@ -419,6 +419,10 @@ article.md-text.content{font-weight:400}
 /* Match the handbook's Regular text rendering. Only adjust plain article copy. */
 article.md-text.content > p:not([class]){-webkit-font-smoothing:antialiased}
 
+article.md-text.content > p:not([class],[style]){
+  color:color-mix(in srgb,var(--text-p1) 97%,transparent);
+}
+
 /* Reading uses static faces. Retain some of Medium's ink without changing metrics. */
 .post-list .post-card.post:not(.photo) .post-title,
 .post-list .post-card.post:not(.photo) .meta.cap,
@@ -426,8 +430,8 @@ article.md-text.content > p:not([class]){-webkit-font-smoothing:antialiased}
 .page-footer .sitemap .sitemap-group > span,
 .page-footer .text a:not([class]){
   font-weight:400;
-  text-shadow:0 0 0 color-mix(in srgb,currentColor 42%,transparent);
+  text-shadow:none;
 }
 .post-list .post-card.post:not(.photo) .post-title,
-.page-footer .sitemap .sitemap-group > span{text-shadow:0 0 0 color-mix(in srgb,currentColor 54%,transparent)}
+.page-footer .sitemap .sitemap-group > span{text-shadow:0 0 0 color-mix(in srgb,currentColor 20%,transparent)}
 .page-footer{-webkit-font-smoothing:antialiased}
