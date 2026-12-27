@@ -184,6 +184,7 @@ const main=$('main'),opening=$('#opening'),advance=$('#advance'),gate=$('#gate')
 let scene=root.classList.contains('intro-running')?0:2
 main.inert=scene<2
 function finishIntro(){
+ releaseIntro()
  ringFrame=washLayer=null
  scene=2
  root.classList.add('free')
@@ -533,11 +534,186 @@ function glyphAtlas(mobile,night){
  for(let k=0;k<chars.length;k++)ink.fillText(chars[k],k*16+8,8)
  return alphabet={mobile,night,tile,chars}
 }
-function current({ctx:output,w,h},t,hero=false){
+// WebKit opening only. Submit the original light shapes and atlas glyphs
+// together, avoiding per-character calls and repeated Canvas gradient strokes.
+let introGPU, gpuUnavailable=false
+function makeIntroGPU(){
+ const canvas=document.createElement('canvas')
+ canvas.setAttribute('aria-hidden','true')
+ canvas.style.setProperty('dynamic-range-limit','standard')
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
+ if(!gl)return null
+ const program=gl.createProgram()
+ function shader(type,source){
+  const s=gl.createShader(type)
+  gl.shaderSource(s,'#version 300 es\n'+source);gl.compileShader(s)
+  gl.attachShader(program,s);gl.deleteShader(s)
+ }
+ shader(gl.VERTEX_SHADER,`
+ layout(location=0) in vec2 position;
+ layout(location=1) in vec2 uv;
+ layout(location=2) in vec4 rgba;
+ layout(location=3) in float kind;
+ uniform vec2 size;
+ out vec2 coord;
+ out vec4 color;
+ flat out float mode;
+ void main(){
+  gl_Position=vec4(position/size*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+  coord=uv;color=rgba;mode=kind;
+ }`)
+ shader(gl.FRAGMENT_SHADER,`
+ precision highp float;
+ in vec2 coord;
+ in vec4 color;
+ flat in float mode;
+ uniform sampler2D atlas;
+ out vec4 frag;
+ void main(){
+  float opacity=color.a;
+  if(mode==0.) opacity*=max(0.,1.-length(coord));
+  else if(mode==1.) opacity*=texture(atlas,coord).a;
+  else {
+   // One ribbon replaces overlapping strokes of the same color. Preserve
+   // their individual widths and source-over transmittance.
+   float d=abs(coord.y), edge=max(fwidth(coord.y),0.00001);
+   float light=1.;
+   if(mode<4.){
+    float strength=opacity*max(0.,min(coord.x,1.));
+    for(int i=1;i<=9;i++){
+     if(mode==3.&&i%2==0)continue;
+     float width=.0015+.008*float(i);
+     light*=1.-strength*clamp(.5+(width-d)/edge,0.,1.);
+    }
+   }else{
+    for(int i=1;i<=16;i++){
+     if(mode==5.&&i%2==0)continue;
+     float width=.001+.0008*float(i*i);
+     light*=1.-opacity*(.024+.12/float(i))*clamp(.5+(width-d)/edge,0.,1.);
+    }
+   }
+   opacity=1.-light;
+  }
+  frag=vec4(color.rgb,opacity);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+  console.warn(gl.getProgramInfoLog(program));gl.deleteProgram(program);return null
+ }
+ gl.useProgram(program)
+ const size=gl.getUniformLocation(program,'size'),buffer=gl.createBuffer()
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+ ;[2,2,4,1].forEach((n,i)=>{
+  gl.enableVertexAttribArray(i)
+  gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,[0,8,16,32][i])
+ })
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
+ let data=new Float32Array(54*5000),used=0,lastTile,R,G,B,A,mode
+ function ink(hex,a,m){
+  if(m===1)inkStart=used/9
+  R=parseInt(hex.slice(1,3),16)/255;G=parseInt(hex.slice(3,5),16)/255;B=parseInt(hex.slice(5,7),16)/255
+  A=a*(hex.length===9?parseInt(hex.slice(7),16)/255:1);mode=m
+ }
+ function point(x,y,u,v){
+  if(used+9>data.length){const next=new Float32Array(data.length*2);next.set(data);data=next}
+  data[used++]=x;data[used++]=y;data[used++]=u;data[used++]=v
+  data[used++]=R;data[used++]=G;data[used++]=B;data[used++]=A;data[used++]=mode
+ }
+ function quad(x,y,X,Y,S,T,l,r,v,b){
+  point(x,y,l,v);point(x+X,y+Y,r,v);point(x+S,y+T,l,b)
+  point(x+S,y+T,l,b);point(x+X,y+Y,r,v);point(x+X+S,y+Y+T,r,b)
+ }
+ function glow(x,y,w,h,a,col,angle=0){
+  ink(col,a,0)
+  const cos=Math.cos(angle),sin=Math.sin(angle),X=cos*w,Y=sin*w,S=-sin*h,T=cos*h
+  quad(x-X-S,y-Y-T,2*X,2*Y,2*S,2*T,-1,1,-1,1)
+ }
+ // Signed distance across the normal of each segment.
+ let left,top,right,bottom,prev
+ function strip(first,x,y,nx,ny,t,span){
+  if(!first){
+   point(left,top,prev,-span);point(right,bottom,prev,span);point(x-nx,y-ny,t,-span)
+   point(x-nx,y-ny,t,-span);point(right,bottom,prev,span);point(x+nx,y+ny,t,span)
+  }
+  left=x-nx;top=y-ny;right=x+nx;bottom=y+ny;prev=t
+ }
+ function ribbon(w,u,path,peak,hue,v,mobile){
+  ink(hue,v*(mobile?.17:.10),mobile?3:2)
+  const dx=w/60
+  let y=path(-1),next=path(0),before=y
+  for(let i=-1;i<=61;i++){
+   const slope=(next-before)/(dx*(i===-1?1:2)),ny=.08*u/Math.sqrt(1+slope*slope)
+   strip(i===-1,i*dx,y,-slope*ny,ny,Math.min(i/60/peak,(1-i/60)/(1-peak)),.08)
+   before=y;y=next;next=path(i+2)
+  }
+ }
+ function arc(cx,cy,rad,angle,hue,q,mobile){
+  ink(hue,q,mobile?5:4)
+  for(let i=0;i<=128;i++){
+   const a=angle-1.12+2.24*i/128,x=rad*Math.cos(a),y=rad*Math.sin(a)
+   strip(i===0,cx+x,cy+y,x*.22,y*.22,0,.22)
+  }
+ }
+ // Rasterize the broad wash into a bounded SDR attachment. Upscale on
+ // the GPU before adding the glyphs at the original backing resolution.
+ const layer=gl.createFramebuffer(),paint=gl.createRenderbuffer()
+ let W,H,inkStart,compact
+ function start(el,w,h,paper,atlas){
+  if(canvas.width!==el.width||canvas.height!==el.height){
+   canvas.width=el.width;canvas.height=el.height
+  }
+  const factor=Math.min(1,900/Math.max(w,h))
+  const width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor))
+  compact=w<700
+  gl.bindFramebuffer(gl.FRAMEBUFFER,compact?null:layer)
+  if(!compact&&(width!==W||height!==H)){
+   W=width;H=height
+   gl.bindRenderbuffer(gl.RENDERBUFFER,paint)
+   gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,W,H)
+   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,paint)
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Opening framebuffer')
+  }
+  gl.viewport(0,0,compact?canvas.width:W,compact?canvas.height:H)
+  gl.uniform2f(size,w,h)
+  if(lastTile!==atlas.tile){
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas.tile)
+   lastTile=atlas.tile
+  }
+  used=0;ink(paper==='#fff'?'#ffffff':paper,1,0)
+  gl.clearColor(R,G,B,1);gl.clear(gl.COLOR_BUFFER_BIT)
+ }
+ function glyph(index,x,y,a){
+  A=a
+  quad(x-8,y-8,16,0,0,16,index/5,(index+1)/5,0,1)
+ }
+ function flush(){
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STREAM_DRAW,0,used)
+  if(compact)gl.drawArrays(gl.TRIANGLES,0,used/9)
+  else{
+   gl.drawArrays(gl.TRIANGLES,0,inkStart)
+   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null)
+   gl.blitFramebuffer(0,0,W,H,0,0,canvas.width,canvas.height,gl.COLOR_BUFFER_BIT,gl.LINEAR)
+   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null)
+   gl.viewport(0,0,canvas.width,canvas.height)
+   gl.drawArrays(gl.TRIANGLES,inkStart,used/9-inkStart)
+  }
+  if(!canvas.isConnected)zones[0].el.after(canvas)
+ }
+ canvas.addEventListener('webglcontextlost',()=>{if(canvas.isConnected){canvas.remove();gpuUnavailable=true;introGPU=null;dirty=true}})
+ return {start,glow,ribbon,arc,ink,glyph,flush,dispose(){canvas.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()}}
+}
+
+function releaseIntro(){
+ if(introGPU){introGPU.dispose();introGPU=null}
+}
+function current({ctx:output,w,h},t,hero=false,gpu=null){
  let c=output
  // Only the soft wash is sampled more sparsely. Keep type and interactive
  // glyphs on the original pixel grid, including during the handoff.
- if(webkitIntro&&!hero){
+ if(webkitIntro&&!hero&&!gpu){
   const scale=Math.min(.55,576/Math.max(w,h))
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
   if(!washLayer)washLayer=document.createElement('canvas').getContext('2d',openingContext)
@@ -564,15 +740,17 @@ function current({ctx:output,w,h},t,hero=false){
  if(paintMode!==night){
   paintMode=night;paper=getComputedStyle(root).getPropertyValue('--paper').trim()
  }
- {
+ const atlas=glyphAtlas(mobile,night)
+ if(gpu)gpu.start(output.canvas,w,h,paper,atlas)
+ else{
   c.save()
   c.resetTransform()
   c.fillStyle=paper
   c.fillRect(0,0,c.canvas.width,c.canvas.height)
   c.restore()
  }
- c.globalCompositeOperation='source-over'
- const glow=(X,Y,W,H,a,col,rot=0)=>{c.globalAlpha=a;halo(c,X,Y,W,H,col,rot)}
+ if(!gpu)c.globalCompositeOperation='source-over'
+ const glow=gpu?gpu.glow:(X,Y,W,H,a,col,rot=0)=>{c.globalAlpha=a;halo(c,X,Y,W,H,col,rot)}
  const blue=night?'#226dfaab':'#639fffb0',cyan=night?'#29bce697':'#80ebffb0',iris=night?'#584de184':'#9597ff96'
  const crest=X=>h*(mobile?.32:.43)+u*(.12*Math.sin(t*.49+X/w*2.1)-.54*(X/w-.4))+py
  let ax,ay
@@ -609,14 +787,17 @@ function current({ctx:output,w,h},t,hero=false){
    glow(w*.38,crest(w*.38)+.02*u,w*.63,u*.31,v*.54,cyan,-.4)
    for(let k=0;k<7;k++){
     const b=k/6,dy=(b-.5)*u*.38
-    const g = c.createLinearGradient(0,0,w,0)
     const hue=[iris,blue,cyan,blue,iris,cyan,blue][k]
-    g.addColorStop(0,hue.slice(0,7)+'00');g.addColorStop(.52+.25*Math.sin(t*.68+b*6),hue);g.addColorStop(1,hue.slice(0,7)+'00')
+    const peak=.52+.25*Math.sin(t*.68+b*6)
+    const path=i=>crest(w*i/60)+dy*(.68+.24*Math.cos(i/16+t*.51))+u*.036*Math.sin(i/17+t*.71+b*5)
+    if(gpu){gpu.ribbon(w,u,path,peak,hue,v,mobile);continue}
+    const g=c.createLinearGradient(0,0,w,0)
+    g.addColorStop(0,hue.slice(0,7)+'00');g.addColorStop(peak,hue);g.addColorStop(1,hue.slice(0,7)+'00')
     c.strokeStyle=g
     c.beginPath()
     for(let i=-1;i<=61;i++){
      const X=w*i/60
-     c.lineTo(X,crest(X)+dy*(.68+.24*Math.cos(i/16+t*.51))+u*.036*Math.sin(i/17+t*.71+b*5))
+     c.lineTo(X,path(i))
     }
     for(let j=1;j<=9;j+=mobile?2:1){
      c.globalAlpha=v*(mobile?.17:.10);c.lineWidth=u*(.003+.016*j)
@@ -632,6 +813,7 @@ function current({ctx:output,w,h},t,hero=false){
    for(let k=0;k<3;k++){
     let ang=a+k*2.095
     glow(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad,rad*.83,rad*.43,q*.92,[blue,cyan,ice][k],ang+pi/2)
+    if(gpu){gpu.arc(cx,cy,rad,ang,[blue,cyan,ice][k],q,mobile);continue}
     c.strokeStyle=[blue,cyan,ice][k]
     c.beginPath();c.arc(cx,cy,rad,ang-1.12,ang+1.12)
     for(let j=1;j<=16;j+=mobile?2:1){
@@ -641,7 +823,7 @@ function current({ctx:output,w,h},t,hero=false){
    }
   }
  }
- c.globalCompositeOperation='source-over'
+ if(!gpu)c.globalCompositeOperation='source-over'
  if(c!==output){
   output.save();output.resetTransform()
   output.drawImage(c.canvas,0,0,output.canvas.width,output.canvas.height)
@@ -649,15 +831,7 @@ function current({ctx:output,w,h},t,hero=false){
   c=output
  }
  const step=mobile?13:15,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18)
- // WebKit: use the font cache instead of resampling a canvas for every
- // glyph. Keep the atlas during magnification and on the portfolio.
- const nativeInk=webkitIntro&&!hero&&arrivalStart===null
- const atlas=nativeInk?null:glyphAtlas(mobile,night)
- if(nativeInk){
-  c.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
-  c.textAlign='center';c.textBaseline='middle'
-  c.fillStyle=night?'#b2e7ff':'#185aa9'
- }
+ if(gpu)gpu.ink(night?'#b2e7ff':'#185aa9',1,1)
  for(let i=-1;i<w/step+1;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
   // Use the moving wash as the centre of the ambient glyph field.
@@ -684,13 +858,15 @@ function current({ctx:output,w,h},t,hero=false){
    const strength=(fade*(.32+.095*Math.sin(seed+t*1.5))+near*.93)*(1-.92*(1-ease((f-.2)/.44))*ease((Y/h-.36)/.11)*(1-ease((Y/h-.58)/.13)))
    if(strength<.046)continue
    const push=near*27/(dist+1)
-   c.globalAlpha=Math.min(.95,strength)
+   const alpha=Math.min(.95,strength)
    const symbol=letters[Math.abs(seed+Math.floor(t*(near>.22?10:.42)+f*3))%letters.length]
-   if(nativeInk)c.fillText(symbol,X+dx*push,Y+dy*push)
-   else c.drawImage(atlas.tile,32*atlas.chars.indexOf(symbol),0,32,32,X+dx*push-8,Y+dy*push-8,16,16)
+   if(gpu){gpu.glyph(atlas.chars.indexOf(symbol),X+dx*push,Y+dy*push,alpha);continue}
+   c.globalAlpha=alpha
+   c.drawImage(atlas.tile,32*atlas.chars.indexOf(symbol),0,32,32,X+dx*push-8,Y+dy*push-8,16,16)
   }
  }
- c.globalAlpha=1
+ if(gpu)gpu.flush()
+ else c.globalAlpha=1
 }
 function transition({ctx:c,w,h},q,t,top){
  c.clearRect(0,0,w,h)
@@ -775,10 +951,23 @@ function paintRing(ms,redraw){
  if(!el.width||!el.height)return
  // The extra full-size surface is needed only for the zoom and dissolve.
  if(webkitIntro&&arrivalStart===null&&p<=1){
+  if(!gpuUnavailable&&!reduce.matches){
+   try{
+    introGPU??=makeIntroGPU()
+    if(introGPU){
+     current({...zone,ctx},phase,false,introGPU)
+     zone.paintAt=ms
+     return
+    }
+   }catch(error){console.warn('Opening renderer',error);releaseIntro()}
+   gpuUnavailable=true
+  }
+  releaseIntro()
   current({...zone,ctx},phase)
   zone.paintAt=ms
   return
  }
+ releaseIntro()
  if(!ringFrame||ringFrame.width!==el.width||ringFrame.height!==el.height){
   ringFrame=document.createElement('canvas')
   ringFrame.width=el.width;ringFrame.height=el.height
@@ -907,10 +1096,10 @@ function tick(ms){
  if(pending){pending=false;sync()}
  // Scroll changes the text on every RAF; avoid running both sets of
  // translucent strokes at 60/120Hz during the first turn.
- if(webkitIntro&&turning&&scene>0&&scene<1&&!reduce.matches&&ms-last<28&&zones[0].paintAt&&paintMode===dark())return
+ if(webkitIntro&&!introGPU&&turning&&scene>0&&scene<1&&!reduce.matches&&ms-last<28&&zones[0].paintAt&&paintMode===dark())return
  if(p>1.08&&p<3.2&&!zones[1].paintAt)dirty=true
  const quiet=reduce.matches
- if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<30)))return
+ if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<(introGPU?14:30))))return
  const dt=Math.min(.055,(ms-last)/1000);last=ms
  if(!quiet){
   vx+=(75*(tx-x)-15*vx)*dt;vy+=(75*(ty-y)-15*vy)*dt;x+=vx*dt;y+=vy*dt
