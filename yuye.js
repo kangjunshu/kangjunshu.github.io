@@ -220,6 +220,15 @@ if(playStrips){
   playWrap?.classList.toggle('end',atEnd)
  }
  playStrips.addEventListener('scroll',edge,{passive:true})
+ // Keep a short glimpse of the third game even when descriptions wrap.
+ const fitGames=new ResizeObserver(()=>{
+  const [one,two]=playStrips.children
+  if(!two)return
+  const gap=parseFloat(getComputedStyle(playStrips).rowGap)
+  playStrips.style.setProperty('--play-window',(one.offsetHeight+two.offsetHeight+gap*2+19)+'px')
+  edge()
+ })
+ for(const game of playStrips.children)fitGames.observe(game)
  new ResizeObserver(edge).observe(playStrips)
  requestAnimationFrame(edge)
 }
@@ -1350,9 +1359,11 @@ function installHorizon(){
   }
   paintName()
  }
+ const tones=[[[142,148,157],[44,53,66]],[[91,97,106],[229,235,243]]].map(([base,lit])=>
+  Array.from({length:65},(_,i)=>'rgb('+base.map((v,k)=>Math.round(v+(lit[k]-v)*i/64)).join(',')+')'))
  function paintName(){
   const radius=Math.min(155,name.clientWidth*.24)
-  const base=dark()?'#98bcf36e':'#5282b975'
+  const night=dark()
   dots.clearRect(0,0,name.clientWidth,name.clientHeight)
   markDirty=active
   for(const cell of cells){
@@ -1361,8 +1372,8 @@ function installHorizon(){
    const a=cell.charge=Math.max(force,cell.charge*.89)
    if(a>.01)markDirty=true
    const shape=(cell.shape+Math.floor(a*2.99))%3
-   const r=step*(.36+.105*a)
-   dots.fillStyle=a>.57?(dark()?'#80ebff':'#2387eb'):a>.23?'#438efebd':a>.07?'#86baffa8':base
+   const r=step*.36
+   dots.fillStyle=tones[night?1:0][Math.round(ease((a-.15)/.7)*64)]
    if(shape===2){dots.fillRect(x-r,y-r,2*r,2*r);continue}
    dots.beginPath()
    if(shape===0){dots.moveTo(x,y-r);dots.lineTo(x+r,y+r);dots.lineTo(x-r,y+r)}
@@ -1381,26 +1392,26 @@ function installHorizon(){
  for(const type of ['pointerleave','pointercancel','pointerup']){
   name.addEventListener(type,()=>{active=false})
  }
+ // A small continuous luminance field keeps the folds soft at every width.
+ let fabric
  function draw(){
-  const w=wave.width,h=wave.height,t=phase
-  c.resetTransform();c.clearRect(0,0,w,h)
-  const colors=dark()?['#265abc','#235deb','#29bce6']:['#86baff','#438efe','#80ebff']
-  for(let j=0;j<3;j++){
-   const g=c.createLinearGradient(0,-1,0,1),color=colors[j]
-   for(const [k,a] of [[0,'00'],[.31,'14'],[.48,'77'],[.53,'a0'],[.72,'44'],[1,'00']])g.addColorStop(k,color+a)
-   c.globalAlpha=dark()?.57:.46
-   c.fillStyle=g
-   for(let i=0;i<w;i++){
-    const x=i/w,d=x-focus
-    const follow=Math.exp(-d*d*17)
-    const crest=Math.sin(x*6+t+j*.65)+.55*Math.cos(13*x-t*.88+j)
-    const silk=Math.sin(x*19+crest*1.9+t*.5+j*.74)
-    const y=.845+.083*crest+.058*j-.11*follow+.038*silk-lift*follow*.19
-    const span=.44+.12*Math.cos(x*9+t*.67+j*.6)+.065*silk+.14*lift*follow
-    c.setTransform(1,0,0,h*span,i,y*h)
-    c.fillRect(0,-1,1,2)
+  const w=wave.width,h=wave.height,t=phase,night=dark()
+  const data=fabric.data
+  const rgb=night?[157,176,204]:[126,158,201]
+  for(let j=0,i=0;j<h;j++){
+   const y=j/h,fade=ease((y-.14)/.84),bend=Math.sin(5*y+t)*.48
+   for(let k=0;k<w;k++,i+=4){
+    const x=k/w-.5,d=x+.5-focus
+    const near=1/(1+34*d*d)
+    const u=x/(.64+.46*y)+.046*Math.sin(8*x+y*3+t)+.05*lift*near
+    const f=16*u+bend+1.45*Math.sin(5*u-t*.72+y*2)+t*.35
+    const fold=.5+.5*Math.cos(f+.64*Math.sin(1.8*f+y+t))
+    const veil=ease((y-.13-1.25*x*x+.14*near*lift+.065*Math.cos(f))/.56)
+    data[i]=rgb[0];data[i+1]=rgb[1];data[i+2]=rgb[2]
+    data[i+3]=(night?122:109)*veil*(.42+.58*fade)*(.28+.6*fold+.18*lift*near)
    }
   }
+  c.putImageData(fabric,0,0)
  }
  function loop(ms){
   raf=0
@@ -1415,7 +1426,8 @@ function installHorizon(){
  }
  function refresh(){
   if(!visible)return
-  wave.width=Math.min(720,wave.clientWidth);wave.height=180
+  wave.width=Math.max(1,Math.min(320,wave.clientWidth));wave.height=112
+  fabric=c.createImageData(wave.width,wave.height)
   wordmark();draw()
   if(!raf&&!reduce.matches)raf=requestAnimationFrame(loop)
  }
