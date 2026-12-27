@@ -184,7 +184,7 @@ const main=$('main'),opening=$('#opening'),advance=$('#advance'),gate=$('#gate')
 let scene=root.classList.contains('intro-running')?0:2
 main.inert=scene<2
 function finishIntro(){
- ringFrame=null
+ ringFrame=washLayer=null
  scene=2
  root.classList.add('free')
  root.classList.remove('intro-running')
@@ -225,7 +225,9 @@ if(playStrips){
 updateTime();setInterval(updateTime,1000)
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=Math.PI
 // Use one SDR surface for both opening scenes. Only the page crossfades.
-const openingContext={alpha:false,colorSpace:'srgb',colorType:'unorm8',willReadFrequently:/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium/.test(navigator.userAgent)}
+const webkitIntro=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent)
+const openingContext={alpha:false,colorSpace:'srgb',colorType:'unorm8',willReadFrequently:webkitIntro}
+let washLayer
 const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map((el,i)=>({el,ctx:el.getContext('2d',i<2?openingContext:undefined)}))
 let paper,paintMode
 let x=.6,y=.4,tx=x,ty=y,vx=0,vy=0,impulse=0,p=0,end=0,phase=0,restoring=false,prepared=false,navTimer,leaving=false,dirty=true
@@ -523,7 +525,7 @@ function glyphAtlas(mobile,night){
  if(alphabet && alphabet.mobile===mobile && alphabet.night===night)return alphabet
  const tile=document.createElement('canvas'),chars='01YUE'
  tile.width=32*chars.length;tile.height=32
- const ink=tile.getContext('2d',{alpha:true,colorSpace:'srgb',willReadFrequently:true})
+ const ink=tile.getContext('2d',{willReadFrequently:true,alpha:true,colorSpace:'srgb'})
  ink.scale(2,2)
  ink.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
  ink.textAlign='center';ink.textBaseline='middle'
@@ -531,7 +533,19 @@ function glyphAtlas(mobile,night){
  for(let k=0;k<chars.length;k++)ink.fillText(chars[k],k*16+8,8)
  return alphabet={mobile,night,tile,chars}
 }
-function current({ctx:c,w,h},t,hero=false){
+function current({ctx:output,w,h},t,hero=false){
+ let c=output
+ // Only the soft wash is sampled more sparsely. Keep type and interactive
+ // glyphs on the original pixel grid, including during the handoff.
+ if(webkitIntro&&!hero){
+  const scale=Math.min(.55,576/Math.max(w,h))
+  const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
+  if(!washLayer)washLayer=document.createElement('canvas').getContext('2d',openingContext)
+  c=washLayer
+  if(c.canvas.width!==W||c.canvas.height!==H){c.canvas.width=W;c.canvas.height=H}
+  c.setTransform(W/w,0,0,H/h,0,0)
+  c.globalAlpha=1
+ }
  const night=dark(),mobile=w<700,u=Math.min(w,h),q=ease(p),v=1-q
  let mx=w*x,my=h*y
  if(finger){
@@ -599,13 +613,13 @@ function current({ctx:c,w,h},t,hero=false){
     const hue=[iris,blue,cyan,blue,iris,cyan,blue][k]
     g.addColorStop(0,hue.slice(0,7)+'00');g.addColorStop(.52+.25*Math.sin(t*.68+b*6),hue);g.addColorStop(1,hue.slice(0,7)+'00')
     c.strokeStyle=g
+    c.beginPath()
+    for(let i=-1;i<=61;i++){
+     const X=w*i/60
+     c.lineTo(X,crest(X)+dy*(.68+.24*Math.cos(i/16+t*.51))+u*.036*Math.sin(i/17+t*.71+b*5))
+    }
     for(let j=1;j<=9;j+=mobile?2:1){
      c.globalAlpha=v*(mobile?.17:.10);c.lineWidth=u*(.003+.016*j)
-     c.beginPath()
-     for(let i=-1;i<=61;i++){
-      const X=w*i/60
-      c.lineTo(X,crest(X)+dy*(.68+.24*Math.cos(i/16+t*.51))+u*.036*Math.sin(i/17+t*.71+b*5))
-     }
      c.stroke()
     }
    }
@@ -619,16 +633,31 @@ function current({ctx:c,w,h},t,hero=false){
     let ang=a+k*2.095
     glow(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad,rad*.83,rad*.43,q*.92,[blue,cyan,ice][k],ang+pi/2)
     c.strokeStyle=[blue,cyan,ice][k]
+    c.beginPath();c.arc(cx,cy,rad,ang-1.12,ang+1.12)
     for(let j=1;j<=16;j+=mobile?2:1){
      c.lineWidth=rad*(.002+j*j*.0016);c.globalAlpha=q*(.024+.12/j)
-     c.beginPath();c.arc(cx,cy,rad,ang-1.12,ang+1.12);c.stroke()
+     c.stroke()
     }
    }
   }
  }
  c.globalCompositeOperation='source-over'
+ if(c!==output){
+  output.save();output.resetTransform()
+  output.drawImage(c.canvas,0,0,output.canvas.width,output.canvas.height)
+  output.restore()
+  c=output
+ }
  const step=mobile?13:15,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18)
- const atlas=glyphAtlas(mobile,night)
+ // WebKit: use the font cache instead of resampling a canvas for every
+ // glyph. Keep the atlas during magnification and on the portfolio.
+ const nativeInk=webkitIntro&&!hero&&arrivalStart===null
+ const atlas=nativeInk?null:glyphAtlas(mobile,night)
+ if(nativeInk){
+  c.font=(mobile?'10':'12')+'px ui-monospace,Menlo,monospace'
+  c.textAlign='center';c.textBaseline='middle'
+  c.fillStyle=night?'#b2e7ff':'#185aa9'
+ }
  for(let i=-1;i<w/step+1;i++){
   let X=i*step+flow%step,f=X/w,base=crest(X)
   // Use the moving wash as the centre of the ambient glyph field.
@@ -637,7 +666,11 @@ function current({ctx:c,w,h},t,hero=false){
   const hy=hero?ay-u*.055*Math.sin(t*.56+f*3):0
   const side=hero?ease((f-(mobile?.015:.055))/.46):1
   let shift=hero?0:v*.15*(base-crest(0))+q*row*Math.sin(t*.5+f*3)
-  for(let j=-Math.ceil(u*.16/row);j<h/row+Math.ceil(u*.16/row);j++){
+  // Cull only fully offscreen glyphs, allowing for pointer displacement.
+  const pad=impulse>.01?36:9
+  const from=Math.max(-Math.ceil(u*.16/row),Math.ceil((-pad-shift)/row))
+  const to=Math.min(h/row+Math.ceil(u*.16/row),(h+pad-shift)/row)
+  for(let j=from;j<to;j++){
    const Y=j*row+shift,dx=X-mx,dy=Y-my,dist=impulse>.01?Math.sqrt(dx*dx+dy*dy):r
    const near=impulse>.01?clamp(1-dist/r)**2*impulse:0
    let fade
@@ -646,13 +679,15 @@ function current({ctx:c,w,h},t,hero=false){
     const dx=X-cx,dy=Y-cy
     fade=(v?v*Math.exp(-(((Y-base)/(u*.18))**2)):0)+(q?q*Math.exp(-(((Math.sqrt(dx*dx+dy*dy)-rad)/(u*.11))**2)):0)
    }
+   if(fade*.415+near*.93<.046)continue
    const seed=(i-Math.floor(flow/step))*79+j*409
    const strength=(fade*(.32+.095*Math.sin(seed+t*1.5))+near*.93)*(1-.92*(1-ease((f-.2)/.44))*ease((Y/h-.36)/.11)*(1-ease((Y/h-.58)/.13)))
    if(strength<.046)continue
    const push=near*27/(dist+1)
    c.globalAlpha=Math.min(.95,strength)
    const symbol=letters[Math.abs(seed+Math.floor(t*(near>.22?10:.42)+f*3))%letters.length]
-   c.drawImage(atlas.tile,32*atlas.chars.indexOf(symbol),0,32,32,X+dx*push-8,Y+dy*push-8,16,16)
+   if(nativeInk)c.fillText(symbol,X+dx*push,Y+dy*push)
+   else c.drawImage(atlas.tile,32*atlas.chars.indexOf(symbol),0,32,32,X+dx*push-8,Y+dy*push-8,16,16)
   }
  }
  c.globalAlpha=1
@@ -738,6 +773,12 @@ function paintRing(ms,redraw){
  const night=dark()
  const {el,ctx}=night?zones[1]:zone
  if(!el.width||!el.height)return
+ // The extra full-size surface is needed only for the zoom and dissolve.
+ if(webkitIntro&&arrivalStart===null&&p<=1){
+  current({...zone,ctx},phase)
+  zone.paintAt=ms
+  return
+ }
  if(!ringFrame||ringFrame.width!==el.width||ringFrame.height!==el.height){
   ringFrame=document.createElement('canvas')
   ringFrame.width=el.width;ringFrame.height=el.height
@@ -773,7 +814,7 @@ function arrivalLight(ms){
   ? .48+.52*clamp((elapsed-643.2)/1150)
   : elapsed/1340
  if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
-  ringFrame=null
+  ringFrame=null;washLayer=null
   silkBase=null;veilBuffer=null;arrivalStart=null;dirty=true
   return
  }
@@ -864,6 +905,9 @@ function tick(ms){
   if(veilBuffer&&ms-last<30&&!dirty&&(!dark()||scene>=1.94))paintSilk(ms,false)
  }
  if(pending){pending=false;sync()}
+ // Scroll changes the text on every RAF; avoid running both sets of
+ // translucent strokes at 60/120Hz during the first turn.
+ if(webkitIntro&&turning&&scene>0&&scene<1&&!reduce.matches&&ms-last<28&&zones[0].paintAt&&paintMode===dark())return
  if(p>1.08&&p<3.2&&!zones[1].paintAt)dirty=true
  const quiet=reduce.matches
  if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<30)))return
