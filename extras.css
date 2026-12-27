@@ -343,6 +343,7 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 /* Carry Stellar's own canvas color to the top edge on wide screens. */
 @media (min-width:1181px){
   html:has(> body:is([data-page-layout="post"],[data-page-type="index"])){background-color:var(--background)}
+  html:has(> body:is([data-page-layout="post"],[data-page-type="index"]))>body{background-color:transparent}
 }
 
 /* === v2512i: 《无相人》 risograph cover parity with /paper/ & /fuyou/ + Stellar 24px desktop radius === */
