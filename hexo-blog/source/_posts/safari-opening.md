@@ -9,7 +9,7 @@ excerpt: "同一段开场，Chrome 里六十帧，Safari 里只有两帧。读�
 
 主页的开场在 Chrome 里一直很顺，在 Safari 里点开却像幻灯片。以前只当是苹果上慢一点，没量过。这次量了：什么都不动，开场每秒两帧，一帧 490 毫秒。改完是六十帧。
 
-代码是 GPT 改的，一天里四个提交，脚本版本号从 coast66 走到 coast72。我做的是把这四次改动读明白，再在 Safari 里把改前改后各跑三遍，把数记下来。
+代码是 GPT 改的，一天里四个提交，脚本版本号从 coast66 走到 coast72。四个提交改的是同一件事：把开场每帧的重绘从 Canvas 2D 挪到 WebGL2，再把画布留住。
 
 ## 半秒钟一帧
 
@@ -72,6 +72,6 @@ opacity=1.-light;
 
 参考：[《Slow HTML Canvas Performance? Understanding Chrome's willReadFrequently Attribute》](https://www.schiener.io/2024-08-02/canvas-willreadfrequently)、[WebKit Bugzilla 236173](https://bugs.webkit.org/show_bug.cgi?id=236173)、[WebKit Bugzilla 265038](https://bugs.webkit.org/show_bug.cgi?id=265038)、[WebKit Bugzilla 315417](https://bugs.webkit.org/show_bug.cgi?id=315417)。
 
-改完那天，我把开场在 Safari 里又看了好几遍。以前得盯着它一帧一帧往前挪，现在和 Chrome 一样，一口气就过去了。
+改完之后再打开 Safari，开场和 Chrome 一样，一口气就过去了。
 
 传奇太遥远，良夜已来临。
