@@ -287,7 +287,8 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 .palette-photo{display:block;position:relative;flex:1;min-height:144px;touch-action:pan-y pinch-zoom}
 .palette-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #palette .ex-controls{margin:5px -8px 0 4px}
-#palette .ex-controls a{font-weight:460;white-space:nowrap}
+#palette .ex-controls a,:is(#journal,#backstage) .pages .row span,#excerpts .ex-leaves p{font-weight:460}
+#palette .ex-controls a{white-space:nowrap}
 #palette output{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 auto 0 10px}
 .tones{display:grid;grid-template-columns:repeat(5,1fr)}
 .tones button{min-height:44px;background:var(--tone);justify-content:center;position:relative}
