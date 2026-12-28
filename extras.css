@@ -205,7 +205,7 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 #rightbar-region .widget-body:has(.harbour,.coastnote){background:transparent;padding:0;box-shadow:none}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote){padding-inline:1.1rem}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote) .widget-header{margin:0 0 .7rem;padding:0;color:var(--text-p1);font-weight:600}
-#rightbar-region .coastnote p{font-size:.85rem;line-height:1.95;margin:0 0 .85rem;color:var(--text-p2);text-align:left}
+#rightbar-region .coastnote p{font-size:calc(var(--fs-content-base) - 2px);line-height:1.95;margin:0 0 .85rem;color:var(--text-p1);text-align:left}
 .coastnote a{color:var(--link);font-size:.82rem}
 .harbour{display:grid}
 .harbour a{display:flex;align-items:center;justify-content:space-between;min-height:2.75rem;gap:.25rem;color:var(--text-p1);font-size:.85rem}
@@ -307,7 +307,7 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
  padding:12px 14px;border-radius:14px;
  background:var(--block);border:1px solid var(--block-border);
 }
-#rightbar-region .coastnote p{font-size:.83rem;line-height:1.85;margin:0;color:var(--text-p2)}
+#rightbar-region .coastnote p{font-size:calc(var(--fs-content-base) - 2px);line-height:1.85;margin:0;color:var(--text-p1)}
 #rightbar-region .coastnote p+p{margin-top:.55rem}
 #rightbar-region .harbour-fold{
  margin:.55rem 0;padding:0 .85rem;background:var(--card,transparent);
