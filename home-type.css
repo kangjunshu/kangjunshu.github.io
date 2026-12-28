@@ -92,3 +92,16 @@
  .home #about .about-facts>div:nth-child(4){grid-column:auto}
  .home #about .schools small{width:100%}
 }
+/* Keep two school records independent of wrapping tool names. */
+@media(min-width:801px){
+ .home #portfolio #about .about-stack{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:start}
+ .home #portfolio #about .about-card{margin:0;padding:0}
+ .home #portfolio #about .about-head{min-height:26px;margin:0 0 17px;align-items:center}
+ .home #portfolio #about .schools{display:grid;align-content:start;gap:17px}
+ .home #portfolio #about .schools p{margin:0;display:grid;gap:3px;line-height:1.5}
+ .home #portfolio #about .schools small{font-size:13px;line-height:1.5}
+ .home #portfolio #about .tools{margin:0;padding:0;align-content:start;gap:10px 8px}
+}
+@media(min-width:801px) and (max-width:1030px){
+ .home #portfolio #about .about-stack{grid-template-columns:minmax(230px,1fr) 1.9fr}
+}
