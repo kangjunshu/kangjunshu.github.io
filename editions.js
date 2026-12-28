@@ -257,6 +257,9 @@
    mask-image:linear-gradient(90deg,transparent 0%,#000 6%,#000 100%);
   }
  }
+ @media(min-width:1600px){
+  .row[data-kind="短片"] .item{flex:0 0 calc((100% - 42px)/4.18)}
+ }
  b,small{display:block;font-weight:400}
  b{margin:11px 2px 2px;font-size:14.5px;color:var(--ink)}
  small{color:var(--muted);font-size:12px;margin:0 2px}
