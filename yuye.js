@@ -415,7 +415,21 @@ addEventListener('pageshow',e=>{
 })
 // One vertical gesture commits a whole scene. Leave the long reading sections native.
 let turning=null,contact=null,wheelTail=0,wheelSum=0,wheelAt=0,awayAt=-Infinity,resetTimer
-let lastWheel=-Infinity,landingTail=false
+let lastWheel=-Infinity,landingTail=false,landedAt=-Infinity,unlockTimer,strokePeak=0
+function unlockLanding(){
+ clearTimeout(unlockTimer)
+ root.classList.remove('intro-settling')
+ landingTail=false
+}
+function holdLanding(){
+ // Keep native scrolling disabled until the compositor has drained the swipe.
+ root.classList.add('intro-settling')
+ clearTimeout(unlockTimer)
+ unlockTimer=setTimeout(()=>root.classList.remove('intro-settling'),220)
+}
+addEventListener('pagehide',unlockLanding)
+addEventListener('pointerdown',unlockLanding,{passive:true})
+addEventListener('keydown',unlockLanding,{capture:true})
 const entry=$('#enter')
 function hint(n){
  clearTimeout(resetTimer)
@@ -448,7 +462,10 @@ function beginTurn(target){
   pending=true
   if(t===1){
    if(target===main){
-    landingTail=performance.now()-lastWheel<230
+    strokePeak=0
+    landedAt=performance.now()
+    landingTail=landedAt-lastWheel<1200
+    if(landingTail)holdLanding()
     finishIntro()
    }
    cancelTurn()
@@ -472,15 +489,25 @@ function take(e){
  if(e.cancelable)e.preventDefault()
 }
 addEventListener('wheel',e=>{
- if(e.ctrlKey||bypass(e)||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
+ if(e.ctrlKey||bypass(e)||!e.deltaY)return
  const now=performance.now()
  const pause=now-lastWheel
  lastWheel=now
  // The tail of the swipe that opened the portfolio must not scroll its text.
  if(landingTail){
-  if(pause<200){take(e);return}
-  landingTail=false
+  // Safari can deliver the final few pixels as a separate burst after a quiet frame.
+  const age=now-landedAt
+  const residual=e.deltaMode===0&&Math.abs(e.deltaY)<12
+  const dy=Math.abs(e.deltaY)
+  const accelerating=strokePeak>0&&dy>=12&&dy>=strokePeak*1.5
+  const newStroke=accelerating||(!residual&&(pause>=200||dy>=32&&pause>=100))
+  strokePeak=pause>=200?dy:Math.max(strokePeak,dy)
+  if(age<900&&!newStroke){
+   take(e);holdLanding();return
+  }
+  unlockLanding()
  }
+ if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return
  // The opening and the portfolio both sit at scrollY=0. During the opening,
  // wait for a quiet gap between gestures, including the last momentum pixels.
  if(scene<2&&pause<200){take(e);return}

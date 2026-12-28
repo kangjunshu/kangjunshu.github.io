@@ -25,7 +25,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 @media(min-width:701px){
  .home #hero>div{transform:none}
 }
-.home.intro-running{overflow:hidden;overscroll-behavior:none}
+.home.intro-running,.home.intro-settling{overflow:hidden;overscroll-behavior:none}
 .home.intro-running #portfolio{pointer-events:none}
 .home.intro-running #portfolio> :not(header):not(#hero){visibility:hidden}
 .home.intro-running header{opacity:0}
@@ -60,7 +60,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
  .directory a:not(.signature>a){line-height:2.7}
 }
 /* Shared scale for home drawers, independent of the blog and catalog. */
-.home:not([data-mode=dark]) #portfolio{--surface:#F9F9FA}
+.home:not([data-mode=dark]) #portfolio{--surface:#FBFBFB}
 .home:not([data-mode=dark]) #portfolio :is(.horizon,.tide,.about-card .tools li){background-color:var(--surface)}
 .home:not([data-mode=dark]) #portfolio .files details[open]{background:var(--surface)!important}
 .home #portfolio{--drawer-head:17.5px;--drawer-copy:16px;--drawer-note:13px;--drawer-icon:20px}
@@ -260,11 +260,11 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <h2>取色<small lang="en">Palette</small></h2>
 <div class="pages">
 <div class="palette-art">
-<a class="palette-photo" href="/sea.html"><img loading="lazy" src="/photo00.webp" alt="向海而生"></a>
+<a class="palette-photo" href="https://unsplash.com/photos/train-crossing-tracks-by-the-ocean-with-person-taking-photo-mXVm31Owiys"><img loading="lazy" src="/kamakura.webp" alt="镰仓海岸"></a>
 <div class="tones" role="group" aria-label="点击复制色值"></div>
 </div>
 <div class="ex-controls">
-<a href="/sea.html">向海而生</a>
+<a href="https://unsplash.com/photos/train-crossing-tracks-by-the-ocean-with-person-taking-photo-mXVm31Owiys">镰仓海岸</a>
 <output aria-live="polite"></output>
 <button aria-label="上一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
 <button aria-label="下一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -299,12 +299,13 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <script>
 (()=>{
  const palettes=[
- ['向海而生','photo00','sea.html','E4E1DA CEC2B6 B0C1C0 91A9B5 6E8593'],
+ ['镰仓海岸','kamakura','https://unsplash.com/photos/train-crossing-tracks-by-the-ocean-with-person-taking-photo-mXVm31Owiys','D4E1E0 B1C9CF 87A7B2 708B89 536866','Marco D’Abramo'],
  ['青春荏苒','media/summer','galgame.html','F1E9E2 E3CCCB C0C6D6 9EB9CC 8096AD'],
  ['檐下有山海','photo20','eaves.html','E7DCD1 D7BCAD BD9F96 9B8681 736B6E'],
  ['放学以后','photo10','rail.html','EBE7E1 DBC6C4 BDBACA ADB9AB 7E948D'],
  ['人生算式','media/bell','paper/','EDE8DF D4CDC1 BDC6CC 98A5B6 74819A'],
  ['循光','media/film-02','https://www.douyin.com/video/7643778874521931043','EBE6D8 DAD4BC C2C2A8 A6AB94 838C7F'],
+ ['落日余温','dusk','https://unsplash.com/photos/gentle-ocean-waves-under-a-pastel-pink-sky-amX6pOqIhfE','EAD5CE D8B9B7 BEA3AE 958596 726C80','Veronica Moreno-Alvarez'],
  ['风从铁轨边经过','photo11','rail.html','E5E3DB D0D3C9 B8C4BF 99AFB6 798F9F'],
  ['夜已深','earphones','fuyou/','EBE0D6 DDC7B4 CBAA94 B18E80 897570'],
  ['失频','media/off','galgame.html','E5DCD3 CDBCB9 B3A5AA 958E99 746F7C'],
@@ -341,7 +342,9 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
  function show(i){
   at=(i+palettes.length)%palettes.length
   reset()
-  const [name,path,url,colors]=palettes[at]
+  const [name,path,url,colors,author]=palettes[at]
+  photo.style.objectPosition=path==='kamakura'?'50% 39%':'50% 50%'
+  photo.parentNode.title=title.title=author?name+' · '+author+' / Unsplash':name
   photo.src='/'+path+'.webp';photo.alt=title.textContent=name
   title.href=photo.parentNode.href=url.startsWith('https:')?url:'/'+url
   colors.split(' ').forEach((color,j)=>{
@@ -496,4 +499,4 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 </div>
 <canvas id="dot-name" aria-hidden="true"></canvas>
 </div>
-<footer><span class="blog-cue">继续滑动进入博客<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></span></footer></main><div id="gate"><canvas id="spectrum" aria-hidden="true"></canvas><div id="pull"><iframe id="next" title="裕野博客" tabindex="-1" inert></iframe></div></div><div id="studio-veil" aria-hidden="true"></div><dialog aria-label="全屏导航"><div class="panel"><button id="close" aria-label="关闭"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><div id="links"><a href="#portfolio">首页<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="https://kangjunshu.github.io/yuye-studio/?from=home#works" data-studio-link>选集<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="projects.html">项目<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="writing.html">近作<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="/blog/">博客<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="/friends/">友邻<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div id="search"><input type="text" placeholder="检索" aria-label="检索"><div id="results"></div></div></div></dialog><script type="application/json" id="data">[["校园群矩阵", "/campus.html", "采编"], ["春潮报 · 设计作品", "/selected.html#editions", "采编"], ["在场", "https://www.douyin.com/video/7704967754818647801", "短片"], ["循光", "https://www.douyin.com/video/7643778874521931043", "短片"], ["求索", "https://www.douyin.com/video/7507226054604360995", "短片"], ["循光而来，如约相见 · 第 1 期", "https://www.douyin.com/video/7666091699336236338", "短片"], ["循光而来，如约相见 · 第 2 期", "https://www.douyin.com/video/7677157239023891131", "短片"], ["循光而来，如约相见 · 第 3 期", "https://www.douyin.com/video/7681310667651898033", "短片"], ["选集", "https://kangjunshu.github.io/yuye-studio/?from=home#works", "页面"], ["近作", "writing.html", "页面"], ["人生算式", "https://kangjunshu.github.io/paper-journey-3d/", "互动"], ["向海而生", "/sea.html", "摄影"], ["青春荏苒", "https://kangjunshu.github.io/qingchun-renran/", "互动"], ["记者团培训手册", "https://kangjunshu.github.io/by-press-handbook/", "采编"], ["念白", "https://kangjunshu.github.io/on-air-galgame/", "互动"], ["失频", "https://kangjunshu.github.io/off-air/", "互动"], ["走进演播室", "https://kangjunshu.github.io/on-air/", "互动"], ["放学以后", "/rail.html", "摄影"], ["檐下有山海", "/eaves.html", "摄影"], ["绣见北疆", "/sibe/", "研究"], ["个人站初稿", "https://kangjunshu.github.io/ggpqq-home-demo/", "网页"], ["裕野电台", "/blog/", "网页"], ["从 Hexo 到独立服务器，近五年的折腾", "/hexo-to-server/", "文章"], ["我不该被困在这里", "/trapped-here/", "文章"], ["从 2 FPS 到 60 FPS：Safari 开场优化", "/safari-opening/", "文章"], ["《无相人》", "/wuxiangren/", "文章"], ["如果我们不曾相遇", "/encounter/", "文章"], ["给器材单独腾了一间房", "/studio-notes/", "文章"], ["主页改了几天，还没改完", "/homepage-update/", "文章"], ["毕业那天，钟走了三秒", "/paper/", "文章"], ["夜已深，耳机里还有人", "/fuyou/", "文章"], ["在长安，等你下课", "/xian/", "文章"], ["绣见北疆：从一页题录到四月十八", "/sibe/", "文章"], ["灯亮之前，我做了三部校园 Galgame", "/galgame.html", "文章"], ["檐下有山海", "/eaves.html", "文章"], ["向海而生", "/sea.html", "文章"], ["放学以后，风从铁轨边经过", "/rail.html", "文章"], ["有一束光照亮了我", "/2022/09/18/guang/", "文章"], ["写进作文的诗句-2", "/2022/09/01/诗句2/", "文章"], ["写进作文的诗句-1", "/2022/09/01/诗句1/", "文章"], ["适合摘抄的作文开头", "/2022/09/01/作文开头/", "文章"], ["央视《朗读者》语录", "/2022/09/01/朗读者/", "文章"], ["神来之笔百用不腻的作文结尾", "/2022/08/30/作文结尾/", "文章"], ["驻马店市第十中学校园群使用规则", "/2022/08/30/驻马店市第十中学使用规则/", "文章"], ["驻马店市校园墙校园群矩阵", "/2022/08/16/矩阵/", "文章"], ["看见与后浪", "/2022/08/15/看见与后浪/", "文章"], ["山行", "/2022/08/12/山行/", "文章"], ["友邻", "/friends/", "文章"], ["关于", "/about/", "文章"], ["有一束光照亮了我", "/wiki/ywzw/guang/", "文章"], ["拾句", "/wiki/", "文章"]]</script><script src="yuye.js?v=coast78"></script><script defer src="editions.js?v=84"></script></body></html>
+<footer><span class="blog-cue">继续滑动进入博客<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></span></footer></main><div id="gate"><canvas id="spectrum" aria-hidden="true"></canvas><div id="pull"><iframe id="next" title="裕野博客" tabindex="-1" inert></iframe></div></div><div id="studio-veil" aria-hidden="true"></div><dialog aria-label="全屏导航"><div class="panel"><button id="close" aria-label="关闭"><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><div id="links"><a href="#portfolio">首页<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="https://kangjunshu.github.io/yuye-studio/?from=home#works" data-studio-link>选集<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="projects.html">项目<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="writing.html">近作<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="/blog/">博客<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="/friends/">友邻<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div id="search"><input type="text" placeholder="检索" aria-label="检索"><div id="results"></div></div></div></dialog><script type="application/json" id="data">[["校园群矩阵", "/campus.html", "采编"], ["春潮报 · 设计作品", "/selected.html#editions", "采编"], ["在场", "https://www.douyin.com/video/7704967754818647801", "短片"], ["循光", "https://www.douyin.com/video/7643778874521931043", "短片"], ["求索", "https://www.douyin.com/video/7507226054604360995", "短片"], ["循光而来，如约相见 · 第 1 期", "https://www.douyin.com/video/7666091699336236338", "短片"], ["循光而来，如约相见 · 第 2 期", "https://www.douyin.com/video/7677157239023891131", "短片"], ["循光而来，如约相见 · 第 3 期", "https://www.douyin.com/video/7681310667651898033", "短片"], ["选集", "https://kangjunshu.github.io/yuye-studio/?from=home#works", "页面"], ["近作", "writing.html", "页面"], ["人生算式", "https://kangjunshu.github.io/paper-journey-3d/", "互动"], ["向海而生", "/sea.html", "摄影"], ["青春荏苒", "https://kangjunshu.github.io/qingchun-renran/", "互动"], ["记者团培训手册", "https://kangjunshu.github.io/by-press-handbook/", "采编"], ["念白", "https://kangjunshu.github.io/on-air-galgame/", "互动"], ["失频", "https://kangjunshu.github.io/off-air/", "互动"], ["走进演播室", "https://kangjunshu.github.io/on-air/", "互动"], ["放学以后", "/rail.html", "摄影"], ["檐下有山海", "/eaves.html", "摄影"], ["绣见北疆", "/sibe/", "研究"], ["个人站初稿", "https://kangjunshu.github.io/ggpqq-home-demo/", "网页"], ["裕野电台", "/blog/", "网页"], ["从 Hexo 到独立服务器，近五年的折腾", "/hexo-to-server/", "文章"], ["我不该被困在这里", "/trapped-here/", "文章"], ["从 2 FPS 到 60 FPS：Safari 开场优化", "/safari-opening/", "文章"], ["《无相人》", "/wuxiangren/", "文章"], ["如果我们不曾相遇", "/encounter/", "文章"], ["给器材单独腾了一间房", "/studio-notes/", "文章"], ["主页改了几天，还没改完", "/homepage-update/", "文章"], ["毕业那天，钟走了三秒", "/paper/", "文章"], ["夜已深，耳机里还有人", "/fuyou/", "文章"], ["在长安，等你下课", "/xian/", "文章"], ["绣见北疆：从一页题录到四月十八", "/sibe/", "文章"], ["灯亮之前，我做了三部校园 Galgame", "/galgame.html", "文章"], ["檐下有山海", "/eaves.html", "文章"], ["向海而生", "/sea.html", "文章"], ["放学以后，风从铁轨边经过", "/rail.html", "文章"], ["有一束光照亮了我", "/2022/09/18/guang/", "文章"], ["写进作文的诗句-2", "/2022/09/01/诗句2/", "文章"], ["写进作文的诗句-1", "/2022/09/01/诗句1/", "文章"], ["适合摘抄的作文开头", "/2022/09/01/作文开头/", "文章"], ["央视《朗读者》语录", "/2022/09/01/朗读者/", "文章"], ["神来之笔百用不腻的作文结尾", "/2022/08/30/作文结尾/", "文章"], ["驻马店市第十中学校园群使用规则", "/2022/08/30/驻马店市第十中学使用规则/", "文章"], ["驻马店市校园墙校园群矩阵", "/2022/08/16/矩阵/", "文章"], ["看见与后浪", "/2022/08/15/看见与后浪/", "文章"], ["山行", "/2022/08/12/山行/", "文章"], ["友邻", "/friends/", "文章"], ["关于", "/about/", "文章"], ["有一束光照亮了我", "/wiki/ywzw/guang/", "文章"], ["拾句", "/wiki/", "文章"]]</script><script src="yuye.js?v=coast79"></script><script defer src="editions.js?v=84"></script></body></html>
