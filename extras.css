@@ -1,3 +1,5 @@
+@font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-450.woff2) format("woff2");font-weight:450;font-display:swap}
+@font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-450.woff2) format("woff2");font-weight:450;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-500.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -413,7 +415,7 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 @font-face{font-family:Reading;src:url(/fonts/reading-700.woff2) format("woff2");font-weight:700;font-display:swap}
 
 html,.search-wrapper .search-input,.search-wrapper .search-result .search-result-more,.search-shortcut,.site-shell .search-wrapper input,.site-shell .search-wrapper textarea{font-family:var(--plex),Reading,system-ui,"Microsoft YaHei",sans-serif}
-article.md-text.content{font-weight:500}
+article.md-text.content{font-weight:450}
 .site-shell .wl-editor,.site-shell .wl-input,.site-shell .wl-btn{font-family:var(--plex),Reading,system-ui,sans-serif}
 @media(min-width:701px){html{-webkit-font-smoothing:antialiased}}
 
@@ -444,7 +446,7 @@ article.md-text.content > p:not([class],[style]){
   -webkit-text-stroke:.24px currentColor;
 }
 .post-list .post-card.post:not(.photo) .excerpt p{
-  font-weight:500;
+  font-weight:450;
   line-height:1.6;
 }
 @media(max-width:768px){
@@ -454,14 +456,14 @@ article.md-text.content > p:not([class],[style]){
 .page-footer{-webkit-font-smoothing:antialiased}
 
 html body.site-shell,.site-shell :is(article.md-text,.post-list,.page-footer,.l_left,.l_right){font-family:var(--plex),Reading,system-ui,sans-serif}
-.site-shell :is(.md-text p,.md-text li,.md-text blockquote,.excerpt p){font-weight:500}
+.site-shell :is(.md-text p,.md-text li,.md-text blockquote,.excerpt p){font-weight:450}
 .site-shell .post-list .post-card.post:not(.photo) .post-title,.site-shell :is(.md-text h3,.md-text h4,.sitemap-group>span,.ui-collection__title){font-weight:500;-webkit-text-stroke:0;text-shadow:none}
 .site-shell :is(.md-text h1,.md-text h2,.md-text strong,.md-text b,.article-title,.post-title h1){font-weight:600}
 .site-shell .brand-header .brand-wrap .brand-yuye{font-family:Tall,var(--plex),sans-serif;font-weight:400}
 .site-shell,.site-shell h1.text.title{font-family:var(--plex),Reading,system-ui,sans-serif}
 .site-shell h1.text.title{font-weight:600;-webkit-text-stroke:0}
 
-/* Use the actual Plex Medium face for reading and supporting text. */
+/* Use Plex Text for reading and supporting text. */
 .site-shell .brand-header .brand-wrap .brand-tagline,
 .site-shell .text.subtitle,
 .site-shell .post-list .post-card .text.caption,
@@ -469,9 +471,10 @@ html body.site-shell,.site-shell :is(article.md-text,.post-list,.page-footer,.l_
 .site-shell article.md-text :is(p,li,blockquote),
 .site-shell [data-widget-id$=":welcome"] .widget-wrapper.markdown :is(.widget-body,p),
 .site-shell #rightbar-region .widget-wrapper.markdown:has(.coastnote) :is(.widget-body,p,.coastnote a){
- font-family:var(--plex),Reading,system-ui,sans-serif;font-weight:500;-webkit-text-stroke:0
+ font-family:var(--plex),Reading,system-ui,sans-serif;font-weight:450;-webkit-text-stroke:0
 }
 .site-shell [data-widget-id$=":welcome"] .widget-wrapper.markdown :is(.widget-header,.name,p strong),
 .site-shell #rightbar-region .widget-wrapper.markdown:has(.coastnote) :is(.widget-header,.name,p strong){
  font-family:var(--plex),Reading,system-ui,sans-serif;font-weight:600
 }
+.yuye-index #rightbar-region .harbour-actions :is(.lucky-page,.back-home-btn){font-family:var(--plex),Reading,system-ui,sans-serif;font-weight:450}
