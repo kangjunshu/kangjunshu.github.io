@@ -331,8 +331,8 @@ function size(){
 function sync(){
  const h=zones[0].h
  p=scene<2?scene:2+Math.max(0,scrollY)/h
- const inHandoff=scene>=1&&scene<2&&arrivalStart!==null
- const locked=parked(),r=inHandoff||(locked&&scene<2)?null:gate.getBoundingClientRect()
+ const inHandoff=scene>=1&&arrivalStart!==null&&scene<2
+ const locked=parked(),r=inHandoff||(locked&&(scene<2||arrivalStart!==null))?null:gate.getBoundingClientRect()
  root.classList.toggle('free',scene===2)
  // Ramp the existing glass without switching header backgrounds.
  const glass=scene===2?ease((scrollY-16)/96):0
@@ -855,7 +855,7 @@ function makeIntroGPU(){
     current(zones[0],phase,false,introGPU,0)
     renderRing=false
    }
-  }else if(ringTarget){
+  }else if(ringTarget&&arrivalStart===null){
    gl.deleteFramebuffer(ringTarget);gl.deleteTexture(ringTexture)
    ringGrid=ringTarget=ringTexture=null;rw=rh=0
   }
@@ -1223,6 +1223,7 @@ function arrivalLight(ms){
  if(arrivalStart===null)return
  const k=arrivalProgress(ms)
  if(k>=1||reduce.matches||leaving||(!turning&&scene<2)){
+  if(scene===2)pending=true
   ringFrame=null;washLayer=null
   silkBase=null;veilBuffer=null;arrivalStart=null;dirty=true
   return
@@ -1320,7 +1321,7 @@ function tick(ms){
  // Keep DOM motion on every refresh. Never resubmit the opening twice per 60Hz frame.
  if(!quiet&&turning&&scene<2&&ms-last<15&&zones[0].paintAt)return
  const interval=interactive||turning||arrivalStart!==null?15:30
- if(veilBuffer&&!dirty&&!quiet&&ms-last<interval&&scene===2)paintSilk(ms,false)
+ if(veilBuffer&&!dirty&&!quiet&&ms-last<interval&&scene===2&&!document.hidden&&!dlg.open)paintSilk(ms,false)
  if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<interval)))return
  const dt=Math.min(.055,(ms-last)/1000);last=ms
  if(!quiet){
