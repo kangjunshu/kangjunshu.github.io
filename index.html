@@ -243,6 +243,121 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 </div>
 </section>
 
+<section id="hues" aria-labelledby="hues-title" hidden>
+<h2 id="hues-title">取色<small lang="en">Palette</small></h2>
+<div class="h-view">
+<img loading="lazy" src="/photo00.webp" alt="北海渔港的防波堤与小船">
+<i></i><i></i><i></i><i></i><i></i>
+</div>
+<div class="h-strip" aria-label="复制照片色值" role="group"></div>
+<div class="h-base">
+<a href="/sea.html"><span>向海而生</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 18 6M6 6h12v12"/></svg></a>
+<output aria-live="polite">点照片或色块取色</output>
+<div class="h-roll" role="group" aria-label="切换照片"></div>
+</div>
+</section>
+<style>
+#hues .h-view{aspect-ratio:2.5;position:relative;background:var(--soft);border-radius:14px;overflow:hidden;cursor:crosshair}
+#hues img{display:block;width:100%;height:100%;object-fit:cover}
+#hues .h-view img{position:absolute}
+#hues i{position:absolute;translate:-50% -50%;width:17px;height:17px;border:2px solid white;box-shadow:0 1px 6px #0005;border-radius:50%;pointer-events:none;transition:scale .2s}
+#hues i.active{scale:1.55}
+#hues .h-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:10px 0 12px}
+#hues .h-strip button{display:grid;gap:7px;justify-items:center;align-content:start;color:var(--muted);font:12px/1.5 ui-monospace,monospace;padding-bottom:5px}
+#hues .h-strip button:before{content:"";width:100%;height:42px;background:var(--sample);border-radius:3px;transition:transform .2s}
+#hues .h-strip button:first-child:before{border-radius:8px 3px 3px 8px}
+#hues .h-strip button:last-child:before{border-radius:3px 8px 8px 3px}
+#hues .h-strip button:is(:hover,:focus-visible):before{transform:translateY(-4px)}
+#hues .h-base,#hues a,#hues .h-roll{display:flex;align-items:center;gap:12px}
+#hues a{gap:5px;font-weight:460}
+#hues svg{width:15px}
+#hues output{font-size:13px;color:var(--muted)}
+#hues .h-roll{margin-left:auto;gap:8px}
+#hues .h-roll button{width:62px;height:44px;padding:3px;border-radius:9px}
+#hues .h-roll img{border-radius:6px}
+#hues button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+@media(max-width:620px){
+#hues .h-view{aspect-ratio:1.83}
+#hues i{width:14px;height:14px}
+#hues .h-strip button{font-size:clamp(9px,2.7vw,12px)}
+#hues .h-base{display:grid;grid-template-columns:1fr auto;gap:0}
+#hues .h-roll{grid-column:2;grid-row:1/3;gap:3px}
+#hues .h-roll button{width:clamp(42px,13vw,60px)}
+#hues output{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#hues i,#hues .h-strip button:before{transition:none}}
+</style>
+<script>
+(()=>{
+ const root=document.getElementById('hues'), view=root.querySelector('.h-view'), photo=view.querySelector('img'),
+ pins=[...view.querySelectorAll('i')], strip=root.querySelector('.h-strip'), roll=root.querySelector('.h-roll'),
+ link=root.querySelector('a'), status=root.querySelector('output')
+ const frames=[
+ ['向海而生','sea','北海渔港的防波堤与小船',[[.1,.39],[.17,.52],[.32,.6],[.53,.49],[.85,.43]]],
+ ['放学以后','rail','围栏后的蓝白列车',[[.22,.33],[.3,.68],[.51,.58],[.68,.42],[.81,.74]]],
+ ['檐下有山海','eaves','枝叶与走廊间的夕阳',[[.15,.46],[.36,.45],[.52,.55],[.71,.49],[.86,.57]]]
+ ]
+ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true})
+ if(!ctx)return
+ let timer, index=0
+ function hint(){status.textContent='点照片或色块取色'}
+ async function copy(hex){
+  clearTimeout(timer)
+  try{await navigator.clipboard.writeText(hex);status.textContent='已复制 '+hex}
+  catch{status.textContent=hex;const range=document.createRange();range.selectNodeContents(status);const sel=getSelection();sel.removeAllRanges();sel.addRange(range)}
+  timer=setTimeout(hint,3000)
+ }
+ function sample(x,y){
+  const data=ctx.getImageData(Math.min(canvas.width-1,Math.floor(x*canvas.width)),Math.min(canvas.height-1,Math.floor(y*canvas.height)),1,1).data
+  return '#'+Array.from(data.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()
+ }
+ function position(){
+  const ratio=canvas.width/canvas.height/(view.clientWidth/view.clientHeight)
+  frames[index][3].forEach(([x,y],i)=>{
+   pins[i].style.left=(50+(x-.5)*100*Math.max(1,ratio))+'%'
+   pins[i].style.top=(50+(y-.5)*100*Math.max(1,1/ratio))+'%'
+  })
+ }
+ const swatches=pins.map(pin=>{
+  const b=document.createElement('button')
+  b.onclick=()=>copy(b.textContent)
+  b.onmouseenter=b.onfocus=()=>pin.classList.add('active')
+  b.onmouseleave=b.onblur=()=>pin.classList.remove('active')
+  strip.append(b);return b
+ })
+ function show(i){
+  const thumb=roll.children[i].firstChild
+  if(!thumb.naturalWidth)return
+  const [name,path,alt,points]=frames[i]
+  index=i
+  canvas.width=thumb.naturalWidth;canvas.height=thumb.naturalHeight
+  ctx.drawImage(thumb,0,0)
+  photo.src=thumb.src;photo.alt=alt
+  link.href='/'+path+'.html';link.firstChild.textContent=name
+  Array.from(roll.children,(b,j)=>b.setAttribute('aria-pressed',i===j))
+  points.forEach(([x,y],j)=>{
+   const hex=sample(x,y),b=swatches[j]
+   b.textContent=hex;b.setAttribute('aria-label','复制 '+hex)
+   b.style.setProperty('--sample',hex);pins[j].style.background=hex
+  })
+  hint();root.hidden=false;position()
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)photo.animate([{opacity:.55},{opacity:1}],{duration:340})
+ }
+ frames.forEach(([name],i)=>{
+  const b=document.createElement('button'),thumb=new Image()
+  b.setAttribute('aria-label','查看'+name);b.disabled=true
+  b.onclick=()=>show(i)
+  thumb.onload=()=>{b.disabled=false;if(root.hidden&&(!i||roll.firstChild.hidden))show(i)}
+  thumb.onerror=()=>{b.hidden=true;if(root.hidden)Array.from(roll.children).find(el=>!el.disabled)?.click()}
+  thumb.alt='';thumb.src='/photo'+i+'0.webp';b.append(thumb);roll.append(b)
+ })
+ view.onclick=e=>{
+  const rect=photo.getBoundingClientRect(),scale=Math.max(rect.width/canvas.width,rect.height/canvas.height)
+  copy(sample(.5+(e.clientX-rect.left-rect.width/2)/(scale*canvas.width),.5+(e.clientY-rect.top-rect.height/2)/(scale*canvas.height)))
+ }
+ new ResizeObserver(position).observe(view)
+})()
+</script>
 <section id="journal">
 <h2><a href="writing.html">近作<svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a><small lang="en">Writing</small></h2>
 <div class="pages">
