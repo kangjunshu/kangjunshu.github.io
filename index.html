@@ -60,25 +60,28 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
  .directory a:not(.signature>a){line-height:2.7}
 }
 /* Shared scale for home drawers, independent of the blog and catalog. */
-.home:not([data-mode=dark]) #portfolio{--surface:#fbfbfb}
+.home:not([data-mode=dark]) #portfolio{--surface:#F9F9FA}
+.home:not([data-mode=dark]) #portfolio :is(.horizon,.tide,.about-card .tools li){background-color:var(--surface)}
+.home:not([data-mode=dark]) #portfolio .files details[open]{background:var(--surface)!important}
 .home #portfolio{--drawer-head:17.5px;--drawer-copy:16px;--drawer-note:13px;--drawer-icon:20px}
 .home #portfolio .about-card{padding-block:21px 23px}
 .home #portfolio :is(.about-head,.play-title,.files summary){font-size:var(--drawer-head);line-height:1.52}
 .home #portfolio :is(.about-head,.play-head){margin-bottom:18px}
 .home #portfolio :is(.about-head,.play-title,.files summary) .cat-icon{width:var(--drawer-icon);height:var(--drawer-icon)}
-.home .about-card .schools{gap:18px 30px}
+.home .about-card .schools{gap:18px 34px}
 .home .about-card .schools p{font-size:var(--drawer-copy);line-height:1.58;gap:4px 12px}
 .home .about-card .schools small{font-size:var(--drawer-note)}
 .home .about-card .tools{gap:10px 9px;max-height:none;overflow:visible;padding-bottom:0}
 .home .about-card .tools li{font-size:12.5px;gap:6px;padding:4px 10px}
 .home .about-card .tools li svg{width:14px;height:14px}
-.home #portfolio .files{gap:18px}
+.home #portfolio .files{gap:18px 22px}
+@media(min-width:701px){.home #portfolio .files.expanded>:not(.chosen){width:calc(50% - 11px)}}
 .home #portfolio .files summary{padding-block:23px}
 .home #portfolio .files .row{font-size:calc(var(--drawer-copy) + .5px);padding-block:19px}
 .home #portfolio #print .media-row{padding-block:16px;gap:16px}
 .home #portfolio #print .media-meta strong{font-size:var(--drawer-copy);line-height:1.5}
 .home #portfolio #print .media-meta small{font-size:var(--drawer-note);margin-top:4px}
-.home:not([data-mode=dark]) #portfolio .play-strip{background:#f9f9f9}
+.home:not([data-mode=dark]) #portfolio .play-strip{background:var(--surface)}
 .home .play-strip{--light:95,165,238}
 .home .play-strip[data-focus="summer"]{--light:239,154,135}
 .home .play-strip[data-focus="portrait"]{--light:152,138,215}
@@ -286,6 +289,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 @media(hover:hover){.tones button:hover:after{opacity:1}}
 @media(max-width:900px){
 #portfolio #palette .pages{padding:0;background:transparent!important;border:none}
+.home:not([data-mode=dark]) #portfolio #palette .pages{background:var(--surface)!important}
 .palette-art{border-radius:16px}
 .palette-photo{flex:auto;min-height:0;height:clamp(144px,48vw,250px)}
 #palette .ex-controls{margin:6px -8px -6px 0}
@@ -412,7 +416,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 </section>
 </div>
 <style>
-.reading-pair{width:var(--col);margin:clamp(84px,12vh,132px) auto;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(22px,3vw,36px)}
+.reading-pair{width:var(--col);margin:clamp(84px,12vh,132px) auto;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(26px,3vw + 4px,40px)}
 #portfolio .reading-pair section:is(#journal,#excerpts){width:100%;margin:0;display:flex;flex-direction:column}
 #portfolio .reading-pair .pages{flex:1;display:flex;flex-direction:column}
 :is(#journal,#backstage) .pages .row{flex:1}
