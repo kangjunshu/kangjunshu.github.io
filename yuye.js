@@ -236,6 +236,8 @@ updateTime();setInterval(updateTime,1000)
 const clamp=t=>Math.min(1,Math.max(0,t)),ease=t=>clamp(t)**2*(3-2*clamp(t)),pi=Math.PI
 // Use one SDR surface for both opening scenes. Only the page crossfades.
 const webkitIntro=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent)
+// Keep one rendering pipeline from the intro to the portfolio on accelerated devices.
+const useIntroGL=typeof WebGL2RenderingContext!=='undefined'
 const openingContext={alpha:false,colorSpace:'srgb',colorType:'unorm8',willReadFrequently:webkitIntro}
 let washLayer
 const zones=['#breeze','#silk','#spectrum'].map(s=>$(s)).map((el,i)=>({el,ctx:el.getContext('2d',i<2?openingContext:undefined)}))
@@ -320,6 +322,7 @@ addEventListener('popstate',()=>{
 function size(){
  for(const z of zones){
   let r=Math.min(devicePixelRatio,innerWidth<700?1.18:1.5)
+  if(!webkitIntro&&z!==zones[2])r=Math.min(r,Math.sqrt(2100000/Math.max(1,innerWidth*innerHeight)))
   if(z.w===z.el.offsetWidth&&z.h===z.el.offsetHeight)continue;z.paintAt=0;z.w=z.el.offsetWidth;z.h=z.el.offsetHeight;z.el.width=z.w*r;z.el.height=z.h*r;z.ctx.setTransform(r,0,0,r,0,0)
   dirty=true
  }
@@ -597,7 +600,7 @@ function makeIntroGPU(){
  const canvas=document.createElement('canvas')
  canvas.setAttribute('aria-hidden','true')
  canvas.style.setProperty('dynamic-range-limit','standard')
- const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false})
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:!webkitIntro})
  if(!gl)return null
  const program=gl.createProgram()
  function shader(type,source){
@@ -626,6 +629,8 @@ function makeIntroGPU(){
  uniform sampler2D atlas;
  out vec4 frag;
  void main(){
+  // Fixed screen-space dither prevents 8-bit fades from breaking into stripes.
+  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
   float opacity=color.a;
   if(mode==0.) opacity*=max(0.,1.-length(coord));
   else if(mode==1.) opacity*=texture(atlas,coord).a;
@@ -634,7 +639,11 @@ function makeIntroGPU(){
    opacity*=1.-.5*clamp((r-.23)/.33,0.,1.)-.5*clamp((r-.56)/.44,0.,1.);
   }
   else if(mode==7.){frag=vec4(texture(atlas,coord).rgb,opacity);return;}
-  else if(mode==8.){frag=color;return;}
+  else if(mode==8.){
+   float fade=color.a;
+   if(fade>0. && fade<1.)fade=clamp(fade+grain/140.,0.,1.);
+   frag=vec4(color.rgb,fade);return;
+  }
   else {
    // One ribbon replaces overlapping strokes of the same color. Preserve
    // their individual widths and source-over transmittance.
@@ -656,6 +665,7 @@ function makeIntroGPU(){
    }
    opacity=1.-light;
   }
+  if(mode!=1.&&opacity>0.)opacity=clamp(opacity+grain/215.,0.,1.);
   frag=vec4(color.rgb,opacity);
  }`)
  gl.linkProgram(program)
@@ -902,8 +912,8 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
  let c=output
  // Only the soft wash is sampled more sparsely. Keep type and interactive
  // glyphs on the original pixel grid, including during the handoff.
- if(!gpu&&!hero&&(webkitIntro||(w>=1280&&arrivalStart!==null))){
-  const scale=webkitIntro?Math.min(.55,576/Math.max(w,h)):960/Math.max(w,h)
+ if(!gpu&&!hero){
+  const scale=Math.min(.62,680/Math.max(w,h))
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale))
   if(!washLayer)washLayer=document.createElement('canvas').getContext('2d',openingContext)
   c=washLayer
@@ -1150,7 +1160,7 @@ function paintRing(ms,redraw){
  const {el,ctx}=night?zones[1]:zone
  if(!el.width||!el.height)return
  // The extra full-size surface is needed only for the zoom and dissolve.
- if(webkitIntro&&arrivalStart===null&&p<=1){
+ if(useIntroGL&&arrivalStart===null&&p<=1){
   if(!gpuUnavailable&&!reduce.matches){
    try{
     introGPU??=makeIntroGPU()
@@ -1254,7 +1264,7 @@ function finishSilk({ctx,el,w}){
  ctx.resetTransform()
  const start=w<700?.48:.54, end=w<700?.86:.96
  const fade=ctx.createLinearGradient(0,el.height*start,0,el.height*end)
- fade.addColorStop(0,'transparent')
+ fade.addColorStop(0,paper+'00')
  fade.addColorStop(1,paper)
  ctx.fillStyle=fade
  ctx.fillRect(0,0,el.width,el.height)
@@ -1296,11 +1306,11 @@ function tick(ms){
  if(pending){pending=false;sync()}
  // Scroll changes the text on every RAF; avoid running both sets of
  // translucent strokes at 60/120Hz during the first turn.
- if(webkitIntro&&!introGPU&&turning&&scene>0&&scene<1&&!reduce.matches&&ms-last<28&&zones[0].paintAt&&paintMode===dark())return
+ if(!introGPU&&turning&&scene>0&&scene<1&&!reduce.matches&&ms-last<28&&zones[0].paintAt&&paintMode===dark())return
  if(p>1.08&&p<3.2&&!zones[1].paintAt)dirty=true
  const quiet=reduce.matches
  const interactive=scene===2&&p<3&&impulse>.01
- const interval=introGPU||interactive?14:30
+ const interval=interactive||turning||arrivalStart!==null?14:30
  if(veilBuffer&&!dirty&&!quiet&&ms-last<interval&&scene===2)paintSilk(ms,false)
  if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<interval)))return
  const dt=Math.min(.055,(ms-last)/1000);last=ms
@@ -1310,7 +1320,7 @@ function tick(ms){
   if(impulse<.01)finger=null
  }
  // A return visit to the hero may start without an opening surface.
- if(webkitIntro&&scene===2&&p<3&&!quiet&&!introGPU&&!gpuUnavailable){
+ if(useIntroGL&&scene===2&&p<3&&!quiet&&!introGPU&&!gpuUnavailable){
   try{introGPU=makeIntroGPU()}catch{gpuUnavailable=true}
   if(!introGPU)gpuUnavailable=true
  }

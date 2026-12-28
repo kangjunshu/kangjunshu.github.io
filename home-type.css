@@ -1,24 +1,29 @@
-/* Homepage pilot only. Adobe Source Han Sans CN subset, see fonts/han-OFL.txt. */
-@font-face{
- font-family:HomeHan;
- src:url(/fonts/home-han-vf.woff2) format("woff2");
- font-weight:250 900;
- font-display:swap
-}
+@font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--plex:"IBM Plex Sans","Yuye Text SC"}
 .home #portfolio,.home dialog{
- --home-font:HomeHan,PuHui,var(--cjk);
+ --home-font:var(--plex),PuHui,var(--cjk);
  font-family:var(--home-font)
 }
 .home #portfolio{
- --section-weight:515;
- --label-weight:460;
+ --section-weight:500;
+ --label-weight:500;
  --label-ink:none;
  --work-ink:none
 }
 .home #portfolio :is(h2,h2 small,.directory h3,.blog-cue,yuye-editions),
 .home #portfolio #hero h1,.home #links a{font-family:var(--home-font)}
 .home #portfolio #hero h1{font-weight:500;-webkit-text-stroke:0}
-.home #portfolio yuye-editions{--work-title:440;--shelf-label:460}
-.home #portfolio .play-content strong{font-weight:435}
-.home #portfolio :is(.play-content small,.media-meta small,h2 small){font-weight:385}
-.home #portfolio .directory h3{font-weight:460}
+.home #portfolio yuye-editions{--work-title:400;--shelf-label:500}
+.home #portfolio .play-content strong{font-weight:500}
+.home #portfolio :is(.play-content small,.media-meta small,h2 small){font-weight:400}
+.home #portfolio .directory h3{font-weight:500}
+
+.home #portfolio .about-card .tools li{font-family:DM,var(--home-font);font-weight:400}
+.home #portfolio :is(.about-head,.play-title,.files summary){font-weight:500}
+.home #portfolio #hero time{font-family:DM,var(--home-font)}
+.home .skip,.home #portfolio nav a:first-child,.home #portfolio #hero h1 em{font-family:Tall,DM,sans-serif;font-weight:400}

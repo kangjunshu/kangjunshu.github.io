@@ -1,3 +1,10 @@
+@font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-600.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--plex:"IBM Plex Sans","Yuye Text SC"}
 .widget-wrapper.markdown p{margin:0 0 1em}
 .widget-wrapper.markdown p a,.dial a{color:var(--theme)}
 .dial{border-radius:12px;background:var(--theme-a10);padding:15px;margin:18px 0;color:var(--text-p1)}
@@ -189,10 +196,10 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 }
 
 @font-face{font-family:Tall;src:url(/tall.woff);font-display:swap}
-.brand-header .brand-wrap .brand-name{display:inline-flex;align-items:baseline;font-family:Reading,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.01em;font-weight:600}
+.brand-header .brand-wrap .brand-name{display:inline-flex;align-items:baseline;font-family:var(--plex),Reading,system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.01em;font-weight:600}
 .brand-header .brand-wrap .brand-name .brand-yuye{position:relative;display:inline-block;font-family:Tall,Reading,sans-serif;font-style:normal;font-weight:400;font-size:1.3em;letter-spacing:-.024em;line-height:1;margin-right:.28em;vertical-align:-.025em}
 .brand-header .brand-wrap .brand-name .brand-yuye::after{content:"";position:absolute;width:.15em;aspect-ratio:1;top:.13em;right:-.21em;background:hsl(207 90% 54%);border-radius:100%;box-shadow:0 0 .24em #2196f353}
-.brand-header .brand-wrap .brand-name .brand-cn{font-family:Reading,system-ui,"Microsoft YaHei",sans-serif;font-weight:600;letter-spacing:.01em}
+.brand-header .brand-wrap .brand-name .brand-cn{font-family:var(--plex),Reading,system-ui,"Microsoft YaHei",sans-serif;font-weight:600;letter-spacing:.01em}
 #rightbar-region .widget-body:has(.harbour,.coastnote){background:transparent;padding:0;box-shadow:none}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote){padding-inline:1.1rem}
 #rightbar-region .widget-wrapper:has(.harbour,.coastnote) .widget-header{margin:0 0 .7rem;padding:0;color:var(--text-p1);font-weight:600}
@@ -405,9 +412,9 @@ article.md-text a.yuye-friend{display:flex;gap:1rem;align-items:center;border-ra
 @font-face{font-family:Reading;src:url(/fonts/reading-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Reading;src:url(/fonts/reading-700.woff2) format("woff2");font-weight:700;font-display:swap}
 
-html,.search-wrapper .search-input,.search-wrapper .search-result .search-result-more,.search-shortcut,.site-shell .search-wrapper input,.site-shell .search-wrapper textarea{font-family:Reading,system-ui,"Microsoft YaHei",sans-serif}
+html,.search-wrapper .search-input,.search-wrapper .search-result .search-result-more,.search-shortcut,.site-shell .search-wrapper input,.site-shell .search-wrapper textarea{font-family:var(--plex),Reading,system-ui,"Microsoft YaHei",sans-serif}
 article.md-text.content{font-weight:400}
-.site-shell .wl-editor,.site-shell .wl-input,.site-shell .wl-btn{font-family:Reading,system-ui,sans-serif}
+.site-shell .wl-editor,.site-shell .wl-input,.site-shell .wl-btn{font-family:var(--plex),Reading,system-ui,sans-serif}
 @media(min-width:701px){html{-webkit-font-smoothing:antialiased}}
 
 /* Supplementary local glyphs for published text */
@@ -445,3 +452,11 @@ article.md-text.content > p:not([class],[style]){
 }
 .page-footer .sitemap .sitemap-group > span{text-shadow:0 0 0 color-mix(in srgb,currentColor 20%,transparent)}
 .page-footer{-webkit-font-smoothing:antialiased}
+
+html body.site-shell,.site-shell :is(article.md-text,.post-list,.page-footer,.l_left,.l_right){font-family:var(--plex),Reading,system-ui,sans-serif}
+.site-shell :is(.md-text p,.md-text li,.md-text blockquote,.excerpt p){font-weight:400}
+.site-shell .post-list .post-card.post:not(.photo) .post-title,.site-shell :is(.md-text h3,.md-text h4,.sitemap-group>span,.ui-collection__title){font-weight:500;-webkit-text-stroke:0;text-shadow:none}
+.site-shell :is(.md-text h1,.md-text h2,.md-text strong,.md-text b,.article-title,.post-title h1){font-weight:600}
+.site-shell .brand-header .brand-wrap .brand-yuye{font-family:Tall,var(--plex),sans-serif;font-weight:400}
+.site-shell,.site-shell h1.text.title{font-family:var(--plex),Reading,system-ui,sans-serif}
+.site-shell h1.text.title{font-weight:600;-webkit-text-stroke:0}
