@@ -33,7 +33,7 @@
  font-family:var(--home-font);font-weight:400;letter-spacing:.04em
 }
 .home #portfolio h2,.home #portfolio h2>a{letter-spacing:.03em}
-.home #portfolio :is(#print,.folder) :is(summary,.media-meta strong,.media-note a,.row,.row span,.row small){
+.home #portfolio :is(#print,.folder) :is(.media-meta strong,.media-note a,.row,.row span,.row small){
  font-family:var(--home-font);font-weight:400;-webkit-text-stroke:0
 }
 .home #links a{letter-spacing:.025em}
