@@ -243,6 +243,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 </div>
 </section>
 
+<div class="reading-pair">
 <section id="journal">
 <h2><a href="writing.html">近作<svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a><small lang="en">Writing</small></h2>
 <div class="pages">
@@ -252,6 +253,83 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <a class="row" href="/wuxiangren/"><span>《无相人》</span><svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
 </div>
 </section>
+<section id="excerpts" aria-labelledby="ex-title">
+<h2 id="ex-title">拾句<small lang="en">Excerpts</small></h2>
+<div class="pages">
+<div class="ex-controls" hidden>
+<span class="ex-count" aria-hidden="true">01 / 03</span>
+<button aria-label="上一则摘录"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button aria-label="下一则摘录"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<div class="ex-leaves" aria-live="polite" aria-atomic="true">
+<a href="/xian/"><p>后来才发觉，我知道他今天又吃了什么，偏偏不知道，他每天去吃饭的那条路，究竟有多长。</p><span>在长安，等你下课</span></a>
+<a href="/paper/" aria-hidden="true" inert><p>我喜欢看这些。可要交一条活动短片，我大概还会在掌声最响的地方一刀切了。</p><span>毕业那天，钟走了三秒</span></a>
+<a href="/fuyou/" aria-hidden="true" inert><p>我很少给签名打句号。总觉得像是话说完了，没什么好商量的。这一句倒是舍不得删。</p><span>夜已深，耳机里还有人</span></a>
+</div>
+</div>
+</section>
+</div>
+<style>
+.reading-pair{width:var(--col);margin:clamp(84px,12vh,132px) auto;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(22px,3vw,36px)}
+#portfolio .reading-pair section:is(#journal,#excerpts){width:100%;margin:0;display:flex;flex-direction:column}
+#portfolio .reading-pair .pages{flex:1;display:flex;flex-direction:column}
+#journal .pages .row{flex:1}
+#journal .pages .row:active,#excerpts :is(a,button):active{color:var(--accent)}
+#portfolio #excerpts .pages{padding:10px clamp(20px,2.3vw,28px) 22px}
+.ex-controls{display:flex;align-items:center;margin-right:-12px}
+.ex-controls button{width:44px;height:44px;justify-content:center;border-radius:50%;color:var(--muted)}
+.ex-controls button:active{transform:scale(.92)}
+.ex-count{margin-right:auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.ex-leaves{flex:1;display:grid;touch-action:pan-y pinch-zoom}
+.ex-leaves a{display:grid;grid-area:1/1;grid-template-rows:1fr auto;gap:16px}
+.ex-leaves a[aria-hidden]{visibility:hidden}
+.ex-leaves p{align-self:center;line-height:1.9;font-size:clamp(17px,1.68vw,19px);text-wrap:balance;color:var(--ink)}
+.ex-leaves span{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);transition:color .2s}
+.ex-leaves .icon{width:16px;color:var(--accent)}
+#excerpts a:is(:active,:focus-visible) span{color:var(--accent)}
+@media(hover:hover){
+.ex-controls button:hover{background:var(--line);color:var(--ink)}
+.ex-leaves a:hover span{color:var(--accent)}
+}
+@media(max-width:900px){
+.reading-pair{grid-template-columns:1fr;gap:48px}
+#portfolio #excerpts .pages{padding:8px 18px 18px}
+.ex-leaves a{padding-top:6px;gap:20px}
+}
+@media(prefers-reduced-motion:reduce){.ex-controls button:active{transform:none}}
+</style>
+<script>
+(()=>{
+ const box=document.querySelector('#excerpts'),deck=box.querySelector('.ex-leaves')
+ const items=Array.from(deck.children),controls=box.querySelector('.ex-controls')
+ items.forEach(a=>a.lastElementChild.append(document.querySelector('#journal h2 svg').cloneNode(true)))
+ let at=0,start=null,swiped=false
+ function turn(dir){
+  const old=items[at]
+  old.inert=true;old.setAttribute('aria-hidden','true')
+  at=(at+dir+items.length)%items.length
+  const next=items[at]
+  next.inert=false;next.removeAttribute('aria-hidden')
+  controls.firstElementChild.textContent=String(at+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0')
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   next.getAnimations().forEach(a=>a.cancel())
+   next.animate([{opacity:0,transform:'translateX('+dir*9+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})
+  }
+ }
+ controls.hidden=false
+ controls.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>turn(i?1:-1))
+ deck.onpointerdown=e=>{swiped=false;start=e.isPrimary&&e.pointerType!=='mouse'?e:null}
+ deck.onpointercancel=()=>start=null
+ deck.onpointerup=e=>{
+  if(!start||start.pointerId!==e.pointerId)return
+  const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+  start=null
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;turn(dx<0?1:-1)}
+ }
+ deck.addEventListener('click',e=>{if(swiped&&e.detail)e.preventDefault()},true)
+})()
+</script>
+
 
 <div id="contact" class="horizon">
 <div class="tide">
