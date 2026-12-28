@@ -243,6 +243,114 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 </div>
 </section>
 
+<div class="reading-pair" id="workbench">
+<section id="backstage">
+<h2>幕后<small lang="en">Process</small></h2>
+<div class="pages">
+<a class="row" href="/paper/"><span>三秒钟，怎么就毕业了？<small>《人生算式》的剪辑手记</small></span></a>
+<a class="row" href="/galgame.html"><span>第一句话，念到第七遍<small>三部校园故事的开场</small></span></a>
+<a class="row" href="/studio-notes/"><span>把五十三件器材放进同一个镜头<small>从一张清单到一个器材库</small></span></a>
+</div>
+</section>
+<section id="palette" aria-label="莫兰迪取色">
+<h2>取色<small lang="en">Palette</small></h2>
+<div class="pages">
+<a class="palette-photo" href="/sea.html"><img loading="lazy" src="/photo00.webp" alt="向海而生"></a>
+<div class="ex-controls">
+<a href="/sea.html">向海而生</a>
+<output aria-live="polite">莫兰迪</output>
+<button aria-label="上一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button aria-label="下一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<div class="tones" role="group" aria-label="点色块复制色值"></div>
+</div>
+</section>
+</div>
+<style>
+#portfolio #workbench section{margin:0;width:100%;display:flex;flex-direction:column}
+#backstage .row{flex:1;line-height:1.55;padding-block:16px}
+#backstage .row small{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+#backstage .icon{flex:none}
+#portfolio #palette .pages{padding:16px 18px;justify-content:center}
+.palette-photo{display:block;border-radius:10px;overflow:hidden}
+.palette-photo img{display:block;width:100%;height:clamp(120px,12vw,148px);object-fit:cover;filter:saturate(.62)}
+#palette .ex-controls{margin-block:4px}
+#palette .ex-controls a{font-weight:460;white-space:nowrap}
+#palette output{font-size:12px;color:var(--muted);margin:0 auto 0 10px}
+.tones{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tones button{display:grid;justify-items:center;gap:7px;min-height:56px;font-size:12px;line-height:1.4;color:var(--muted)}
+.tones button::before{content:"";width:100%;height:34px;background:var(--tone);border-radius:6px;transition:transform .18s}
+.tones button:active::before{transform:scale(.95)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+.tones button:hover::before{transform:translateY(-2px)}
+.tones button:hover{color:var(--ink)}
+}
+@media(max-width:900px) and (min-width:621px){
+#portfolio #palette .pages{display:grid;grid-template-columns:40% 1fr;column-gap:22px;align-items:center}
+.palette-photo{grid-row:1/3}
+}
+@media(max-width:620px){
+.palette-photo img{height:clamp(115px,36vw,168px)}
+#backstage .row small{font-size:13px}
+}
+@media(max-width:360px){
+#portfolio #palette .pages{padding:12px}
+#palette output{margin-left:6px;font-size:11px}
+#palette .ex-controls a{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.tones button::before{transition:none}}
+</style>
+<script>
+(()=>{
+ const palettes=[
+ ['向海而生','sea','雾白 浅滩 潮青 烟蓝 远岚','E3E1DA D1C5B8 B4C3BF 96AAB5 768995'],
+ ['放学以后','rail','云灰 藕粉 灰紫 鼠尾草 松烟','E4E2DE D4BFBE B6B2C0 ACB5A6 798C86'],
+ ['檐下有山海','eaves','米杏 暮粉 陶棕 榛灰 黛棕','E4DACE D9C2B9 C0A39A A6968E 847B7A']
+ ]
+ const root=document.querySelector('#palette'),bar=root.querySelector('.tones'),note=root.querySelector('output'),photo=root.querySelector('img'),title=root.querySelector('.ex-controls a')
+ const arrow=document.querySelector('#film .row svg')||document.querySelector('#play .row svg')
+ if(arrow)document.querySelectorAll('#backstage .row').forEach(a=>a.append(arrow.cloneNode(true)))
+ let at=0,timer,rev=0
+ const buttons=Array.from({length:5},()=>{
+  const b=document.createElement('button')
+  bar.append(b)
+  b.onclick=async()=>{
+   const id=++rev,code=b.dataset.hex
+   clearTimeout(timer)
+   try{
+    await navigator.clipboard.writeText(code)
+    if(id!==rev)return
+    note.textContent='✓ '+code
+   }catch{
+    if(id!==rev)return
+    note.textContent=code
+    const range=document.createRange();range.selectNodeContents(note)
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
+   }
+   timer=setTimeout(()=>note.textContent='莫兰迪',3000)
+  }
+  return b
+ })
+ function show(i){
+  rev++;clearTimeout(timer);at=(i+palettes.length)%palettes.length
+  const [name,path,names,colors]=palettes[at]
+  photo.src='/photo'+at+'0.webp';photo.alt=title.textContent=name
+  title.href=photo.parentNode.href='/'+path+'.html'
+  note.textContent='莫兰迪'
+  colors.split(' ').forEach((color,j)=>{
+   const b=buttons[j]
+   b.style.setProperty('--tone',b.dataset.hex='#'+color)
+   b.textContent=names.split(' ')[j]
+   b.title='复制 #'+color
+   b.setAttribute('aria-label',b.textContent+'，'+b.title)
+  })
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)bar.animate([{opacity:.5},{opacity:1}],{duration:200})
+ }
+ root.querySelectorAll('.ex-controls button').forEach((b,i)=>b.onclick=()=>show(at+(i?1:-1)))
+ show(0)
+})()
+</script>
+
 <div class="reading-pair">
 <section id="journal">
 <h2><a href="writing.html">近作<svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a><small lang="en">Writing</small></h2>
@@ -257,7 +365,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <h2 id="ex-title">拾句<small lang="en">Excerpts</small></h2>
 <div class="pages">
 <div class="ex-controls" hidden>
-<span class="ex-count" aria-hidden="true">01 / 03</span>
+<span class="ex-count" aria-hidden="true">01 / 24</span>
 <button aria-label="上一则摘录"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
 <button aria-label="下一则摘录"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
@@ -265,6 +373,27 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <a href="/xian/"><p>后来才发觉，我知道他今天又吃了什么，偏偏不知道，他每天去吃饭的那条路，究竟有多长。</p><span>在长安，等你下课</span></a>
 <a href="/paper/" aria-hidden="true" inert><p>我喜欢看这些。可要交一条活动短片，我大概还会在掌声最响的地方一刀切了。</p><span>毕业那天，钟走了三秒</span></a>
 <a href="/fuyou/" aria-hidden="true" inert><p>我很少给签名打句号。总觉得像是话说完了，没什么好商量的。这一句倒是舍不得删。</p><span>夜已深，耳机里还有人</span></a>
+<a href="/galgame.html" aria-hidden="true" inert><p>要在一份稿子上标出适合另一个人的停顿，得听过多少遍他说话？</p><span>灯亮之前，我做了三部校园 Galgame</span></a>
+<a href="/paper/" aria-hidden="true" inert><p>最后一次放风筝，收线的时候多半还在想，下次记得带把剪刀来。</p><span>毕业那天，钟走了三秒</span></a>
+<a href="/trapped-here/" aria-hidden="true" inert><p>我依然想认识那些有审美、有想法、对世界充满好奇的人。</p><span>我不该被困在这里</span></a>
+<a href="/fuyou/" aria-hidden="true" inert><p>可现在问我那一关是怎么过的，我答不上来。倒是他笑起来的声音，我还能学个八九不离十。</p><span>夜已深，耳机里还有人</span></a>
+<a href="/xian/" aria-hidden="true" inert><p>西安有那么长的年月，容得下我先花一个下午，陪几个朋友慢吞吞地吃顿饭吧。</p><span>在长安，等你下课</span></a>
+<a href="/paper/" aria-hidden="true" inert><p>同一段素材，交给学校和交给同学，我会剪出两个结尾。</p><span>毕业那天，钟走了三秒</span></a>
+<a href="/2022/09/18/guang/" aria-hidden="true" inert><p>题很难，但方法很简单，夜很黑，但灯很亮，天很冷，但情很暖，路很长，但我无畏远方。</p><span>有一束光照亮了我</span></a>
+<a href="/fuyou/" aria-hidden="true" inert><p>怎么，我还在这儿挑日子呢，那个好晚上已经开始了？</p><span>夜已深，耳机里还有人</span></a>
+<a href="/paper/" aria-hidden="true" inert><p>最后一次和同桌一起放学，大概也只说了声明天见。谁会特意站在路口看看表，把今天几月几号记下来呢。</p><span>毕业那天，钟走了三秒</span></a>
+<a href="/xian/" aria-hidden="true" inert><p>等我回了北海，下次再听见一句「刚下课，去吃饭」，脑子里就有画面了。</p><span>在长安，等你下课</span></a>
+<a href="/trapped-here/" aria-hidden="true" inert><p>我害怕的并不是大学四年过得不够精彩，而是在日复一日的消耗中，逐渐习惯眼前的一切。</p><span>我不该被困在这里</span></a>
+<a href="/fuyou/" aria-hidden="true" inert><p>好像剪片子的时候，进度条都拖到最末尾了，才发现有一段舍不得剪。</p><span>夜已深，耳机里还有人</span></a>
+<a href="/galgame.html" aria-hidden="true" inert><p>红笔没水了，翻到最后一页，才发现有人早就用铅笔替他标好了停连和重音。</p><span>灯亮之前，我做了三部校园 Galgame</span></a>
+<a href="/paper/" aria-hidden="true" inert><p>从前放学，最费心思的是怎么把回家的路走长一点。如今为了有那么一小段路可以一起走，前头要搭进去一千多公里。</p><span>毕业那天，钟走了三秒</span></a>
+<a href="/about/" aria-hidden="true" inert><p>我始终认为，教育的意义应当在于拓宽人的精神疆域，而非为人的思想划定边界。</p><span>关于</span></a>
+<a href="/xian/" aria-hidden="true" inert><p>我想留的就是后面这几秒。最好把我自己笑得接不上气的声音也收进去。</p><span>在长安，等你下课</span></a>
+<a href="/fuyou/" aria-hidden="true" inert><p>后来两个人的课表各排各的，再找一个都没事的晚上，竟也得翻半天日历。</p><span>夜已深，耳机里还有人</span></a>
+<a href="/paper/" aria-hidden="true" inert><p>这时候镜头千万别跟。留在原地等一会儿。</p><span>毕业那天，钟走了三秒</span></a>
+<a href="/trapped-here/" aria-hidden="true" inert><p>我还有很多想做的事情，还有很多想去的地方，也还有许多想见的人。</p><span>我不该被困在这里</span></a>
+<a href="/fuyou/" aria-hidden="true" inert><p>前一句眼睛看着远处，后一句，得把头转回来。</p><span>夜已深，耳机里还有人</span></a>
+<a href="/xian/" aria-hidden="true" inert><p>我其实特别想在一个很普通的下午到西安。最好他们还有一节课，给我发个定位，叫我在附近等一会儿。</p><span>在长安，等你下课</span></a>
 </div>
 </div>
 </section>
@@ -292,7 +421,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 .ex-leaves a:hover span{color:var(--accent)}
 }
 @media(max-width:900px){
-.reading-pair{grid-template-columns:1fr;gap:48px}
+.reading-pair{grid-template-columns:1fr;gap:clamp(84px,12vh,132px)}
 #portfolio #excerpts .pages{padding:8px 18px 18px}
 .ex-leaves a{padding-top:6px;gap:20px}
 }
