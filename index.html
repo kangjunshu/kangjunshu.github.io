@@ -116,9 +116,9 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
  .home .play-content strong{font-size:16px}
  .home #film yuye-editions,.home .play-card{margin-bottom:15px}
 }
-#journal .pages .row{padding-block:clamp(20px,2vw,26px);line-height:1.6}
-#journal .pages .row svg{flex:none}
-#journal .pages .row span{text-wrap:pretty}
+:is(#journal,#backstage) .pages .row{padding-block:clamp(20px,2vw,26px);line-height:1.6}
+:is(#journal,#backstage) .pages .row svg{flex:none}
+:is(#journal,#backstage) .pages .row span{text-wrap:pretty}
 </style>
 <script>
 (()=>{
@@ -247,76 +247,79 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <section id="backstage">
 <h2>幕后<small lang="en">Process</small></h2>
 <div class="pages">
-<a class="row" href="/paper/"><span>三秒钟，怎么就毕业了？<small>《人生算式》的剪辑手记</small></span></a>
-<a class="row" href="/galgame.html"><span>第一句话，念到第七遍<small>三部校园故事的开场</small></span></a>
-<a class="row" href="/studio-notes/"><span>把五十三件器材放进同一个镜头<small>从一张清单到一个器材库</small></span></a>
+<a class="row" href="/paper/"><span>毕业那天，钟走了三秒</span><svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+<a class="row" href="/galgame.html"><span>灯亮之前，我做了三部校园 Galgame</span><svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+<a class="row" href="/studio-notes/"><span>取景框外，五十三件器材</span><svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+<a class="row" href="/sibe/"><span>绣见北疆：从一页题录到四月十八</span><svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
 </div>
 </section>
 <section id="palette" aria-label="莫兰迪取色">
 <h2>取色<small lang="en">Palette</small></h2>
 <div class="pages">
+<div class="palette-art">
 <a class="palette-photo" href="/sea.html"><img loading="lazy" src="/photo00.webp" alt="向海而生"></a>
+<div class="tones" role="group" aria-label="点击复制色值"></div>
+</div>
 <div class="ex-controls">
 <a href="/sea.html">向海而生</a>
-<output aria-live="polite">莫兰迪</output>
+<output aria-live="polite"></output>
 <button aria-label="上一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
 <button aria-label="下一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
-<div class="tones" role="group" aria-label="点色块复制色值"></div>
 </div>
 </section>
 </div>
 <style>
 #portfolio #workbench section{margin:0;width:100%;display:flex;flex-direction:column}
-#backstage .row{flex:1;line-height:1.55;padding-block:16px}
-#backstage .row small{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
-#backstage .icon{flex:none}
-#portfolio #palette .pages{padding:16px 18px;justify-content:center}
-.palette-photo{display:block;border-radius:10px;overflow:hidden}
-.palette-photo img{display:block;width:100%;height:clamp(120px,12vw,148px);object-fit:cover;filter:saturate(.62)}
-#palette .ex-controls{margin-block:4px}
+#portfolio #palette .pages{padding:14px 14px 4px}
+.palette-art{display:flex;flex-direction:column;flex:1;overflow:hidden;border-radius:10px}
+.palette-photo{display:block;position:relative;flex:1;min-height:144px;touch-action:pan-y pinch-zoom}
+.palette-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#palette .ex-controls{margin:5px -8px 0 4px}
 #palette .ex-controls a{font-weight:460;white-space:nowrap}
-#palette output{font-size:12px;color:var(--muted);margin:0 auto 0 10px}
-.tones{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.tones button{display:grid;justify-items:center;gap:7px;min-height:56px;font-size:12px;line-height:1.4;color:var(--muted)}
-.tones button::before{content:"";width:100%;height:34px;background:var(--tone);border-radius:6px;transition:transform .18s}
-.tones button:active::before{transform:scale(.95)}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
-.tones button:hover::before{transform:translateY(-2px)}
-.tones button:hover{color:var(--ink)}
+#palette output{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 auto 0 10px}
+.tones{display:grid;grid-template-columns:repeat(5,1fr)}
+.tones button{min-height:44px;background:var(--tone);justify-content:center;position:relative}
+.tones button:focus-visible{outline-offset:-3px;z-index:1}
+.tones button:after{content:"";width:7px;height:7px;border:1.5px solid white;border-radius:50%;opacity:0;transition:opacity .18s}
+.tones button:active:after,.tones button:focus-visible:after,.tones button.picked:after{opacity:1}
+@media(hover:hover){.tones button:hover:after{opacity:1}}
+@media(max-width:900px){
+#portfolio #palette .pages{padding:0;background:transparent!important;border:none}
+.palette-art{border-radius:16px}
+.palette-photo{flex:auto;min-height:0;height:clamp(144px,48vw,250px)}
+#palette .ex-controls{margin:6px -8px -6px 0}
 }
-@media(max-width:900px) and (min-width:621px){
-#portfolio #palette .pages{display:grid;grid-template-columns:40% 1fr;column-gap:22px;align-items:center}
-.palette-photo{grid-row:1/3}
-}
-@media(max-width:620px){
-.palette-photo img{height:clamp(115px,36vw,168px)}
-#backstage .row small{font-size:13px}
-}
-@media(max-width:360px){
-#portfolio #palette .pages{padding:12px}
-#palette output{margin-left:6px;font-size:11px}
-#palette .ex-controls a{font-size:14px}
-}
-@media(prefers-reduced-motion:reduce){.tones button::before{transition:none}}
+@media(max-width:360px){#palette .ex-controls a{font-size:14px}#palette output{margin-left:6px;font-size:11px}}
 </style>
 <script>
 (()=>{
  const palettes=[
- ['向海而生','sea','雾白 浅滩 潮青 烟蓝 远岚','E3E1DA D1C5B8 B4C3BF 96AAB5 768995'],
- ['放学以后','rail','云灰 藕粉 灰紫 鼠尾草 松烟','E4E2DE D4BFBE B6B2C0 ACB5A6 798C86'],
- ['檐下有山海','eaves','米杏 暮粉 陶棕 榛灰 黛棕','E4DACE D9C2B9 C0A39A A6968E 847B7A']
+ ['向海而生','photo00','sea.html','E4E1DA CEC2B6 B0C1C0 91A9B5 6E8593'],
+ ['青春荏苒','media/summer','galgame.html','F1E9E2 E3CCCB C0C6D6 9EB9CC 8096AD'],
+ ['檐下有山海','photo20','eaves.html','E7DCD1 D7BCAD BD9F96 9B8681 736B6E'],
+ ['放学以后','photo10','rail.html','EBE7E1 DBC6C4 BDBACA ADB9AB 7E948D'],
+ ['人生算式','media/bell','paper/','EDE8DF D4CDC1 BDC6CC 98A5B6 74819A'],
+ ['循光','media/film-02','https://www.douyin.com/video/7643778874521931043','EBE6D8 DAD4BC C2C2A8 A6AB94 838C7F'],
+ ['风从铁轨边经过','photo11','rail.html','E5E3DB D0D3C9 B8C4BF 99AFB6 798F9F'],
+ ['夜已深','earphones','fuyou/','EBE0D6 DDC7B4 CBAA94 B18E80 897570'],
+ ['失频','media/off','galgame.html','E5DCD3 CDBCB9 B3A5AA 958E99 746F7C'],
+ ['蓝白列车','photo12','rail.html','E8E6E1 CBD4D8 B1C4D1 92A9BC 768AA5']
  ]
  const root=document.querySelector('#palette'),bar=root.querySelector('.tones'),note=root.querySelector('output'),photo=root.querySelector('img'),title=root.querySelector('.ex-controls a')
- const arrow=document.querySelector('#film .row svg')||document.querySelector('#play .row svg')
- if(arrow)document.querySelectorAll('#backstage .row').forEach(a=>a.append(arrow.cloneNode(true)))
  let at=0,timer,rev=0
+ function reset(){
+  clearTimeout(timer);rev++
+  note.textContent=String(at+1).padStart(2,'0')+' / '+palettes.length
+  bar.querySelector('.picked')?.classList.remove('picked')
+ }
  const buttons=Array.from({length:5},()=>{
   const b=document.createElement('button')
   bar.append(b)
   b.onclick=async()=>{
-   const id=++rev,code=b.dataset.hex
-   clearTimeout(timer)
+   reset()
+   const id=rev,code=b.dataset.hex
+   b.classList.add('picked')
    try{
     await navigator.clipboard.writeText(code)
     if(id!==rev)return
@@ -327,30 +330,40 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
     const range=document.createRange();range.selectNodeContents(note)
     const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
    }
-   timer=setTimeout(()=>note.textContent='莫兰迪',3000)
+   timer=setTimeout(reset,2400)
   }
   return b
  })
  function show(i){
-  rev++;clearTimeout(timer);at=(i+palettes.length)%palettes.length
-  const [name,path,names,colors]=palettes[at]
-  photo.src='/photo'+at+'0.webp';photo.alt=title.textContent=name
-  title.href=photo.parentNode.href='/'+path+'.html'
-  note.textContent='莫兰迪'
+  at=(i+palettes.length)%palettes.length
+  reset()
+  const [name,path,url,colors]=palettes[at]
+  photo.src='/'+path+'.webp';photo.alt=title.textContent=name
+  title.href=photo.parentNode.href=url.startsWith('https:')?url:'/'+url
   colors.split(' ').forEach((color,j)=>{
    const b=buttons[j]
    b.style.setProperty('--tone',b.dataset.hex='#'+color)
-   b.textContent=names.split(' ')[j]
-   b.title='复制 #'+color
-   b.setAttribute('aria-label',b.textContent+'，'+b.title)
+   b.title='复制 #'+color;b.setAttribute('aria-label',b.title)
   })
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)bar.animate([{opacity:.5},{opacity:1}],{duration:200})
+  if(i!==0&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   bar.parentNode.animate([{opacity:.6},{opacity:1}],{duration:200})
+  }
  }
  root.querySelectorAll('.ex-controls button').forEach((b,i)=>b.onclick=()=>show(at+(i?1:-1)))
+ const a=photo.parentNode
+ let start,swiped=false
+ a.onpointerdown=e=>{swiped=false;start=e.isPrimary&&e.pointerType!=='mouse'?e:null}
+ a.onpointercancel=()=>start=null
+ a.onpointerup=e=>{
+  if(!start||e.pointerId!==start.pointerId)return
+  const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+  start=null
+  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;show(at+(dx<0?1:-1))}
+ }
+ a.onclick=e=>{if(swiped&&e.detail)e.preventDefault()}
  show(0)
 })()
 </script>
-
 <div class="reading-pair">
 <section id="journal">
 <h2><a href="writing.html">近作<svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a><small lang="en">Writing</small></h2>
@@ -402,8 +415,8 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 .reading-pair{width:var(--col);margin:clamp(84px,12vh,132px) auto;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(22px,3vw,36px)}
 #portfolio .reading-pair section:is(#journal,#excerpts){width:100%;margin:0;display:flex;flex-direction:column}
 #portfolio .reading-pair .pages{flex:1;display:flex;flex-direction:column}
-#journal .pages .row{flex:1}
-#journal .pages .row:active,#excerpts :is(a,button):active{color:var(--accent)}
+:is(#journal,#backstage) .pages .row{flex:1}
+:is(#journal,#backstage) .pages .row:active,#excerpts :is(a,button):active{color:var(--accent)}
 #portfolio #excerpts .pages{padding:10px clamp(20px,2.3vw,28px) 22px}
 .ex-controls{display:flex;align-items:center;margin-right:-12px}
 .ex-controls button{width:44px;height:44px;justify-content:center;border-radius:50%;color:var(--muted)}
