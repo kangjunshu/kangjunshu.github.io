@@ -10,7 +10,7 @@
  font-family:var(--home-font)
 }
 .home #portfolio{
- --section-weight:500;
+ --section-weight:600;
  --label-weight:500;
  --label-ink:none;
  --work-ink:none
@@ -18,7 +18,7 @@
 .home #portfolio :is(h2,h2 small,.directory h3,.blog-cue,yuye-editions),
 .home #portfolio #hero h1,.home #links a{font-family:var(--home-font)}
 .home #portfolio #hero h1{font-weight:500;-webkit-text-stroke:0}
-.home #portfolio yuye-editions{--work-title:400;--shelf-label:500}
+.home #portfolio yuye-editions{--work-title:400;--shelf-label:600}
 .home #portfolio .play-content strong{font-weight:500}
 .home #portfolio :is(.play-content small,.media-meta small,h2 small){font-weight:400}
 .home #portfolio .directory h3{font-weight:500}
@@ -30,10 +30,10 @@
 
 /* Match the text face in navigation and collection drawers. */
 .home #portfolio nav a:not(:first-child),.home #links a{
- font-family:var(--home-font);font-weight:400;letter-spacing:.04em
+ font-family:var(--home-font);font-weight:500;letter-spacing:.085em
 }
-.home #portfolio h2,.home #portfolio h2>a{letter-spacing:.03em}
+.home #portfolio h2,.home #portfolio h2>a{letter-spacing:.07em}
 .home #portfolio :is(#print,.files details,.folder) > .inside :is(.media-meta strong,.media-note a,.row,.row span,.row small){
  font-family:var(--home-font);font-weight:400;-webkit-text-stroke:0
 }
-.home #links a{letter-spacing:.025em}
+.home #links a{letter-spacing:.065em}
