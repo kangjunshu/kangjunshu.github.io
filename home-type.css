@@ -35,7 +35,8 @@
  font-family:var(--home-font);font-weight:500;letter-spacing:.06em
 }
 .home #portfolio h2,.home #portfolio h2>a{letter-spacing:.052em}
-.home #portfolio h2{-webkit-text-stroke:.38px currentColor}
+.home #portfolio h2{-webkit-text-stroke:.15px currentColor}
+@media(max-width:700px){.home #portfolio h2{-webkit-text-stroke:.22px currentColor}}
 .home #portfolio h2 small{-webkit-text-stroke:0}
 .home #portfolio :is(#print,.files details,.folder) > .inside :is(.media-meta strong,.media-note a,.row,.row span,.row small){
  font-family:var(--home-font);font-weight:400;-webkit-text-stroke:0
