@@ -181,6 +181,20 @@
  :host([data-mode="dark"]) .item:hover figure{background:rgba(255,255,255,.065)}
  :host([data-mode="dark"]) .item:hover figure::before{opacity:.26}
 
+ :host([data-home]:not([data-mode="dark"])) figure::before{
+  opacity:.26;filter:blur(30px) saturate(1.4);
+  -webkit-mask-image:radial-gradient(closest-side,#000 8%,transparent 95%);
+  mask-image:radial-gradient(closest-side,#000 8%,transparent 95%);
+ }
+ :host([data-home]:not([data-mode="dark"])) .item:is(:hover,:focus-visible) figure::before{opacity:.34}
+ :host([data-home]) .shelf-title{font-weight:var(--shelf-label,400)}
+ :host([data-home]) .item b{font-weight:var(--work-title,400)}
+ :host([data-home]) figure img.leaf{
+  z-index:0;max-height:78%;max-width:79%;transform:translateX(8%) rotate(5deg);opacity:.76
+ }
+ @media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :host([data-home]) .item:hover figure img.leaf{transform:translateX(15%) rotate(9deg)}
+ }
  figure img{
   position:absolute;inset:0;margin:auto;z-index:1;
   max-width:84%;max-height:82%;width:auto;height:auto;
@@ -860,6 +874,11 @@
     item.className=video?'item video':'item'
     const src=art(ids[0])
     item.innerHTML=`<figure style="--art:url('${src}')"><img loading="lazy" src="${src}" alt=""${video?' draggable="false"':''}>${video?'<i class="play-badge" aria-hidden="true"></i>':''}</figure><b>${name}</b><small>${sub}</small>`
+    if(homeShelf&&kind==='版式'&&ids.length>2){
+     const leaf=new Image()
+     leaf.alt='';leaf.loading='lazy';leaf.className='leaf';leaf.src=art(ids[1])
+     item.querySelector('figure').prepend(leaf)
+    }
     row.append(item)
    }
    row.scrollLeft=0
