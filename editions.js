@@ -42,6 +42,18 @@
   ]
  }
  const compact=root.hasAttribute('compact'),stage=root.hasAttribute('stage')
+ const homeShelf=compact&&document.documentElement.classList.contains('home')
+ if(homeShelf){
+  root.setAttribute('data-home','')
+  const pages=(prefix,count,cover=1)=>{
+   const ids=Array.from({length:count},(_,i)=>prefix+(i+1))
+   return [ids[cover-1],...ids.filter((_,i)=>i!==cover-1)]
+  }
+  books['版式'].splice(0,1,
+   ['春潮报 · 第 332 期','校园报刊 · 10 页',...pages('may',10,8)],
+   ['春潮报 · 第 331 期','校园报刊 · 16 页',...pages('press',16)],
+   ['春潮报 · 2023.10','校园报刊 · 16 页',...pages('autumn',16,2)])
+ }
  if(compact)books['短片'].forEach((item,i)=>{if(i>=3)item[0]+=' · '+['Ⅰ','Ⅱ','Ⅲ'][i-3]})
  if(stage)books['海报'].unshift(books['海报'].splice(1,1)[0])
  if(!compact)delete books['短片']
