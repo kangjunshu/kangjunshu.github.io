@@ -20,7 +20,7 @@
 .home #portfolio :is(h2,h2 small,.directory h3,.blog-cue,yuye-editions),
 .home #portfolio #hero h1,.home #links a{font-family:var(--home-font)}
 .home #portfolio #hero h1{font-weight:500;-webkit-text-stroke:0}
-.home #portfolio yuye-editions{--work-title:400;--shelf-label:600}
+.home #portfolio yuye-editions{--work-title:400;--shelf-label:500}
 .home #portfolio .play-content strong{font-weight:500}
 .home #portfolio :is(.play-content small,.media-meta small,h2 small){font-weight:400}
 .home #portfolio .directory h3{font-weight:500}
