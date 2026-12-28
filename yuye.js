@@ -332,13 +332,14 @@ function sync(){
  const h=zones[0].h
  p=scene<2?scene:2+Math.max(0,scrollY)/h
  const inHandoff=scene>=1&&scene<2&&arrivalStart!==null
- const r=inHandoff?null:gate.getBoundingClientRect(),locked=parked()
+ const locked=parked(),r=inHandoff||(locked&&scene<2)?null:gate.getBoundingClientRect()
  root.classList.toggle('free',scene===2)
  // Ramp the existing glass without switching header backgrounds.
  const glass=scene===2?ease((scrollY-16)/96):0
  navGlass.style.setProperty('--nav-glass',glass.toFixed(4))
  if(p<2.1||root.style.getPropertyValue('--arrival')!=='1'){
- advance.href=p<.55?'#second':'#portfolio'
+ const nextLink=p<.55?'#second':'#portfolio'
+ if(advance.getAttribute('href')!==nextLink)advance.href=nextLink
  const arrival=ease((p-1.08)/.86)
  if(inHandoff){
   opening.style.setProperty('--arrival',arrival)
@@ -365,7 +366,8 @@ function sync(){
   planes[0].style.opacity=1-ease((p-.63)/.36)
   titles.forEach((h,i)=>[...h.children].forEach((s,k)=>{
     const q=i?1-ease((p-.22-.073*k)/.41)+ease((p-1.03-.07*k)/.48):ease((p-.03-.07*k)/.48)
-    s.style.opacity=1-q;s.style.transform='translateY('+(reduce.matches?0:q*(i&&p<1?28:-28))+'px)'
+    const dy=i?28*(1-ease((p-.22-.073*k)/.41)-ease((p-1.03-.07*k)/.48)):-28*q
+    s.style.opacity=1-q;s.style.transform='translateY('+(reduce.matches?0:dy)+'px)'
   }))
  }
  }
@@ -376,7 +378,7 @@ function sync(){
  }
  end=locked?0:clamp((innerHeight-r.top)/r.height)
 
- if(r.top<innerHeight*2.15)prepare()
+ if(r&&r.top<innerHeight*2.15)prepare()
  const edge=30*(1-ease((end-.66)/.34))
  frame.style.borderRadius=edge+'px '+edge+'px 0 0'
  $('header').style.opacity=ease((p-1.56)/.44)*(1-ease(end*3))
@@ -963,7 +965,7 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
   const sky=silkTones[tone]+(night?'99':'ab')
   if(mobile)glow(w*.29,ay*.40,w*1.22,u*.65,.60,sky,.46)
   else glow(w*.41,ay+u*.025,w*.88,u*.52,.455,sky,.05)
-  glow(w*.095,ay*.41,w*.43,u*.30,mobile?.095:.155,sky,-.07)
+  glow(w*(.09+.025*Math.sin(.52*t)),ay*.41,w*.43,u*.33,mobile?.12:.29,silkTones[tone+1]+(night?'95':'88'),-.07)
   glow(ax,ay,w*(mobile?.86:.83),u*(mobile?.92:.59),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
   glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
@@ -1032,12 +1034,12 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
   output.restore()
   c=output
  }
- const step=mobile?13:15,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18)
+ const step=mobile?13:15,row=mobile?16:18,letters='010110Y0U101E01',flow=t*(hero?10:18),whole=Math.floor(flow/step),drift=flow-whole*step
  if(gpu)gpu.ink(night?'#b2e7ff':'#185aa9',1,1)
  const first=overlay?Math.max(-1,Math.floor((mx-r)/step)-1):-1
  const limit=overlay?Math.min(w/step+1,(mx+r)/step+1):w/step+1
  for(let i=first;i<limit;i++){
-  let X=i*step+flow%step,f=X/w,base=crest(X)
+  let X=i*step+drift,f=X/w,base=hero?0:crest(X)
   // Use the moving wash as the centre of the ambient glyph field.
   // Keep the touch response outside this fade so the quieter edge stays interactive.
   const hx=skyPass?((X-ax)/(w*(mobile?.51:.49)))**2:0
@@ -1049,7 +1051,7 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
   // Skip columns where even peak glyph opacity is below the cutoff.
   const leftMist=skyPass?.21*(1-ease(f/.41)):0
   const local=response>.01&&Math.abs(X-mx)<r
-  if(skyPass&&!local&&(side*Math.exp(-hx)+leftMist)*.415<.046)continue
+  if(skyPass&&!local&&(side*Math.exp(-hx)+leftMist)*.415<(leftMist?.016:.046))continue
   const from=Math.max(-Math.ceil(u*.16/row),Math.ceil((-pad-shift)/row))
   const to=Math.min(h/row+Math.ceil(u*.16/row),(h+pad-shift)/row)
   const startRow=overlay?Math.max(from,Math.floor((my-r)/row)):from
@@ -1061,18 +1063,18 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
    if(overlay)fade=0
    else if(hero){
     fade=side*ease((Y/u+.035)/.14)*Math.exp(-(hx+((Y-hy)/(u*.235))**2))
-    if(leftMist&&((i*17+j*23)%5+5)%5<3)fade+=leftMist*Math.exp(-(((Y/u-.11)/.155)**2))
+    if(leftMist&&(((i-whole)*17+j*23)%5+5)%5<3)fade+=leftMist*Math.exp(-(((Y/u-.11)/.155)**2))
    }
    else{
     const dx=X-cx,dy=Y-cy
     fade=(v?v*Math.exp(-(((Y-base)/(u*.18))**2)):0)+(q?q*Math.exp(-(((Math.sqrt(dx*dx+dy*dy)-rad)/(u*.11))**2)):0)
    }
-   if(fade*.415+near*.93<.046)continue
-   const seed=(i-Math.floor(flow/step))*79+j*409
+   if(fade*.415+near*.93<(leftMist?.016:.046))continue
+   const seed=(i-whole)*79+j*409
    const strength=(fade*(.32+.095*Math.sin(seed+t*1.5))+near*.93)*(1-.92*(1-ease((f-.2)/.44))*ease((Y/h-.36)/.11)*(1-ease((Y/h-.58)/.13)))
-   if(strength<.046)continue
+   if(strength<(leftMist?.016:.046))continue
    const push=near*27/(dist+1)
-   const alpha=Math.min(.95,strength)*(overlay||1)
+   const alpha=Math.min(.95,strength)*(overlay||1)*(leftMist?ease((strength-.016)/.042):1)
    const symbol=letters[Math.abs(seed+Math.floor(t*(near>.22?10:.42)+f*3))%letters.length]
    if(gpu){gpu.glyph(atlas.chars.indexOf(symbol),X+dx*push,Y+dy*push,alpha);continue}
    c.globalAlpha=alpha
@@ -1315,7 +1317,9 @@ function tick(ms){
  if(p>1.08&&p<3.2&&!zones[1].paintAt)dirty=true
  const quiet=reduce.matches
  const interactive=scene===2&&p<3&&impulse>.01
- const interval=interactive||turning||arrivalStart!==null?14:30
+ // Keep DOM motion on every refresh. Never resubmit the opening twice per 60Hz frame.
+ if(!quiet&&turning&&scene<2&&ms-last<15&&zones[0].paintAt)return
+ const interval=interactive||turning||arrivalStart!==null?15:30
  if(veilBuffer&&!dirty&&!quiet&&ms-last<interval&&scene===2)paintSilk(ms,false)
  if(document.hidden||dlg.open||(!dirty&&p>3.2&&!(rain>0&&rain<1))||(!dirty&&(quiet||(rain<=0||rain>=1)&&ms-last<interval)))return
  const dt=Math.min(.055,(ms-last)/1000);last=ms

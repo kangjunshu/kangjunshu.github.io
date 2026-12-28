@@ -68,3 +68,19 @@
  .home #about .about-card .schools{gap:9px}
 }
 @media(max-width:365px){.about-facts>div:nth-child(4) dd span{display:block}.about-facts dd span+span:before{content:none}}
+.home #portfolio #about .about-stack{margin-top:clamp(30px,3vw,48px);gap:26px}
+.home #portfolio #about .about-head{font:500 16px/1.6 var(--home-font);margin:0}
+.home #portfolio #about .about-facts,.home #portfolio #about .schools{display:flex;flex-wrap:wrap;gap:10px clamp(20px,2.5vw,40px);margin:0}
+.home #portfolio #about :is(.about-facts dd,.schools p){font:400 16px/1.6 var(--home-font);margin:0}
+.home #portfolio #about :is(.about-facts dt,.schools small){font:400 13px/1.6 var(--home-font);color:var(--muted)}
+.home #portfolio #about .schools p{display:flex;align-items:baseline;gap:8px}
+.home #portfolio #about .about-facts>div{display:flex;align-items:baseline;gap:8px}
+@media(max-width:800px){
+ .home #portfolio #about .about-stack{gap:26px}
+ .home #portfolio #about .about-card{grid-template-columns:1fr;gap:11px}
+ .home #portfolio #about .about-facts{display:grid;grid-template-columns:repeat(3,auto);gap:8px 10px}
+ .home #portfolio #about .about-facts>div:nth-child(4){grid-column:1/-1}
+ .home #portfolio #about :is(.about-facts dd,.schools p){font-size:15px}
+ .home #portfolio #about .about-facts dd span{display:inline}
+ .home #portfolio #about .about-facts dd span+span:before{content:'、'}
+}
