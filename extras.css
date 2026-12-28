@@ -460,3 +460,13 @@ html body.site-shell,.site-shell :is(article.md-text,.post-list,.page-footer,.l_
 .site-shell .brand-header .brand-wrap .brand-yuye{font-family:Tall,var(--plex),sans-serif;font-weight:400}
 .site-shell,.site-shell h1.text.title{font-family:var(--plex),Reading,system-ui,sans-serif}
 .site-shell h1.text.title{font-weight:600;-webkit-text-stroke:0}
+
+/* Regular text in the byline, reading column and letter widgets. */
+.site-shell .brand-header .brand-wrap .brand-tagline,
+.site-shell .article.banner .content .text.subtitle,
+.site-shell .post-list .post-card .text.caption,
+.site-shell article.md-text :is(p,li,blockquote),
+.site-shell [data-widget-id$=":welcome"] .widget-wrapper.markdown :is(.widget-header,.name,.widget-body,p,p strong),
+.site-shell #rightbar-region .widget-wrapper.markdown:has(.dial,.coastnote) :is(.widget-header,.name,.widget-body,p,p strong,.coastnote a){
+ font-family:var(--plex),Reading,system-ui,sans-serif;font-weight:400;-webkit-text-stroke:0
+}

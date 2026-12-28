@@ -27,3 +27,13 @@
 .home #portfolio :is(.about-head,.play-title,.files summary){font-weight:500}
 .home #portfolio #hero time{font-family:DM,var(--home-font)}
 .home .skip,.home #portfolio nav a:first-child,.home #portfolio #hero h1 em{font-family:Tall,DM,sans-serif;font-weight:400}
+
+/* Match the text face in navigation and collection drawers. */
+.home #portfolio nav a:not(:first-child),.home #links a{
+ font-family:var(--home-font);font-weight:400;letter-spacing:.04em
+}
+.home #portfolio h2,.home #portfolio h2>a{letter-spacing:.03em}
+.home #portfolio :is(#print,.folder) :is(summary,.media-meta strong,.media-note a,.row,.row span,.row small){
+ font-family:var(--home-font);font-weight:400;-webkit-text-stroke:0
+}
+.home #links a{letter-spacing:.025em}
