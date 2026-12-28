@@ -84,3 +84,17 @@
  .home #portfolio #about .about-facts dd span{display:inline}
  .home #portfolio #about .about-facts dd span+span:before{content:'、'}
 }
+@media(max-width:800px){
+ .home #portfolio #about .about-card:first-child .about-head{display:none}
+ .home #portfolio #about .about-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+ .home #portfolio #about .about-facts>div{display:block}
+ .home #portfolio #about .about-facts>div:nth-child(4){grid-column:span 2}
+ .home #portfolio #about .about-facts dt{margin-bottom:4px;font-size:12px}
+ .home #portfolio #about .about-card{gap:14px}
+ .home #portfolio #about .about-stack{gap:30px}
+ .home #portfolio #about .schools{gap:10px 26px}
+}
+@media(max-width:367px){
+ .home #portfolio #about .about-facts dd span{display:block}
+ .home #portfolio #about .about-facts dd span+span:before{content:none}
+}
