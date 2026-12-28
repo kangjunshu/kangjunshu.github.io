@@ -12,7 +12,7 @@
  font-family:var(--home-font)
 }
 .home #portfolio{
- --section-weight:600;
+ --section-weight:500;
  --label-weight:500;
  --label-ink:none;
  --work-ink:none
@@ -26,7 +26,7 @@
 .home #portfolio .directory h3{font-weight:500}
 
 .home #portfolio .about-card .tools li{font-family:DM,var(--home-font);font-weight:400}
-.home #portfolio :is(.about-head,.play-title,.files summary){font-weight:500}
+.home #portfolio :is(.about-head,.play-title,.files summary){font-weight:500;-webkit-text-stroke:0;text-shadow:none}
 .home #portfolio #hero time{font-family:DM,var(--home-font)}
 .home .skip,.home #portfolio nav a:first-child,.home #portfolio #hero h1 em{font-family:Tall,DM,sans-serif;font-weight:400}
 
@@ -34,7 +34,9 @@
 .home #portfolio nav a:not(:first-child),.home #links a{
  font-family:var(--home-font);font-weight:500;letter-spacing:.06em
 }
-.home #portfolio h2,.home #portfolio h2>a{letter-spacing:.07em}
+.home #portfolio h2,.home #portfolio h2>a{letter-spacing:.052em}
+.home #portfolio h2{-webkit-text-stroke:.38px currentColor}
+.home #portfolio h2 small{-webkit-text-stroke:0}
 .home #portfolio :is(#print,.files details,.folder) > .inside :is(.media-meta strong,.media-note a,.row,.row span,.row small){
  font-family:var(--home-font);font-weight:400;-webkit-text-stroke:0
 }
