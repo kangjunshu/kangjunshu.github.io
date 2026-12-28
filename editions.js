@@ -202,6 +202,15 @@
   box-shadow:0 10px 24px -8px rgba(15,28,46,.18),0 2px 6px rgba(15,28,46,.07);
   transition:transform .48s cubic-bezier(.22,1,.36,1),box-shadow .4s ease;
  }
+ :host([data-home]) .moon-stack img{max-width:61%;max-height:76%;border-radius:3px;transform:rotate(-2deg);z-index:4}
+ :host([data-home]) .moon-stack .layer-0{z-index:3;transform:translate(18%,2%) rotate(8deg)}
+ :host([data-home]) .moon-stack .layer-1{z-index:2;transform:translate(-19%,1%) rotate(-10deg)}
+ :host([data-home]) .moon-stack .layer-2{z-index:1;transform:translate(30%,3%) rotate(14deg)}
+ @media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :host([data-home]) .item:hover .moon-stack img:not(.sheet){transform:translateY(-4px)}
+  :host([data-home]) .item:hover .moon-stack .layer-1{transform:translate(-27%,1%) rotate(-14deg)}
+  :host([data-home]) .item:hover .moon-stack .layer-2{transform:translate(37%,3%) rotate(17deg)}
+ }
  .row[data-kind="标识"] figure img{
   max-width:78%;max-height:58%;border-radius:8px;
   box-shadow:none;filter:drop-shadow(0 6px 14px rgba(15,28,46,.12));
@@ -877,7 +886,15 @@
     item.className=video?'item video':'item'
     const src=art(ids[0])
     item.innerHTML=`<figure style="--art:url('${src}')"><img loading="lazy" src="${src}" alt=""${video?' draggable="false"':''}>${video?'<i class="play-badge" aria-hidden="true"></i>':''}</figure><b>${name}</b><small>${sub}</small>`
-    if(homeShelf&&kind==='版式'&&ids.length>2){
+    if(homeShelf&&kind==='海报'&&ids.length>1){
+     const frame=item.querySelector('figure')
+     frame.classList.add('moon-stack')
+     ids.slice(1,4).forEach((id,k)=>{
+      const page=new Image()
+      page.alt='';page.loading='eager';page.className='sheet layer-'+k;page.src=art(id)
+      frame.prepend(page)
+     })
+    }else if(homeShelf&&kind==='版式'&&ids.length>2){
      const leaf=new Image()
      leaf.alt='';leaf.loading='lazy';leaf.className='leaf';leaf.src=art(ids[1])
      item.querySelector('figure').prepend(leaf)

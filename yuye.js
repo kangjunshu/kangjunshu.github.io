@@ -963,6 +963,7 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
   const sky=silkTones[tone]+(night?'99':'ab')
   if(mobile)glow(w*.29,ay*.40,w*1.22,u*.65,.60,sky,.46)
   else glow(w*.41,ay+u*.025,w*.88,u*.52,.455,sky,.05)
+  glow(w*.095,ay*.41,w*.43,u*.30,mobile?.095:.155,sky,-.07)
   glow(ax,ay,w*(mobile?.86:.83),u*(mobile?.92:.59),.91,silkTones[tone+1]+(night?'ca':'d1'),-.08)
   glow(ax-u*.16,ay+u*.07,w*.72,u*.37,.58,silkTones[tone+2]+(night?'ad':'c8'),-.13)
   glow(w*(.51+.15*Math.sin(t*.48)),ay,w*.49,u*.27,.72,silkTones[tone+3]+(night?'97':'b0'),-.07)
@@ -1046,8 +1047,9 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
   // Cull only fully offscreen glyphs, allowing for pointer displacement.
   const pad=response>.01?36:9
   // Skip columns where even peak glyph opacity is below the cutoff.
+  const leftMist=skyPass?.21*(1-ease(f/.41)):0
   const local=response>.01&&Math.abs(X-mx)<r
-  if(skyPass&&!local&&side*Math.exp(-hx)*.415<.046)continue
+  if(skyPass&&!local&&(side*Math.exp(-hx)+leftMist)*.415<.046)continue
   const from=Math.max(-Math.ceil(u*.16/row),Math.ceil((-pad-shift)/row))
   const to=Math.min(h/row+Math.ceil(u*.16/row),(h+pad-shift)/row)
   const startRow=overlay?Math.max(from,Math.floor((my-r)/row)):from
@@ -1057,7 +1059,10 @@ function current({ctx:output,w,h},t,hero=false,gpu=null,response=impulse,overlay
    const near=response>.01?clamp(1-dist/r)**2*response:0
    let fade
    if(overlay)fade=0
-   else if(hero)fade=side*ease((Y/u+.035)/.14)*Math.exp(-(hx+((Y-hy)/(u*.235))**2))
+   else if(hero){
+    fade=side*ease((Y/u+.035)/.14)*Math.exp(-(hx+((Y-hy)/(u*.235))**2))
+    if(leftMist&&((i*17+j*23)%5+5)%5<3)fade+=leftMist*Math.exp(-(((Y/u-.11)/.155)**2))
+   }
    else{
     const dx=X-cx,dy=Y-cy
     fade=(v?v*Math.exp(-(((Y-base)/(u*.18))**2)):0)+(q?q*Math.exp(-(((Math.sqrt(dx*dx+dy*dy)-rad)/(u*.11))**2)):0)

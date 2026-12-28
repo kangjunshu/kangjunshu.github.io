@@ -42,3 +42,29 @@
  font-family:var(--home-font);font-weight:400;-webkit-text-stroke:0
 }
 .home #links a{letter-spacing:.045em}
+
+/* Compact biographical details, with no panels around schools and tools. */
+.home #about .about-facts{display:flex;align-items:baseline;flex-wrap:wrap;gap:15px clamp(22px,3vw,54px);margin:24px 0 38px}
+.about-facts>div{display:flex;align-items:baseline;gap:9px}
+.about-facts dt{font-size:13px;color:var(--muted)}
+.about-facts dd{margin:0;font-size:16px;font-weight:500;line-height:1.58}
+.about-facts dd span{white-space:nowrap}
+.about-facts dd span+span:before{content:'、';font-weight:400}
+.home #portfolio #about .about-card{background:none;box-shadow:none;border:0;padding:0;border-radius:0;display:grid;grid-template-columns:105px minmax(0,1fr);align-items:start}
+.home #about .about-card .about-head{margin:0;line-height:26px}
+.home #about .about-stack{gap:28px}
+.home #about .about-card .schools{gap:14px 22px}
+.home #about .about-card .schools p{flex-wrap:wrap}
+.home #about .about-card .tools{margin:0;max-height:none;overflow:visible;padding:0}
+@media(max-width:800px){
+ .home #about .about-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 9px;margin:20px 0 30px}
+ .about-facts>div{display:block}
+ .about-facts dt{font-size:12px;margin-bottom:2px}
+ .about-facts dd{font-size:15px}
+ .about-facts>div:nth-child(4){grid-column:1/3}
+ .home #portfolio #about .about-card{display:block}
+ .home #about .about-card .about-head{margin-bottom:12px}
+ .home #about .about-stack{gap:22px}
+ .home #about .about-card .schools{gap:9px}
+}
+@media(max-width:365px){.about-facts>div:nth-child(4) dd span{display:block}.about-facts dd span+span:before{content:none}}
