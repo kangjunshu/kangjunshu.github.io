@@ -434,7 +434,11 @@ article.md-text.content > p:not([class],[style]){
 }
 .post-list .post-card.post:not(.photo) .post-title{
   text-shadow:none;
-  -webkit-text-stroke:.26px currentColor;
+  -webkit-text-stroke:.24px currentColor;
+}
+.post-list .post-card.post:not(.photo) .excerpt p{
+  font-weight:400;
+  line-height:1.6;
 }
 @media(max-width:768px){
   .post-list .post-card.post:not(.photo) .excerpt p{font-size:calc(var(--fs-content-base) - 3.5px)}
