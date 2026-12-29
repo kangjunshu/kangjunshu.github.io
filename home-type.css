@@ -56,42 +56,48 @@
 .home #about .about-card .schools{gap:14px 22px}
 .home #about .about-card .schools p{flex-wrap:wrap}
 .home #about .about-card .tools{margin:0;max-height:none;overflow:visible;padding:0}
-.home #about .about-card .tools li svg{width:13.5px;height:13.5px;opacity:.9}
+.home #about .about-card .about-head .cat-icon{width:15px;height:15px}
+.home #about .about-card .tools li svg{width:12px;height:12px;opacity:.9}
 @media(max-width:800px){
- .home #about .about-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 9px;margin:20px 0 0;padding:17px 0;border-block:1px solid var(--line)}
+ .home #about .about-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:15px 10px;margin:22px 0 0;padding:19px 0;border-block:1px solid var(--line)}
  .about-facts>div{display:block}
  .about-facts dt{font-size:12px;margin-bottom:2px}
  .about-facts dd{font-size:15px}
  .about-facts>div:nth-child(4){grid-column:1/3}
- .home #portfolio #about .about-card{display:block;padding:19px 0}
- .home #portfolio #about .about-card+.about-card{border-top:1px solid var(--line)}
- .home #about .about-card .about-head{margin-bottom:11px}
- .home #about .about-stack{gap:0}
+ .home #about .about-stack{display:flex;flex-direction:column;gap:20px;padding:20px 0 0}
+ .home #portfolio #about .about-card{display:block;padding:0;border:0}
+ .home #portfolio #about .about-card+.about-card{border-top:0}
+ .home #about .about-card .about-head{margin-bottom:10px;font-size:13.5px;line-height:1.45;gap:7px}
  .home #about .about-card .schools{gap:9px}
+ .home #about .about-card .schools p{font-size:13.5px;line-height:1.45;gap:7px}
+ .home #about .about-card .schools small{font-size:11.5px}
+ .home #about .about-card .tools{gap:7.5px 7px}
+ .home #about .about-card .tools li{padding:3px 8.5px;gap:4.5px;font-size:11px;line-height:1.35}
 }
 @media(max-width:365px){.about-facts>div:nth-child(4) dd span{display:block}.about-facts dd span+span:before{content:none}}
 
 @media(min-width:801px){
  .home #portfolio #about{display:block}
- .home #portfolio #about .lead{margin:0 0 clamp(23px,2.35vw,33px);max-width:36em;font-size:clamp(19px,1.52vw,23px);line-height:1.88;letter-spacing:.01em}
- .home #portfolio #about .about-facts{margin:0;padding:clamp(18px,1.8vw,23px) 0;border-block:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:clamp(20px,3vw,48px)}
+ .home #portfolio #about .lead{margin:0 0 clamp(26px,2.7vw,38px);max-width:36em;font-size:clamp(19px,1.52vw,23px);line-height:1.92;letter-spacing:.01em}
+ .home #portfolio #about .about-facts{margin:0;padding:clamp(20px,2.1vw,28px) 0;border-block:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:clamp(20px,3vw,48px)}
  .home #about .about-facts>div{display:block;flex:0 1 auto;min-width:0}
  .home #about .about-facts>div:nth-child(4){grid-column:auto}
- .home #about .about-facts dt{font:400 12.5px/1.48 var(--home-font);color:var(--muted);margin-bottom:4px;letter-spacing:.04em}
- .home #about .about-facts dd{margin:0;font:500 16px/1.52 var(--home-font);color:var(--ink)}
- .home #portfolio #about .about-stack{margin-top:0;display:flex;flex-direction:column;gap:0}
- .home #portfolio #about .about-card{margin:0;padding:clamp(20px,1.95vw,26px) 0;display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:clamp(20px,2.5vw,36px);align-items:start}
- .home #portfolio #about .about-card+.about-card{border-top:1px solid var(--line)}
- .home #portfolio #about .about-head{margin:0;min-height:26px;display:inline-flex;align-items:center;gap:8px;font:500 15px/1.6 var(--home-font);color:var(--ink)}
- .home #portfolio #about .schools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px clamp(24px,4vw,64px);align-items:start}
- .home #portfolio #about .schools p{margin:0;display:grid;gap:3px;font:450 15.5px/1.48 var(--home-font);color:var(--ink)}
- .home #portfolio #about .schools small{font-size:13px;line-height:1.48;color:var(--muted)}
+ .home #about .about-facts dt{font:400 12.5px/1.5 var(--home-font);color:var(--muted);margin-bottom:5px;letter-spacing:.04em}
+ .home #about .about-facts dd{margin:0;font:500 16px/1.54 var(--home-font);color:var(--ink)}
+ .home #portfolio #about .about-stack{margin-top:0;padding:clamp(24px,2.4vw,32px) 0 0;display:flex;flex-direction:column;gap:22px}
+ .home #portfolio #about .about-card{margin:0;padding:0;border:0;display:grid;grid-template-columns:82px minmax(0,1fr);column-gap:clamp(20px,2.5vw,36px);align-items:baseline}
+ .home #portfolio #about .about-card:last-child{align-items:start}
+ .home #portfolio #about .about-card+.about-card{border-top:0}
+ .home #portfolio #about .about-head{margin:0;min-height:22px;display:inline-flex;align-items:center;gap:6.5px;font:500 13.5px/1.5 var(--home-font);color:color-mix(in srgb,var(--ink) 80%,var(--muted))}
+ .home #portfolio #about .schools{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px clamp(32px,4.4vw,60px)}
+ .home #portfolio #about .schools p{margin:0;display:inline-flex;align-items:baseline;gap:8px;font:450 13.5px/1.55 var(--home-font);color:var(--ink)}
+ .home #portfolio #about .schools small{font-size:11.5px;line-height:1.5;color:var(--muted)}
  .home #portfolio #about .tools-wrap::after{display:none}
- .home #portfolio #about .tools{margin:0;padding:0;max-height:none;overflow:visible;align-content:start;gap:7px 6px}
- .home #portfolio #about .tools li{padding:3px 7.5px;gap:4.5px;font-size:11.5px}
+ .home #portfolio #about .tools{margin:0;padding:0;max-height:none;overflow:visible;align-content:start;gap:8px 7.5px}
+ .home #portfolio #about .tools li{padding:2.5px 8px;gap:5px;font-size:11px;line-height:1.35}
 }
 @media(min-width:801px) and (max-width:960px){
  .home #portfolio #about .about-facts{gap:16px 20px;flex-wrap:wrap}
  .home #about .about-facts dd{font-size:15px}
- .home #portfolio #about .about-card{grid-template-columns:92px minmax(0,1fr);column-gap:22px}
+ .home #portfolio #about .about-card{grid-template-columns:72px minmax(0,1fr);column-gap:18px}
 }
