@@ -101,3 +101,38 @@
  .home #about .about-facts dd{font-size:15px}
  .home #portfolio #about .about-card{grid-template-columns:72px minmax(0,1fr);column-gap:18px}
 }
+
+/* 小传：学校与城市按列对齐，工具沿用原有图标和标签。 */
+@media(max-width:800px){
+ .home #portfolio #about .schools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
+ .home #portfolio #about .schools p{display:flex;grid-column:1/-1;justify-content:space-between;margin:0}
+ .home #portfolio #about .schools small{justify-self:end;align-self:baseline}
+ .home #portfolio #about .about-stack{gap:24px}
+ .home #portfolio #about .about-head{margin-bottom:12px;font-size:14px}
+ .home #portfolio #about .tools-wrap::after{display:none}
+ .home #portfolio #about .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px}
+ .home #portfolio #about .tools li{min-height:26px;justify-content:flex-start;gap:5px;padding:3px 7px;font-size:11.5px}
+ .home #portfolio #about .tools li span{white-space:normal;overflow-wrap:anywhere}
+ .home #portfolio #about .tools li svg{flex:none}
+ .home #portfolio #about .tools li:last-child{grid-column:span 2}
+}
+@media(max-width:368px){
+ .home #portfolio #about .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home #portfolio #about .tools li:last-child{grid-column:auto}
+}
+@media(min-width:680px){
+ .home #portfolio #about .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+ .home #portfolio #about .tools li{min-height:27px;justify-content:flex-start;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ .home #portfolio #about .tools li:last-child{grid-column:auto}
+}
+@media(min-width:801px){
+ .home #portfolio #about .about-head{min-height:27px;font-size:14px}
+ .home #portfolio #about .schools{min-height:27px;align-items:center}
+ .home #portfolio #about .schools p{font-size:14px}
+ .home #portfolio #about .tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:369px) and (max-width:679px){
+ .home #portfolio #about .tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .home #portfolio #about .tools li{grid-column:span 2}
+ .home #portfolio #about .tools li:nth-last-child(-n+2){grid-column:span 3}
+}
