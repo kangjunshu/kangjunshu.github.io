@@ -43,77 +43,37 @@
 }
 .home #links a{letter-spacing:.045em}
 
-/* Compact biographical details, with no panels around schools and tools. */
-.home #about .about-facts{display:flex;align-items:baseline;flex-wrap:wrap;gap:15px clamp(22px,3vw,54px);margin:24px 0 38px}
-.about-facts>div{display:flex;align-items:baseline;gap:9px}
-.about-facts dt{font-size:13px;color:var(--muted)}
-.about-facts dd{margin:0;font-size:16px;font-weight:500;line-height:1.58}
-.about-facts dd span{white-space:nowrap}
-.about-facts dd span+span:before{content:'、';font-weight:400}
-.home #portfolio #about .about-card{background:none;box-shadow:none;border:0;padding:0;border-radius:0;display:grid;grid-template-columns:105px minmax(0,1fr);align-items:start}
-.home #about .about-card .about-head{margin:0;line-height:26px}
-.home #about .about-stack{gap:28px}
-.home #about .about-card .schools{gap:14px 22px}
-.home #about .about-card .schools p{flex-wrap:wrap}
-.home #about .about-card .tools{margin:0;max-height:none;overflow:visible;padding:0}
-.home #about .about-card .about-head .cat-icon{width:15px;height:15px}
-.home #about .about-card .tools li svg{width:12px;height:12px;opacity:.9}
-@media(max-width:800px){
- .home #about .about-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:15px 10px;margin:22px 0 0;padding:19px 0;border-block:1px solid var(--line)}
- .about-facts>div{display:block}
- .about-facts dt{font-size:12px;margin-bottom:2px}
- .about-facts dd{font-size:15px}
- .about-facts>div:nth-child(4){grid-column:1/3}
- .home #about .about-stack{display:flex;flex-direction:column;gap:20px;padding:20px 0 0}
- .home #portfolio #about .about-card{display:block;padding:0;border:0}
- .home #portfolio #about .about-card+.about-card{border-top:0}
- .home #about .about-card .about-head{margin-bottom:10px;font-size:13.5px;line-height:1.45;gap:7px}
- .home #about .about-card .schools{gap:9px}
- .home #about .about-card .schools p{font-size:13.5px;line-height:1.45;gap:7px}
- .home #about .about-card .schools small{font-size:11.5px}
- .home #about .about-card .tools{gap:7.5px 7px}
- .home #about .about-card .tools li{padding:3px 8.5px;gap:4.5px;font-size:11px;line-height:1.35}
-}
-@media(max-width:365px){.about-facts>div:nth-child(4) dd span{display:block}.about-facts dd span+span:before{content:none}}
-
+/* 小传 */
+.home #portfolio #about{display:block}
+.home #portfolio #about .lead{margin-bottom:clamp(24px,2.7vw,38px)}
 @media(min-width:801px){
- .home #portfolio #about{display:block}
- .home #portfolio #about .lead{margin:0 0 clamp(26px,2.7vw,38px);max-width:36em;font-size:clamp(19px,1.52vw,23px);line-height:1.92;letter-spacing:.01em}
- .home #portfolio #about .about-facts{margin:0;padding:clamp(20px,2.1vw,28px) 0;border-block:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:clamp(20px,3vw,48px)}
- .home #about .about-facts>div{display:block;flex:0 1 auto;min-width:0}
- .home #about .about-facts>div:nth-child(4){grid-column:auto}
- .home #about .about-facts dt{font:400 12.5px/1.5 var(--home-font);color:var(--muted);margin-bottom:5px;letter-spacing:.04em}
- .home #about .about-facts dd{margin:0;font:500 16px/1.54 var(--home-font);color:var(--ink)}
- .home #portfolio #about .about-stack{margin-top:0;padding:clamp(24px,2.4vw,32px) 0 0;display:flex;flex-direction:column;gap:22px}
- .home #portfolio #about .about-card{margin:0;padding:0;border:0;display:grid;grid-template-columns:82px minmax(0,1fr);column-gap:clamp(20px,2.5vw,36px);align-items:baseline}
- .home #portfolio #about .about-card:last-child{align-items:start}
- .home #portfolio #about .about-card+.about-card{border-top:0}
- .home #portfolio #about .about-head{margin:0;min-height:22px;display:inline-flex;align-items:center;gap:6.5px;font:500 13.5px/1.5 var(--home-font);color:color-mix(in srgb,var(--ink) 80%,var(--muted))}
- .home #portfolio #about .schools{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px clamp(32px,4.4vw,60px)}
- .home #portfolio #about .schools p{margin:0;display:inline-flex;align-items:baseline;gap:8px;font:450 13.5px/1.55 var(--home-font);color:var(--ink)}
- .home #portfolio #about .schools small{font-size:11.5px;line-height:1.5;color:var(--muted)}
- .home #portfolio #about .tools-wrap::after{display:none}
- .home #portfolio #about .tools{margin:0;padding:0;max-height:none;overflow:visible;align-content:start;gap:8px 7.5px}
- .home #portfolio #about .tools li{padding:2.5px 8px;gap:5px;font-size:11px;line-height:1.35}
+ .home #portfolio #about .lead{max-width:36em;font-size:clamp(19px,1.52vw,23px);line-height:1.92;letter-spacing:.01em}
 }
-@media(min-width:801px) and (max-width:960px){
- .home #portfolio #about .about-facts{gap:16px 20px;flex-wrap:wrap}
- .home #about .about-facts dd{font-size:15px}
- .home #portfolio #about .about-card{grid-template-columns:72px minmax(0,1fr);column-gap:18px}
+#about .profile-layout{display:grid;grid-template-columns: .84fr 1.16fr;column-gap:clamp(42px,7vw,110px);border-top:1px solid var(--line);padding-top:30px;font:400 15px/1.6 var(--home-font);color:var(--ink)}
+#about .profile-layout :is(dl,dd){margin:0;min-width:0}
+#about .profile-layout :is(dt,.tool-label,small){font:400 13px/1.6 var(--home-font);color:var(--muted)}
+#about .profile-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 24px}
+#about .profile-facts dd{font-size:17px;font-weight:500;line-height:1.5;margin-top:3px}
+#about .profile-study{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:baseline;align-content:space-between;row-gap:16px}
+#about .majors{display:flex;flex-wrap:wrap;align-items:center}
+#about .majors span+span::before{content:"";display:inline-block;height:.85em;width:1px;background:var(--line);margin:0 14px;vertical-align:-.04em}
+#about .education{display:grid;gap:10px}
+#about .education div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.home #portfolio #about .about-card{grid-column:1/-1;display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;background:none;margin:30px 0 0;padding:20px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;min-width:0}
+@media(max-width:830px){
+ #about .profile-layout{grid-template-columns:1fr;padding-top:22px;font-size:14px}
+ #about .profile-layout :is(dt,.tool-label,small){font-size:12.5px}
+ #about .profile-facts{grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:9px}
+ #about .profile-facts dd{font-size:15px}
+ #about .profile-layout .profile-study{grid-template-columns:48px minmax(0,1fr);margin-top:24px;padding-top:22px;border-top:1px solid var(--line);row-gap:15px}
+ #about .education{gap:8px}
+ #about .majors span+span::before{margin:0 11px}
+ .home #portfolio #about .about-card{grid-template-columns:1fr;margin-top:22px;padding-top:18px;gap:10px}
 }
-
-
-@media(max-width:800px){
- .home #portfolio #about .schools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
- .home #portfolio #about .schools p{display:flex;grid-column:1/-1;justify-content:space-between;margin:0}
- .home #portfolio #about .schools small{align-self:baseline}
- .home #portfolio #about .about-stack{gap:24px}
- .home #portfolio #about .about-head{margin-bottom:10px;font-size:14px}
-}
-@media(min-width:801px){
- .home #portfolio #about .about-head{min-height:36px;font-size:14px}
- .home #portfolio #about .schools{min-height:36px;align-items:center}
- .home #portfolio #about .schools p{font-size:14px}
+@media(max-width:355px){
+ .home #portfolio #about .lead{font-size:4.4vw;letter-spacing:0;text-wrap:balance}
+ #about .education div{display:grid;gap:0}
+ #about .profile-layout small{font-size:12px}
 }
 /* Tool labels grow inline only when there is room for the full row. */
 .home #portfolio #about .tools-wrap{container-type:inline-size;min-width:0}
@@ -129,11 +89,11 @@
 @container (width < 780px){
  #about .tools button span{position:absolute;width:max-content;bottom:100%;z-index:2;pointer-events:none;padding:6px 11px;border-radius:16px;background:var(--ink);color:var(--paper);opacity:0;transform:translateY(5px) scale(.9);transition:opacity .16s,transform .22s}
  #about .tools button[aria-expanded=true] span{opacity:1;transform:none}
- @media(max-width:800px){
+ @media(max-width:830px){
   .home #portfolio #about .tools li,.home #portfolio #about .tools button{position:static}
   #about .tools button span{right:0;top:-31px;bottom:auto;background:transparent;color:var(--muted);padding:2px 0}
  }
- @media(min-width:801px){
+ @media(min-width:831px){
   #about .tools li:nth-child(8n+1) span,#about .tools li:nth-child(8n+2) span{left:0}
   #about .tools li:nth-child(8n) span,#about .tools li:nth-child(8n-1) span{right:0}
  }
