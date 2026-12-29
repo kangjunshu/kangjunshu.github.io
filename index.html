@@ -274,194 +274,214 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <a class="row" href="/sibe/"><span>绣见北疆：从一页题录到四月十八</span><svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
 </div>
 </section>
-<section id="palette" aria-label="莫兰迪取色">
-<h2>取色<small lang="en">Palette</small></h2>
-<div class="pages">
-<div class="palette-art">
-<a class="palette-photo" href="https://unsplash.com/photos/misty-mountains-with-lush-green-valleys-below-gZLPyUMDXoU"><img loading="lazy" src="/folio-colors/4.webp" alt="云从山间过"></a>
-<div class="tones" role="group" aria-label="点击复制色值"></div>
-</div>
-<div class="ex-controls">
-<a href="https://unsplash.com/photos/misty-mountains-with-lush-green-valleys-below-gZLPyUMDXoU">云从山间过</a>
-<output aria-live="polite"></output>
-<button aria-label="上一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-<button aria-label="下一组配色"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-</div>
-</div>
-</section>
-</div>
+<section id="selection" aria-label="选读"><h2>选读<small lang="en">Reading</small></h2><div class="pages"><div class="stack" tabindex="0" aria-label="左右滑动选读"><a class="volume jacket" href="https://kangjunshu.github.io/yuye-reader/trapped.html" data-year="2026" style="--tone:#82442e"><span class="leaf"><span class="print" style="--tone:#82442e"><img draggable="false" src="photo20.webp" alt=""></span><time datetime="2026-12-27">2026.12.27</time><strong><span><span>我不该被<br>困在这里</span></span></strong></span></a><a class="volume jacket" href="https://kangjunshu.github.io/yuye-reader/changan.html" data-year="2026" style="--tone:#2c4473"><span class="leaf"><span class="print" style="--tone:#2c4473"><img draggable="false" src="media/summer.webp" alt=""></span><time datetime="2026-12-24">2026.12.24</time><strong><span><span>在长安，<br>等你下课</span></span></strong></span></a><a class="volume jacket" href="https://kangjunshu.github.io/yuye-reader/rail.html" data-year="2026" style="--tone:#174f4e"><span class="leaf"><span class="print" style="--tone:#174f4e"><img draggable="false" src="photo10.webp" alt=""></span><time datetime="2026-09-28">2026.09.28</time><strong><span><span>放学以后，风从铁轨边经过</span></span></strong></span></a><a class="volume jacket" href="https://kangjunshu.github.io/yuye-reader/eaves.html" data-year="2026" style="--tone:#63313e"><span class="leaf"><span class="print" style="--tone:#63313e"><img draggable="false" src="photo20.webp" alt=""></span><time datetime="2026-10-23">2026.10.23</time><strong><span><span>檐下有山海</span></span></strong></span></a></div><div class="ex-controls"><a href="https://kangjunshu.github.io/yuye-reader/shelf.html">书架</a><output aria-live="polite"></output>
+<button aria-label="上一页"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button aria-label="下一页"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</div></div></section></div>
 <style>
-#portfolio #workbench section{margin:0;width:100%;display:flex;flex-direction:column}
-#portfolio #palette .pages{padding:14px 14px 4px}
-.palette-art{display:flex;flex-direction:column;flex:1;overflow:hidden;border-radius:10px}
-.palette-photo{display:block;position:relative;flex:1;min-height:144px;touch-action:pan-y pinch-zoom}
-.palette-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#palette .ex-controls{margin:5px -8px 0 4px}
-#palette .ex-controls a{font-weight:500}
+#portfolio #workbench section{margin:0;width:100%;display:flex;flex-direction:column;min-width:0}
 :is(#journal,#backstage) .pages .row span,#excerpts .ex-leaves p{font-weight:450}
-#palette .ex-controls a{white-space:nowrap}
-#palette output{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 auto 0 10px}
-.tones{display:grid;grid-template-columns:repeat(5,1fr)}
-.tones button{min-height:44px;background:var(--tone);justify-content:center;position:relative}
-.tones button:focus-visible{outline-offset:-3px;z-index:1}
-.tones button:after{content:"";width:7px;height:7px;border:1.5px solid white;border-radius:50%;opacity:0;transition:opacity .18s}
-.tones button:active:after,.tones button:focus-visible:after,.tones button.picked:after{opacity:1}
-@media(hover:hover){.tones button:hover:after{opacity:1}}
-@media(max-width:900px){
-#portfolio #palette .pages{padding:0;background:transparent!important;border:none}
-
-.palette-art{border-radius:16px}
-.palette-photo{flex:auto;min-height:0;height:clamp(144px,48vw,250px)}
-#palette .ex-controls{margin:6px -8px -6px 0}
+#portfolio #selection .pages{padding:14px 14px 4px;min-width:0}
+#selection .ex-controls{margin:4px -8px 0 4px}
+#selection .ex-controls a{font-weight:500}
+#selection output{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 auto 0 10px}
+#selection .stack{display:flex;align-items:center;overflow:auto hidden;user-select:none;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:none;gap:6%;padding:6px 1px 4px;flex:1;--title-weight:450;--page:#fcfbfa}
+#selection .stack::-webkit-scrollbar{display:none}
+#selection .stack .volume{flex:0 0 47%;scroll-snap-align:start;text-decoration:none;line-height:1.34;min-width:0;font-family:"IBM Plex Sans","Yuye Text SC",sans-serif}
+#selection .stack .volume strong{font-family:inherit;font-weight:450}
+#selection .stack .volume:nth-child(even){scroll-snap-align:none}
+@media(prefers-reduced-motion:reduce){#selection .leaf{transition:none}}
+#selection{
+.print,.print img,.print canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.print{background:var(--tone);overflow:hidden;pointer-events:none}
+.print img{opacity:.45}
+.print canvas{object-position:inherit}
+.print.ready img{display:none}
+.volume{container-type:inline-size}
+.print:not(.ready) img{filter:grayscale(1) contrast(1.15);mix-blend-mode:screen;opacity:.92}
+.jacket{display:block;position:relative;aspect-ratio:.768;isolation:isolate;perspective:900px;--ink:var(--tone);color:var(--tone)}
+.jacket[hidden]{display:none}
+.leaf,.jacket:before{position:absolute;inset:0 0 0 5.5%;background:var(--page);border:1px solid var(--tone)}
+.jacket:before{content:"";z-index:-1;background:repeating-linear-gradient(to right,#eeeae1 0 1px,#fcfbf6 1px 4px);opacity:0}
+.leaf{transform-origin:left center;transition:transform .24s;transform-style:preserve-3d}
+.jacket .print{inset:1.9cqw;width:auto;height:auto}
+.jacket time,.jacket strong{position:absolute;font-variant-numeric:tabular-nums}
+.jacket time{left:-6%;top:4%;font-size:clamp(10px,5.8cqw,16px);padding:0 .46em;border:1px solid var(--tone);background:var(--page);color:var(--tone);line-height:1.5}
+.jacket strong{bottom:6%;right:4%;max-width:85%;display:grid;color:#191919;font-size:clamp(15px,11.7cqw,34px);font-weight:var(--title-weight);line-height:1.34;text-wrap:balance}
+.jacket strong>span{grid-area:1/1;align-self:end}
+.jacket strong>span>span{padding:0 .2em;background:white;border:1px solid var(--tone);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.jacket:focus-visible strong>span>span{background:var(--tone);color:white;border-color:white}
+@media(hover:hover) and (pointer:fine){
+ .jacket:hover strong>span>span{background:var(--tone);color:white;border-color:white}
 }
-@media(max-width:360px){#palette .ex-controls a{font-size:14px}#palette output{margin-left:6px;font-size:11px}}
+.long strong{font-size:clamp(14px,9.6cqw,29px)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.jacket:hover .leaf{transform:translateY(-3px) rotateY(-5deg)}}
+.jacket.opening:before{opacity:1}
+.jacket.opening .leaf{transition:none;transform:rotateY(-80deg)}
+}
 </style>
 <script>
 (()=>{
- const palettes=[
- [
-  "云从山间过",
-  "folio-colors/4",
-  "https://unsplash.com/photos/misty-mountains-with-lush-green-valleys-below-gZLPyUMDXoU",
-  "E9E9DE D3D7C8 B1C6B9 89A9A5 637E79",
-  "Madeline Liu"
- ],
- [
-  "镰仓海岸",
-  "kamakura",
-  "https://unsplash.com/photos/train-crossing-tracks-by-the-ocean-with-person-taking-photo-mXVm31Owiys",
-  "D4E1E0 B1C9CF 87A7B2 708B89 536866",
-  "Marco D’Abramo"
- ],
- [
-  "落日余温",
-  "dusk",
-  "https://unsplash.com/photos/gentle-ocean-waves-under-a-pastel-pink-sky-amX6pOqIhfE",
-  "EAD5CE D8B9B7 BEA3AE 958596 726C80",
-  "Veronica Moreno-Alvarez"
- ],
- [
-  "白墙与海",
-  "folio-colors/0",
-  "https://unsplash.com/photos/white-stairs-ascend-against-a-bright-blue-sky--jVeSueKgd8",
-  "F0EBE3 DBCEBD BFB8B1 92A6AF 617E91",
-  "Panos Tsilivis"
- ],
- [
-  "日照雪峰",
-  "folio-colors/9",
-  "https://unsplash.com/photos/snow-capped-mountain-range-illuminated-by-sunrise-QqA47ouwoKk",
-  "E4D8D8 D0B9BC A5A6BF 828CA7 615E70",
-  "Marek Piwnicki"
- ],
- [
-  "海崖",
-  "folio-colors/15",
-  "https://unsplash.com/photos/turquoise-sea-white-cliffs-and-beach-along-a-beautiful-coastline-axCSAgyvLR0",
-  "E6E4D9 D3CFBD ACBCBB 819DA2 607878",
-  "Kirill Prikhodko"
- ],
- [
-  "沙丘",
-  "folio-colors/7",
-  "https://unsplash.com/photos/sandy-desert-dunes-with-dramatic-shadows-at-sunset-PDcABuRlJ2Y",
-  "E9DED2 DEC5AC CBA88B B48F78 88746A",
-  "Wietse Jongsma"
- ],
- [
-  "夏日小镇",
-  "folio-colors/1",
-  "https://unsplash.com/photos/white-and-blue-buildings-on-milos-cliffside-R2gPe_ETLZo",
-  "EFE9DB D4C7B3 B4CACC 92A9B1 768797",
-  "Anastase Maragos"
- ],
- [
-  "雾林",
-  "folio-colors/3",
-  "https://unsplash.com/photos/misty-green-mountains-shrouded-in-fog-cl0GALiNRQY",
-  "E6EBEC CBD9E2 ABC5D5 829EB1 577A83",
-  "Tom Wood"
- ],
- [
-  "林深处",
-  "folio-colors/11",
-  "https://unsplash.com/photos/red-torii-gate-in-kyoto-shrine-82MZCq8i_1A",
-  "D7D3CD C1B3AC B08579 867B78 625B5B",
-  "Anton Shakirov"
- ],
- [
-  "远山",
-  "folio-colors/8",
-  "https://unsplash.com/photos/misty-mountains-at-sunrise-with-pastel-sky-t4PuAiTvDEY",
-  "E8DCDD D2C3C6 B8C3CF 92A6B2 6B848F",
-  "Sergio Zhukov"
- ],
- [
-  "岸线",
-  "folio-colors/13",
-  "https://unsplash.com/photos/coastal-cliffs-overlook-a-sandy-beach-and-turquoise-ocean-IV8WZ1GXgho",
-  "EBDECB D5B7A5 BB9988 99A3A4 71848B",
-  "Valentin Lacoste"
- ]
-]
- const root=document.querySelector('#palette'),bar=root.querySelector('.tones'),note=root.querySelector('output'),photo=root.querySelector('img'),title=root.querySelector('.ex-controls a')
- let at=0,timer,rev=0
- function reset(){
-  clearTimeout(timer);rev++
-  note.textContent=String(at+1).padStart(2,'0')+' / '+palettes.length
-  bar.querySelector('.picked')?.classList.remove('picked')
- }
- const buttons=Array.from({length:5},()=>{
-  const b=document.createElement('button')
-  bar.append(b)
-  b.onclick=async()=>{
-   reset()
-   const id=rev,code=b.dataset.hex
-   b.classList.add('picked')
-   try{
-    await navigator.clipboard.writeText(code)
-    if(id!==rev)return
-    note.textContent='✓ '+code
-   }catch{
-    if(id!==rev)return
-    note.textContent=code
-    const range=document.createRange();range.selectNodeContents(note)
-    const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
+'use strict';
+const section=document.getElementById('selection')
+const $=(s,root=section)=>root.querySelector(s),all=(s,root=section)=>Array.from(root.querySelectorAll(s))
+const low=matchMedia('(prefers-reduced-motion: reduce)').matches
+function bind(s,fn){all(s).forEach(x=>x.addEventListener('click',fn))}
+// Opaque sRGB output. Limit highlights in the raster itself, including on wide-gamut displays.
+function print(el,force=false){
+ const img=$('img',el),tone=el.style.getPropertyValue('--tone')
+ const draw=()=>{
+  const plate=el.dataset.plate
+  if((img&&!img.naturalWidth)||!el.isConnected||(!force&&el.classList.contains('ready')))return
+  const canvas=document.createElement('canvas')
+  const limit=el.matches('.thumb')?360:el.closest('.volume')?760:2000
+  const width=img?img.naturalWidth:1600,height=img?img.naturalHeight:740
+  const scale=Math.min(1,limit/width,Math.min(limit,1600)/height)
+  // Crop before adding grain, so a narrow high-DPI screen never magnifies the paper texture.
+  const mobile=img&&el.closest('.hero,.volume,.bookcover')&&matchMedia('(max-width:800px)').matches
+  const crop=mobile&&el.clientWidth&&el.clientHeight
+  const density=crop?Math.min(devicePixelRatio||1,3,1440/Math.max(el.clientWidth,el.clientHeight)):1
+  const w=canvas.width=Math.round(crop?el.clientWidth*density:width*scale)
+  const h=canvas.height=Math.round(crop?el.clientHeight*density:height*scale)
+  const ctx=canvas.getContext('2d',{alpha:false,colorSpace:'srgb',willReadFrequently:true})
+  if(!ctx)return
+  if(crop){
+   const ratio=Math.max(w/width,h/height)
+   const [x,y]=getComputedStyle(el).objectPosition.split(' ').map(n=>parseFloat(n)/100)
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(img,(width-w/ratio)*x,(height-h/ratio)*y,w/ratio,h/ratio,0,0,w,h)
+  }else if(img)ctx.drawImage(img,0,0,w,h)
+  else {
+   const k=Number(plate)
+   ctx.save()
+   ctx.scale(w/1600,h/740)
+   ctx.fillStyle='#ccc';ctx.fillRect(0,0,1600,740)
+   ctx.strokeStyle='#303030';ctx.lineWidth=3
+   ctx.translate(660+(k%3)*135,370)
+   ctx.rotate((k%3-1)*.22)
+   for(let j=-78;j<=78;j++){
+    ctx.beginPath()
+    if(k%3===0)ctx.ellipse(0,540-j*2,980+j*8,550+j*6,.002*j*(1+k/3),0,Math.PI*2)
+    if(k%3===1){ctx.moveTo(-1200,12*j);ctx.bezierCurveTo(-150,-920+9*j,70,950-j*(k+1),1200,12*j)}
+    if(k%3===2)ctx.ellipse(j*6,0,620,310,Math.PI*j/(150+k*8),0,Math.PI*2)
+    ctx.stroke()
    }
-   timer=setTimeout(reset,2400)
+   ctx.restore()
   }
-  return b
- })
- function show(i){
-  at=(i+palettes.length)%palettes.length
-  reset()
-  const [name,path,url,colors,author]=palettes[at]
-  photo.style.objectPosition=path==='kamakura'?'50% 39%':'50% 50%'
-  photo.parentNode.title=title.title=author?name+' · '+author+' / Unsplash':name
-  photo.src='/'+path+'.webp';photo.alt=title.textContent=name
-  title.href=photo.parentNode.href=url.startsWith('https:')?url:'/'+url
-  colors.split(' ').forEach((color,j)=>{
-   const b=buttons[j]
-   b.style.setProperty('--tone',b.dataset.hex='#'+color)
-   b.title='复制 #'+color;b.setAttribute('aria-label',b.title)
-  })
-  if(i!==0&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-   bar.parentNode.animate([{opacity:.6},{opacity:1}],{duration:200})
+  let image
+  try{image=ctx.getImageData(0,0,w,h)}catch{return}
+  const data=image.data,ink=tone.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),paper=[242,238,231]
+  const lift=img?.src.endsWith('/gear.webp')
+  const contrast=img?.src.match(/(homepage|safari)\.webp/)?1.02:1.34
+  // Print the tonal plate before adding grain. Do not register the noise itself.
+  const large=!!el.closest('.hero,.bookcover'),thumb=el.classList.contains('thumb')
+  const plateLuma=new Uint8ClampedArray(w*h)
+  for(let p=0,i=0;p<plateLuma.length;p++,i+=4){
+   const y=data[i]*.26+data[i+1]*.63+data[i+2]*.11
+   plateLuma[p]=((lift?Math.sqrt(y*255):y)-124.95)*contrast+117.3
+  }
+  const shift=Math.max(1,Math.round(w/(large?680:900)))
+  const strength=thumb?0:large ? .27 : .15
+  const grain=thumb ? .12 : (large ? .17 : .18)*Math.min(1,.62+.16*(devicePixelRatio||1))
+  const dr=paper[0]-ink[0],dg=paper[1]-ink[1],db=paper[2]-ink[2]
+  let seed=203
+  for(let y=0,p=0;y<h;y++){
+   for(let x=0;x<w;x++,p++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const level=plateLuma[p],i=p*4
+    const grit=(seed/4294967296-.5)*grain
+    const t=level/255+grit
+    const r=x+shift<w?(plateLuma[p+shift]-level)*strength/255:0
+    const b=x>=shift?(plateLuma[p-shift]-level)*strength/255:0
+    data[i]=ink[0]+dr*(t+r)
+    data[i+1]=ink[1]+dg*t
+    data[i+2]=ink[2]+db*(t+b)
+   }
+  }
+  ctx.putImageData(image,0,0)
+  $('canvas',el)?.remove()
+  el.append(canvas);el.classList.add('ready')
+  if(img&&el.closest('.hero,.bookcover,.volume')){
+   el.dataset.size=el.clientWidth+':'+el.clientHeight+':'+devicePixelRatio
+   resizePrint?.observe(el)
   }
  }
- root.querySelectorAll('.ex-controls button').forEach((b,i)=>b.onclick=()=>show(at+(i?1:-1)))
- const a=photo.parentNode
- let start,swiped=false
- a.onpointerdown=e=>{swiped=false;start=e.isPrimary&&e.pointerType!=='mouse'?e:null}
- a.onpointercancel=()=>start=null
- a.onpointerup=e=>{
-  if(!start||e.pointerId!==start.pointerId)return
-  const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
-  start=null
-  if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;show(at+(dx<0?1:-1))}
+ if(!img||img.complete)draw();else img.addEventListener('load',draw,{once:true})
+}
+const resizePrint=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
+ for(const {target:el} of entries){
+  const key=el.clientWidth+':'+el.clientHeight+':'+devicePixelRatio
+  if(el.dataset.size===key)continue
+  el.dataset.size=key
+  clearTimeout(el.redraw)
+  el.redraw=setTimeout(()=>{
+   if(!el.isConnected||!el.clientWidth||!el.clientHeight)return
+   if(lazyPrint&&el.closest('.volume'))lazyPrint.observe(el)
+   else print(el,true)
+  },120)
  }
- a.onclick=e=>{if(swiped&&e.detail)e.preventDefault()}
- show(0)
+})
+const lazyPrint='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting){lazyPrint.unobserve(e.target);print(e.target,true)}
+},{rootMargin:'180px'}):null
+all('.print').forEach(el=>{if(lazyPrint&&el.closest('.volume,.thumb'))lazyPrint.observe(el);else print(el)})
+let opening=null
+bind('.jacket',e=>{
+ if(low||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ const a=e.currentTarget,leaf=$('.leaf',a)
+ if(!leaf.animate)return
+ e.preventDefault()
+ if(opening)return
+ const from=getComputedStyle(leaf).transform
+ a.classList.add('opening')
+ const turn=leaf.animate([{transform:from},{transform:'rotateY(-80deg)'}],{duration:300,easing:'cubic-bezier(.28,.08,.28,1)',fill:'both'})
+ opening=turn
+ turn.finished.then(()=>{if(opening===turn)location.assign(a.href)},()=>{})
+})
+function resetBook(){
+ opening?.cancel();opening=null
+ $('.jacket.opening')?.classList.remove('opening')
+}
+addEventListener('pageshow',resetBook)
+addEventListener('pagehide',resetBook)
+addEventListener('keydown',e=>{if(e.key==='Escape'&&opening)resetBook()})
+const track=$('.stack'),cards=all('.volume:nth-child(odd)'),out=$('output')
+let index=0
+const left=i=>cards[i].offsetLeft-cards[0].offsetLeft
+function sync(){
+ index=cards.reduce((best,_,i)=>Math.abs(left(i)-track.scrollLeft)<Math.abs(left(best)-track.scrollLeft)?i:best,0)
+ out.value=String(index+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0')
+}
+track.addEventListener('scroll',sync,{passive:true})
+function step(d){const i=(index+d+cards.length)%cards.length;track.scrollTo({left:left(i),behavior:low?'instant':'smooth'})}
+all('button').forEach((b,i)=>b.onclick=()=>step(i?1:-1))
+let drag,blocked=false
+track.addEventListener('pointerdown',e=>{
+ blocked=false
+ if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,page:index}
+})
+track.addEventListener('pointermove',e=>{
+ if(!drag||!e.buttons)return
+ const dx=e.clientX-drag.x
+ if(Math.abs(dx)>7&&!blocked){blocked=true;track.setPointerCapture(e.pointerId);track.style.scrollSnapType='none'}
+ if(blocked)track.scrollLeft=left(drag.page)-dx
+})
+function release(e){
+ if(!drag)return
+ const dx=e.clientX-drag.x
+ if(blocked){
+  const i=Math.max(0,Math.min(cards.length-1,drag.page+(Math.abs(dx)>30?-Math.sign(dx):0)))
+  track.style.scrollSnapType=''
+  track.scrollTo({left:left(i),behavior:low?'instant':'smooth'})
+ }
+ drag=null
+}
+track.addEventListener('pointerup',release)
+track.addEventListener('pointercancel',release)
+track.addEventListener('click',e=>{if(blocked&&e.detail){e.preventDefault();e.stopPropagation()}},true)
+track.ondragstart=e=>e.preventDefault()
+track.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}}
+sync()
 })()
 </script>
 <div class="reading-pair">
@@ -586,7 +606,7 @@ html.home[data-mode=dark],.home[data-mode=dark] body,.home[data-mode=dark] #silk
 <a href="https://qm.qq.com/q/HnJndu4Zqy" aria-label="QQ" title="QQ"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.01 2C8.32 2 6.08 4.86 6.08 8.37v1.1c-.92.82-2.08 2.66-2.08 4.35 0 1.24.6 1.9 1.24 1.66.43-.16.82-.74 1.13-1.45.22.97.57 1.88 1.07 2.66-.76.33-1.66.85-1.66 1.48 0 .74 1.32 1.2 2.9 1.2.98 0 1.86-.19 2.48-.49.28.04.56.06.85.06s.57-.02.85-.06c.62.3 1.5.49 2.48.49 1.58 0 2.9-.46 2.9-1.2 0-.63-.9-1.15-1.66-1.48.5-.78.85-1.69 1.07-2.66.31.71.7 1.29 1.13 1.45.64.24 1.24-.42 1.24-1.66 0-1.69-1.16-3.53-2.08-4.35v-1.1C17.94 4.86 15.7 2 12.01 2Zm0 2.02c2.12 0 3.7 1.54 3.7 3.7 0 .35-.06.7-.15 1.03-.94.46-2.21.74-3.55.74s-2.61-.28-3.55-.74a3.6 3.6 0 0 1-.15-1.03c0-2.16 1.58-3.7 3.7-3.7Z"/></svg></a>
 <a href="https://v.douyin.com/5C8DA7n2DXI/" aria-label="抖音" title="抖音"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-1.82-2.47V9.79a5.68 5.68 0 1 0 4.91 5.61V9.13a7.3 7.3 0 0 0 4.26 1.37V7.41a4.28 4.28 0 0 1-3.2-1.59Z"/></svg></a>
 </div>
-<small>© 2026 Kang Junshu</small></div>
+<small>© 2026 Kang Junshu<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="display:block;width:fit-content;color:inherit;font:inherit;line-height:1.8;text-decoration:none;margin-top:3px">豫ICP备2026847316号-1（备案中，示例）</a></small></div>
 <div><h3>创作</h3><a href="projects.html">项目</a><a data-studio-link href="https://kangjunshu.github.io/yuye-studio/?from=home#works">选集</a><a data-studio-link href="https://kangjunshu.github.io/yuye-studio/?from=home#gear">器材</a><a href="https://kangjunshu.github.io/by-press-handbook/">培训</a></div>
 <div><h3>博客</h3><a href="/blog/">近作</a><a href="/categories/">分类</a><a href="/tags/">标签</a><a href="/archives/">年表</a></div>
 <div><h3>往来</h3><a href="/about/">关于</a><a href="/friends/">友邻</a><a href="/about/#comments">寄语</a><a href="mailto:aqua-seven@foxmail.com">邮件</a></div>
