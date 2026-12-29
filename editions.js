@@ -6,7 +6,7 @@
  const art=id=>new URL(id+'.webp',cdn).href
  const knownAR={
   1456:1.78,1380:0.46,3324:0.46,
-  new5:1.46,press1:0.71,film10:0.71,
+  new5:1.46,may8:0.707,autumn2:0.707,press1:0.707,film10:0.71,
   mark:4.62,wall:1.0,pressmark:1.0,
   home:1.78,blog:1.78,campus:1.78,press:1.78
  }
@@ -25,7 +25,10 @@
    ['小雪','八桂教育 × 北艺',3324]
   ],
   '版式':[
-   ['春潮报','校园报刊','press1','press11','press12','press16','may8','may3','may1','oct16','oct15','oct12','oct3'],
+   // Use printed folio numbers, not the asset suffixes. May lacks pp. 8–9.
+   ['春潮报 · 第 332 期','2024 年 5 月 · 收录 10 版',...[8,7,9,4,6,2,1,3,10,5].map(n=>'may'+n)],
+   ['春潮报 · 第 331 期','2024 年 3 月 · 16 版',...[1,2,3,4,5,6,7,8,9,10,11,12,16,15,13,14].map(n=>'press'+n)],
+   ['春潮报 · 2023 年 10 月','校园报刊 · 16 版',...[2,3,6,7,8,5,4,1,10,11,14,15,16,13,12,9].map(n=>'autumn'+n)],
    ['以梦为马','元旦文艺汇演 · 2026','new5','new1','new2','new3','new4','new6'],
    ['招生宣传片','剧本节选 · 2026','film10','film12','film2','film6']
   ],
@@ -43,17 +46,7 @@
  }
  const compact=root.hasAttribute('compact'),stage=root.hasAttribute('stage')
  const homeShelf=compact&&document.documentElement.classList.contains('home')
- if(homeShelf){
-  root.setAttribute('data-home','')
-  const pages=(prefix,count,cover=1)=>{
-   const ids=Array.from({length:count},(_,i)=>prefix+(i+1))
-   return [ids[cover-1],...ids.filter((_,i)=>i!==cover-1)]
-  }
-  books['版式'].splice(0,1,
-   ['春潮报 · 第 332 期','校园报刊 · 10 页',...pages('may',10,8)],
-   ['春潮报 · 第 331 期','校园报刊 · 16 页',...pages('press',16)],
-   ['春潮报 · 2023.10','校园报刊 · 16 页',...pages('autumn',16,2)])
- }
+ if(homeShelf)root.setAttribute('data-home','')
  if(compact)books['短片'].forEach((item,i)=>{if(i>=3)item[0]+=' · '+['Ⅰ','Ⅱ','Ⅲ'][i-3]})
  if(stage)books['海报'].unshift(books['海报'].splice(1,1)[0])
  if(!compact)delete books['短片']
@@ -449,7 +442,7 @@
  }
  .stage-dots{display:flex;align-items:center;justify-content:center;gap:7px}
  .stage-dots button{
-  height:18px;padding:8px 0;display:grid;place-items:center;cursor:pointer;
+  height:30px;padding:8px 2px;display:grid;place-items:center;cursor:pointer;
  }
  .stage-dots i{
   display:block;width:18px;height:2px;border-radius:2px;
@@ -518,9 +511,9 @@
   display:flex;align-items:center;justify-content:center;gap:14px;
   padding:2px 10px max(14px,env(safe-area-inset-bottom));font-size:14px;
  }
- .bar span{min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+ .bar span{min-width:0;line-height:1.4;overflow-wrap:anywhere;text-align:center;font-variant-numeric:tabular-nums}
  dialog button{
-  width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  flex-shrink:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
   background:color-mix(in srgb,var(--paper) 64%,transparent);
   box-shadow:inset 0 0 0 .75px var(--line2),0 4px 16px rgba(0,0,0,.1);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -577,11 +570,15 @@
  // Lightbox logic
  let page=0,title='',overflow=''
  function update(){
-  page=Math.round(viewer.scrollLeft/viewer.clientWidth)||0
+  if(!dlg.open||!viewer.clientWidth)return
+  page=Math.max(0,Math.min(viewer.children.length-1,Math.round(viewer.scrollLeft/viewer.clientWidth)))
   prev.disabled=page===0;next.disabled=page>=viewer.children.length-1
-  $('.bar span').textContent=title+(viewer.children.length>1?'　'+(page+1)+' / '+viewer.children.length:'')
+  const printed=title==='春潮报 · 第 332 期'?[1,2,3,4,5,6,7,10,11,12][page]:null
+  const label=printed ? title+'　第 '+printed+' 版' : title+(viewer.children.length>1?'　'+(page+1)+' / '+viewer.children.length:'')
+  const status=$('.bar span')
+  if(status.textContent!==label)status.textContent=label
  }
- function turn(d){viewer.scrollTo({left:(page+d)*viewer.clientWidth,behavior:reduced()?'instant':'smooth'})}
+ function turn(d){viewer.scrollTo({left:(page+d)*viewer.clientWidth,behavior:reduced()?'instant':'smooth'});update()}
  viewer.onscroll=update
  prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);close.onclick=()=>dlg.close()
  dlg.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}}
@@ -606,6 +603,7 @@
 
   const wash=showEl.querySelector('.wash')
   const viewport=showEl.querySelector('.stage-viewport')
+  showEl.querySelector('.caption-text').setAttribute('aria-live','polite')
   const track=showEl.querySelector('.stage-track')
   const capText=showEl.querySelector('.caption-text')
   const capB=capText.querySelector('b')
@@ -778,6 +776,7 @@
 
   function selectStage(tab){
    if(tab.getAttribute('aria-pressed')==='true')return
+   dragMoved=false
    activeKind=tab.textContent
    tabs.forEach(b=>b.setAttribute('aria-pressed',b===tab?'true':'false'))
    moveTabPill(tab)
@@ -806,7 +805,7 @@
     })
     frame.append(img);item.append(frame)
     item.addEventListener('click',e=>{
-     if(dragMoved){e.preventDefault();return}
+     if(dragMoved&&e.detail){e.preventDefault();return}
      if(current!==idx){e.preventDefault();goTo(idx);return}
      if(!isLink)show(name,ids)
     })
@@ -817,7 +816,7 @@
     wash.append(tint)
 
     const dot=document.createElement('button')
-    dot.setAttribute('aria-label',name)
+    dot.setAttribute('aria-label',name+' · '+sub)
     dot.innerHTML='<i aria-hidden="true"></i>'
     dot.onclick=()=>goTo(idx)
     dotsWrap.append(dot)
