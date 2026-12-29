@@ -45,35 +45,29 @@
 
 /* 小传 */
 .home #portfolio #about{display:block}
-.home #portfolio #about .lead{margin-bottom:clamp(24px,2.7vw,38px)}
-@media(min-width:801px){
- .home #portfolio #about .lead{max-width:36em;font-size:clamp(19px,1.52vw,23px);line-height:1.92;letter-spacing:.01em}
+.home #portfolio #about .bio{display:grid;grid-template-columns:1fr 1fr;gap:36px 6%;font:400 15px/1.6 var(--home-font);color:var(--ink)}
+.home #portfolio #about .intro .lead{margin:0;font-size:clamp(17px,1.5vw,22px);line-height:1.92}
+#about .person{list-style:none;display:flex;align-items:center;gap:0;margin:19px 0 0;padding:0;color:var(--muted);font-size:14px}
+#about .person li{display:flex;align-items:center}
+#about .person li+li::before{content:"";width:3px;height:3px;border-radius:50%;margin-inline:13px;background:currentColor;opacity:.6}
+#about .schooling{display:grid;grid-template-columns:56px 1fr;align-items:baseline;gap:16px 0;margin:0;padding:6px 0 0;align-content:start}
+#about .schooling dd{margin:0}
+#about .schooling dt,#about .tool-label,#about .schooling small{color:var(--muted);font-size:13px}
+#about .campus{display:grid;row-gap:10px}
+#about .campus div{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 13px}
+.home #portfolio #about .about-card{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;background:none;border-radius:0;padding:20px 0 0;margin:0;border:0;border-top:1px solid var(--line)}
+@media(max-width:900px){
+ .home #portfolio #about .bio{grid-template-columns:1fr;gap:24px;font-size:14px}
+ .home #portfolio #about .intro .lead{font-size:clamp(14px,4.35vw,19px)}
+ #about .person{margin-top:14px;font-size:13px}
+ #about .person li+li::before{margin-inline:10px}
+ #about .bio .schooling{border-top:1px solid var(--line);padding-top:21px;grid-template-columns:48px 1fr;gap:12px 0}
+ #about .schooling small{font-size:12px}
+ .home #portfolio #about .bio .about-card{grid-template-columns:1fr;gap:10px}
 }
-#about .profile-layout{display:grid;grid-template-columns: .84fr 1.16fr;column-gap:clamp(42px,7vw,110px);border-top:1px solid var(--line);padding-top:30px;font:400 15px/1.6 var(--home-font);color:var(--ink)}
-#about .profile-layout :is(dl,dd){margin:0;min-width:0}
-#about .profile-layout :is(dt,.tool-label,small){font:400 13px/1.6 var(--home-font);color:var(--muted)}
-#about .profile-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 24px}
-#about .profile-facts dd{font-size:17px;font-weight:500;line-height:1.5;margin-top:3px}
-#about .profile-study{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:baseline;align-content:space-between;row-gap:16px}
-#about .majors{display:flex;flex-wrap:wrap;align-items:center}
-#about .majors span+span::before{content:"";display:inline-block;height:.85em;width:1px;background:var(--line);margin:0 14px;vertical-align:-.04em}
-#about .education{display:grid;gap:10px}
-#about .education div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
-.home #portfolio #about .about-card{grid-column:1/-1;display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;background:none;margin:30px 0 0;padding:20px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;min-width:0}
-@media(max-width:830px){
- #about .profile-layout{grid-template-columns:1fr;padding-top:22px;font-size:14px}
- #about .profile-layout :is(dt,.tool-label,small){font-size:12.5px}
- #about .profile-facts{grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:9px}
- #about .profile-facts dd{font-size:15px}
- #about .profile-layout .profile-study{grid-template-columns:48px minmax(0,1fr);margin-top:24px;padding-top:22px;border-top:1px solid var(--line);row-gap:15px}
- #about .education{gap:8px}
- #about .majors span+span::before{margin:0 11px}
- .home #portfolio #about .about-card{grid-template-columns:1fr;margin-top:22px;padding-top:18px;gap:10px}
-}
-@media(max-width:355px){
- .home #portfolio #about .lead{font-size:4.4vw;letter-spacing:0;text-wrap:balance}
- #about .education div{display:grid;gap:0}
- #about .profile-layout small{font-size:12px}
+@media(max-width:365px){
+ #about .person li+li::before{margin-inline:7px}
+ #about .campus div{display:grid}
 }
 /* Tool labels grow inline only when there is room for the full row. */
 .home #portfolio #about .tools-wrap{container-type:inline-size;min-width:0}
