@@ -107,10 +107,11 @@
 .home #contact .newReader:hover{color:var(--blue);text-decoration:none}
 .home #contact .newReader::after{content:none}
 
-/* === v26: DingTalk JinBuTi headings, optical left alignment & tightened lower section spacing === */
+/* === v26: DingTalk JinBuTi headings, optical left alignment & unified section spacing === */
+.home #portfolio{--sec-gap:clamp(72px,9.5vh,106px)}
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
  font-family:"DingTalk JinBuTi",var(--home-font);
- font-size:35px;font-weight:400;line-height:1.32;letter-spacing:-.005em;
+ font-size:34px;font-weight:400;line-height:1.32;letter-spacing:-.005em;
  -webkit-text-stroke:0;padding-left:0;margin-left:-.03em
 }
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2>a{
@@ -123,19 +124,16 @@
  font-family:"DingTalk JinBuTi",var(--home-font);
  font-weight:400;letter-spacing:0;-webkit-text-stroke:0
 }
-.home #portfolio #film{margin-bottom:clamp(84px,11.5vh,128px)}
-.home #portfolio #play{margin-block:clamp(84px,11.5vh,128px)}
-.home #portfolio .reading-pair{margin-block:clamp(64px,9.2vh,102px)}
-.home #portfolio #contact.horizon{margin-top:clamp(60px,8.8vh,98px)}
+.home #portfolio #about{margin-bottom:calc(var(--sec-gap) - 9px)}
+.home #portfolio :is(#film,#play,.reading-pair){margin-top:0;margin-bottom:var(--sec-gap)}
+.home #portfolio #contact.horizon{margin-top:0}
 @media(max-width:900px){
- .home #portfolio .reading-pair{gap:clamp(64px,9.2vh,102px)}
+ .home #portfolio .reading-pair{gap:var(--sec-gap)}
 }
 @media(max-width:700px){
+ .home #portfolio{--sec-gap:72px}
  .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
-  font-size:29px;-webkit-text-stroke:0
+  font-size:28px;-webkit-text-stroke:0
  }
- .home #portfolio #film{margin-bottom:78px}
- .home #portfolio #play{margin-block:78px}
- .home #portfolio .reading-pair{margin-block:68px;gap:68px}
- .home #portfolio #contact.horizon{margin-top:64px}
+ .home #portfolio #about{margin-bottom:calc(var(--sec-gap) - 11px)}
 }
