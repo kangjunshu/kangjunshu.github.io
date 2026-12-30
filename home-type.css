@@ -1,3 +1,4 @@
+@font-face{font-family:"DingTalk JinBuTi";src:url(/fonts/dingtalk-jinbuti-home.woff2?v=4) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-450.woff2) format("woff2");font-weight:450;font-display:swap}
 @font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-450.woff2) format("woff2");font-weight:450;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -105,3 +106,33 @@
 .home #contact .newReader{position:absolute;z-index:2;left:clamp(20px,3.2vw,44px);top:clamp(6px,1.7vw,24px);display:inline-flex;align-items:center;min-height:44px;font:450 15px/1.5 var(--home-font);color:var(--ink);text-decoration:none;transition:color .15s}
 .home #contact .newReader:hover{color:var(--blue);text-decoration:none}
 .home #contact .newReader::after{content:none}
+
+/* === v26: DingTalk JinBuTi headings, optical left alignment & tightened lower section spacing === */
+.home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
+ font-family:"DingTalk JinBuTi",var(--home-font);
+ font-size:33px;font-weight:400;line-height:1.32;letter-spacing:.01em;
+ -webkit-text-stroke:0;padding-left:0;margin-left:-.03em
+}
+.home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2 small{
+ font-family:var(--home-font);font-weight:400;margin-left:auto
+}
+.home #portfolio .horizon #enter{
+ font-family:"DingTalk JinBuTi",var(--home-font);
+ font-weight:400;letter-spacing:.01em;-webkit-text-stroke:0
+}
+.home #portfolio #film{margin-bottom:clamp(84px,11.5vh,128px)}
+.home #portfolio #play{margin-block:clamp(84px,11.5vh,128px)}
+.home #portfolio .reading-pair{margin-block:clamp(64px,9.2vh,102px)}
+.home #portfolio #contact.horizon{margin-top:clamp(60px,8.8vh,98px)}
+@media(max-width:900px){
+ .home #portfolio .reading-pair{gap:clamp(64px,9.2vh,102px)}
+}
+@media(max-width:700px){
+ .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
+  font-size:27px;-webkit-text-stroke:0
+ }
+ .home #portfolio #film{margin-bottom:78px}
+ .home #portfolio #play{margin-block:78px}
+ .home #portfolio .reading-pair{margin-block:68px;gap:68px}
+ .home #portfolio #contact.horizon{margin-top:64px}
+}
