@@ -124,7 +124,7 @@
  font-family:"DingTalk JinBuTi",var(--home-font);
  font-weight:400;letter-spacing:0;-webkit-text-stroke:0
 }
-.home #portfolio #about{margin-bottom:calc(var(--sec-gap) - 9px)}
+.home #portfolio #about{margin-bottom:calc(var(--sec-gap) + 9px)}
 .home #portfolio :is(#film,#play,.reading-pair){margin-top:0;margin-bottom:var(--sec-gap)}
 .home #portfolio #contact.horizon{margin-top:0}
 @media(max-width:900px){
@@ -135,5 +135,5 @@
  .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
   font-size:28px;-webkit-text-stroke:0
  }
- .home #portfolio #about{margin-bottom:calc(var(--sec-gap) - 11px)}
+ .home #portfolio #about{margin-bottom:calc(var(--sec-gap) + 1px)}
 }
