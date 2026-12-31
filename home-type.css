@@ -46,7 +46,7 @@
 
 /* 小传 */
 .home #portfolio #about{display:block}
-.home #portfolio #about .bio{display:grid;grid-template-columns:1fr 1fr;gap:36px 6%;font:400 15px/1.6 var(--home-font);color:var(--ink)}
+.home #portfolio #about .bio{display:grid;grid-template-columns:1fr 1fr;gap:24px 6%;font:400 15px/1.6 var(--home-font);color:var(--ink)}
 .home #portfolio #about .intro .lead{margin:0;font-size:clamp(17px,1.5vw,22px);line-height:1.92}
 #about .person{list-style:none;display:flex;align-items:center;gap:0;margin:19px 0 0;padding:0;color:var(--muted);font-size:14px}
 #about .person li{display:flex;align-items:center}
@@ -56,15 +56,15 @@
 #about .schooling dt,#about .tool-label,#about .schooling small{color:var(--muted);font-size:13px}
 #about .campus{display:grid;row-gap:10px}
 #about .campus div{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 13px}
-.home #portfolio #about .about-card{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;background:none;border-radius:0;padding:20px 0 0;margin:0;border:0;border-top:1px solid var(--line)}
+.home #portfolio #about .about-card{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;background:none;border-radius:0;padding:15px 0 0;margin:0;border:0;border-top:1px solid var(--line)}
 @media(max-width:900px){
- .home #portfolio #about .bio{grid-template-columns:1fr;gap:24px;font-size:14px}
+ .home #portfolio #about .bio{grid-template-columns:1fr;gap:18px;font-size:14px}
  .home #portfolio #about .intro .lead{font-size:clamp(14px,4.35vw,19px)}
  #about .person{margin-top:14px;font-size:13px}
  #about .person li+li::before{margin-inline:10px}
- #about .bio .schooling{border-top:1px solid var(--line);padding-top:21px;grid-template-columns:48px 1fr;gap:12px 0}
+ #about .bio .schooling{border-top:1px solid var(--line);padding-top:18px;grid-template-columns:48px 1fr;gap:12px 0}
  #about .schooling small{font-size:12px}
- .home #portfolio #about .bio .about-card{grid-template-columns:1fr;gap:10px}
+ .home #portfolio #about .bio .about-card{grid-template-columns:1fr;gap:8px;padding-top:15px}
 }
 @media(max-width:365px){
  #about .person li+li::before{margin-inline:7px}
@@ -75,10 +75,10 @@
 .home #portfolio #about .tools-wrap::after{display:none}
 .home #portfolio #about .tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px 0;align-items:center;margin:0;padding:0;overflow:visible;max-height:none}
 .home #portfolio #about .tools li{position:relative;background:transparent;border:0;margin:0;padding:0;justify-content:center;overflow:visible}
-.home #portfolio #about .tools button{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;height:42px;width:100%;padding:0;border:0;border-radius:24px;background:transparent;color:var(--ink);transition:background .2s;touch-action:manipulation}
+.home #portfolio #about .tools button{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;height:38px;width:100%;padding:0;border:0;border-radius:24px;background:transparent;color:var(--ink);transition:background .2s;touch-action:manipulation}
 .home #portfolio #about .tools button:focus-visible{outline:2px solid #438dcc;outline-offset:1px}
 .home #portfolio #about .tools button[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.home #portfolio #about .tools li svg{width:20px;height:20px;flex:none;opacity:.82;transition:transform .22s ease,opacity .18s}
+.home #portfolio #about .tools li svg{width:17px;height:17px;flex:none;opacity:.82;transition:transform .22s ease,opacity .18s}
 .home #portfolio #about .tools button[aria-expanded=true] svg{opacity:1;transform:scale(1.1)}
 .home #portfolio #about .tools b{display:block;white-space:nowrap;background:none;color:inherit;width:max-content;height:auto;border-radius:0;font:450 12px/1.4 var(--home-font)}
 @container (width < 780px){
@@ -95,7 +95,7 @@
 }
 @container (width >= 780px){
  .home #portfolio #about .tools{display:flex;flex-wrap:nowrap;gap:0}
- .home #portfolio #about .tools button{width:auto;height:38px;padding-inline:calc((100cqw - 152px) / 32 - 10px)}
+ .home #portfolio #about .tools button{width:auto;height:36px;padding-inline:calc((100cqw - 152px) / 32 - 8.5px)}
  #about .tools button span{display:block;overflow:hidden;width:0;opacity:0;transition:width .24s cubic-bezier(.2,.7,.3,1),opacity .16s}
  #about .tools button b{overflow:hidden;min-width:0}
  #about .tools button b:before{content:"";display:inline-block;width:8px}
@@ -111,7 +111,7 @@
 .home #portfolio{--sec-gap:clamp(72px,9.5vh,106px)}
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
  font-family:"DingTalk JinBuTi",var(--home-font);
- font-size:33px;font-weight:400;line-height:1.32;letter-spacing:-.03em;
+ font-size:32px;font-weight:400;line-height:1.32;letter-spacing:-.03em;
  -webkit-text-stroke:0;padding-left:0;margin-left:-.03em
 }
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2>a{
@@ -136,7 +136,7 @@
 @media(max-width:700px){
  .home #portfolio{--sec-gap:72px}
  .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
-  font-size:27px;-webkit-text-stroke:0
+  font-size:26px;-webkit-text-stroke:0
  }
  .home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{width:12.5px;height:12.5px;margin-top:1px}
  .home #portfolio #about{margin-bottom:calc(var(--sec-gap) + 1px)}
