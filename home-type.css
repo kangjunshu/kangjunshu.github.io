@@ -115,9 +115,11 @@
  -webkit-text-stroke:0;padding-left:0;margin-left:-.03em
 }
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2>a{
- letter-spacing:inherit
+ letter-spacing:inherit;gap:3px
 }
-.home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{margin-top:0}
+.home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{
+ width:13.5px;height:13.5px;margin-top:1.5px;stroke-width:1.65
+}
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2 small{
  font-family:var(--home-font);font-weight:400;margin-left:auto
 }
@@ -136,5 +138,6 @@
  .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
   font-size:28px;-webkit-text-stroke:0
  }
+ .home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{width:12.5px;height:12.5px;margin-top:1px}
  .home #portfolio #about{margin-bottom:calc(var(--sec-gap) + 1px)}
 }
