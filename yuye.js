@@ -179,7 +179,7 @@ for(const panel of all('.files')){
  requestAnimationFrame(align)
 }
 
-const main=$('main'),opening=$('#opening'),advance=$('#advance'),gate=$('#gate'),dest=$('#enter').href
+const main=$('main'),opening=$('#opening'),advance=$('#advance'),gate=$('#gate'),dest=new URL(gate?.dataset.src||'/blog/',location.href).href
 // The opening owns a virtual timeline, never two real viewports of history.
 let scene=root.classList.contains('intro-running')?0:2
 main.inert=scene<2
@@ -566,9 +566,8 @@ addEventListener('keydown',e=>{
  const target=destination(e.shiftKey?-dir:dir)
  if(target||turning){take(e);if(!turning&&!e.repeat)beginTurn(target)}
 })
-for(let a of [$('.skip'),advance,$('#enter')])a.onclick=e=>{
+for(let a of [$('.skip'),advance])a.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
- if(a.id==='enter'){e.preventDefault();beginTurn(gate);return}
  e.preventDefault()
  const target=$(a.hash)
  beginTurn(target)

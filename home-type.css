@@ -1,3 +1,4 @@
+@font-face{font-family:"Fengya Song";src:url(/fonts/fengyasong-home.woff2?v=2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"DingTalk JinBuTi";src:url(/fonts/dingtalk-jinbuti-home.woff2?v=6) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url(/fonts/plex-450.woff2) format("woff2");font-weight:450;font-display:swap}
 @font-face{font-family:"Yuye Text SC";src:url(/fonts/plex-sc-450.woff2) format("woff2");font-weight:450;font-display:swap}
@@ -103,16 +104,12 @@
 }
 @media(prefers-reduced-motion:reduce){.home #portfolio #about .tools *{transition:none!important}}
 
-.home #contact .newReader{position:absolute;z-index:2;left:clamp(20px,3.2vw,44px);top:clamp(6px,1.7vw,24px);display:inline-flex;align-items:center;min-height:44px;font:450 15px/1.5 var(--home-font);color:var(--ink);text-decoration:none;transition:color .15s}
-.home #contact .newReader:hover{color:var(--blue);text-decoration:none}
-.home #contact .newReader::after{content:none}
-
-/* === v26: DingTalk JinBuTi headings, optical left alignment & unified section spacing === */
+/* === v26: Fengya Song headings, optical left alignment & unified section spacing === */
 .home #portfolio{--sec-gap:clamp(72px,9.5vh,106px)}
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2{
- font-family:"DingTalk JinBuTi",var(--home-font);
- font-size:32.5px;font-weight:400;line-height:1.32;letter-spacing:-.03em;
- -webkit-text-stroke:0;padding-left:0;margin-left:-.03em
+ font-family:"Fengya Song",var(--home-font);
+ font-size:32.5px;font-weight:400;line-height:1.32;letter-spacing:-.01em;
+ -webkit-text-stroke:0;padding-left:0;margin-left:-.035em
 }
 .home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2>a{
  letter-spacing:inherit;gap:3px
@@ -124,8 +121,8 @@
  font-family:var(--home-font);font-weight:400;margin-left:auto
 }
 .home #portfolio .horizon #enter{
- font-family:"DingTalk JinBuTi",var(--home-font);
- font-weight:400;letter-spacing:-.023em;-webkit-text-stroke:0
+ font-family:"Fengya Song",var(--home-font);
+ font-weight:400;letter-spacing:.015em;-webkit-text-stroke:0
 }
 .home #portfolio #about{margin-bottom:calc(var(--sec-gap) + 9px)}
 .home #portfolio :is(#film,#play,.reading-pair){margin-top:0;margin-bottom:var(--sec-gap)}
