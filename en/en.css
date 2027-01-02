@@ -1,8 +1,30 @@
-/* === YUYE English Edition — Unified Mona Sans Variable (lite.ego.app inspired) ===
+/* === YUYE English Edition — PP Monument Extended + Mona Sans Variable ===
    Strictly scoped to html[lang="en"] — Chinese pages are never affected.
-   Bold brand mark (YUYE 700–720) & Expanded headings (600) over subtly lighter body (370) & UI (440–490).
+   Display & YUYE brand marks: official PP Monument Extended (Free for Personal Use v4.0, Pangram Pangram).
+   Body & UI: Mona Sans Variable (SIL OFL 1.1), subtly lighter weights (370 / 440–490).
 */
 
+@font-face{
+  font-family:"PP Monument Extended";
+  src:url(/fonts/pp-monument-ext-light.woff2) format("woff2");
+  font-weight:200;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"PP Monument Extended";
+  src:url(/fonts/pp-monument-ext-regular.woff2) format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"PP Monument Extended";
+  src:url(/fonts/pp-monument-ext-black.woff2) format("woff2");
+  font-weight:800;
+  font-style:normal;
+  font-display:swap;
+}
 @font-face{
   font-family:"Mona Sans";
   src:url(/fonts/mona-sans-var.woff2) format("woff2");
@@ -21,7 +43,7 @@
 
 html[lang="en"]{
   --en-body:"Mona Sans","Geist",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
-  --en-display:"Mona Sans","Geist",sans-serif;
+  --en-display:"PP Monument Extended","Mona Sans",sans-serif;
 }
 
 html[lang="en"] #portfolio,
@@ -42,45 +64,47 @@ html[lang="en"] #links a{
   font-family:var(--en-body);
 }
 
-/* --- Bold Expanded YUYE brand mark across all English pages --- */
+/* --- Official PP Monument Extended Black YUYE brand mark across all English pages --- */
 html[lang="en"] .skip,
 html[lang="en"] #portfolio nav a:first-child,
 html[lang="en"] #portfolio #hero h1 em,
 html[lang="en"] .signature>a{
   font-family:var(--en-display);
-  font-weight:700;
-  font-stretch:125%;
+  font-weight:800;
+  font-stretch:normal;
+  font-synthesis-weight:none;
   letter-spacing:-.02em;
   line-height:1;
 }
 html[lang="en"] .skip{
-  font-size:22px;
+  font-size:19px;
 }
 html[lang="en"] .skip:after{
-  top:.04em;
+  top:.02em;
   right:-.34em;
-  width:.2em;
+  width:.22em;
 }
 html[lang="en"] #portfolio nav a:first-child{
-  font-size:20px;
+  font-size:17px;
   gap:9px;
 }
 html[lang="en"] #portfolio nav a:first-child:after{
   top:.44em;
-  right:.18em;
-  width:.22em;
+  right:.14em;
+  width:.26em;
 }
 
-/* --- Opening statements: Expanded Semibold, word-safe wrapping --- */
+/* --- Opening statements: PP Monument Extended Black, word-safe wrapping --- */
 html[lang="en"] #opening .plane h1{
   font-family:var(--en-display);
-  font-weight:600;
-  font-stretch:125%;
-  letter-spacing:-.016em;
-  line-height:1.08;
-  font-size:clamp(34px,4.5vw,66px);
+  font-weight:800;
+  font-stretch:normal;
+  font-synthesis-weight:none;
+  letter-spacing:-.02em;
+  line-height:1.1;
+  font-size:clamp(26px,3.6vw,52px);
   -webkit-text-stroke:0;
-  max-width:min(86vw,960px);
+  max-width:min(88vw,1080px);
 }
 html[lang="en"] #opening .plane h1 .word{
   display:inline-block;
@@ -91,39 +115,41 @@ html[lang="en"] #opening .plane h1 .word>span{
 }
 html[lang="en"] #opening .plane h1 .sp{
   display:inline-block;
-  width:.28em;
+  width:.32em;
 }
 
-/* --- Navigation bar: sleek Expanded, slightly lighter --- */
+/* --- Navigation bar: sleek Mona Sans, slightly lighter --- */
 html[lang="en"] #portfolio nav a:not(:first-child){
   font-family:var(--en-body);
   font-weight:460;
-  font-stretch:120%;
+  font-stretch:118%;
   font-size:14.5px;
   letter-spacing:0;
 }
 
-/* --- Hero: clean bold YUYE• + airy BEIHAI · HH:MM:SS --- */
+/* --- Hero: clean bold PP Monument Extended YUYE• + airy BEIHAI · HH:MM:SS --- */
 html[lang="en"] #portfolio #hero h1{
   display:flex;
   align-items:baseline;
   justify-content:flex-start;
   font-family:var(--en-display);
-  font-weight:720;
-  letter-spacing:-.03em;
+  font-weight:800;
+  font-stretch:normal;
+  font-synthesis-weight:none;
+  letter-spacing:-.022em;
   line-height:.96;
   -webkit-text-stroke:0;
 }
 html[lang="en"] #portfolio #hero h1 em{
-  font-size:clamp(46px,5.4vw,76px);
-  font-weight:720;
-  font-stretch:125%;
-  letter-spacing:-.025em;
+  font-size:clamp(38px,4.8vw,68px);
+  font-weight:800;
+  font-stretch:normal;
+  letter-spacing:-.022em;
   line-height:.96;
   margin-right:0;
 }
 html[lang="en"] #portfolio #hero h1 em:after{
-  top:.06em;
+  top:.04em;
   right:-.22em;
   width:.14em;
 }
@@ -131,7 +157,7 @@ html[lang="en"] #portfolio #hero time{
   display:inline-flex;
   align-items:baseline;
   font-family:var(--en-body);
-  margin-top:14px;
+  margin-top:16px;
   font-size:13px;
   letter-spacing:.02em;
 }
@@ -158,14 +184,15 @@ html[lang="en"] #portfolio #hero time .clock{
   opacity:.78;
 }
 
-/* --- Section Headings: Expanded Semibold (600) + quiet index --- */
+/* --- Section Headings: PP Monument Extended Black + quiet index --- */
 html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2,
 html[lang="en"].catalog #portfolio #list>h2{
   font-family:var(--en-display);
-  font-size:31px;
-  font-weight:600;
-  font-stretch:125%;
-  line-height:1.14;
+  font-size:24.5px;
+  font-weight:800;
+  font-stretch:normal;
+  font-synthesis-weight:none;
+  line-height:1.18;
   letter-spacing:-.015em;
   -webkit-text-stroke:0;
   margin-left:-.015em;
@@ -173,13 +200,13 @@ html[lang="en"].catalog #portfolio #list>h2{
 }
 html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2>a{
   letter-spacing:inherit;
-  gap:4px;
+  gap:5px;
 }
 html[lang="en"].home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{
-  width:13.5px;
-  height:13.5px;
-  margin-top:2px;
-  stroke-width:1.7;
+  width:13px;
+  height:13px;
+  margin-top:1.5px;
+  stroke-width:1.75;
 }
 html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2 small,
 html[lang="en"].catalog #portfolio #list>h2 small{
@@ -296,20 +323,21 @@ html[lang="en"] :is(#journal,#backstage) .pages .row span{
   line-height:1.48;
 }
 
-/* --- Reading Book Jackets: large display titles with clean non-overlapping line boxes --- */
+/* --- Reading Book Jackets: PP Monument Extended Black with clean separated line boxes --- */
 html[lang="en"] #selection .stack .volume{
   font-family:var(--en-display);
 }
 html[lang="en"] #selection .stack .volume strong{
   font-family:var(--en-display);
-  font-size:clamp(15px,10.6cqw,28px);
-  font-weight:600;
-  font-stretch:110%;
-  line-height:1.48;
-  letter-spacing:-.015em;
+  font-size:clamp(11.5px,7.8cqw,20px);
+  font-weight:800;
+  font-stretch:normal;
+  font-synthesis-weight:none;
+  line-height:1.62;
+  letter-spacing:-.01em;
 }
 html[lang="en"] #selection .stack .volume strong>span>span{
-  padding:.02em .22em;
+  padding:.05em .24em;
 }
 html[lang="en"] #selection .stack .volume time{
   font-family:var(--en-body);
@@ -343,14 +371,15 @@ html[lang="en"] #excerpts .ex-leaves span{
 /* --- Bottom CTA & Directory --- */
 html[lang="en"].home #portfolio .horizon #enter{
   font-family:var(--en-display);
-  font-weight:600;
-  font-stretch:125%;
-  font-size:clamp(24px,3vw,40px);
-  letter-spacing:-.016em;
+  font-weight:800;
+  font-stretch:normal;
+  font-synthesis-weight:none;
+  font-size:clamp(20px,2.5vw,34px);
+  letter-spacing:-.018em;
   -webkit-text-stroke:0;
 }
 html[lang="en"] .directory h3{
-  font-family:var(--en-display);
+  font-family:var(--en-body);
   font-weight:500;
   font-stretch:114%;
   font-size:13.5px;
@@ -362,15 +391,16 @@ html[lang="en"] .directory a:not(.signature>a){
   font-stretch:100%;
 }
 html[lang="en"] .signature>a{
-  font:700 23px/1 var(--en-display);
-  font-stretch:125%;
+  font:800 20px/1 var(--en-display);
+  font-stretch:normal;
+  font-synthesis-weight:none;
   letter-spacing:-.02em;
 }
 html[lang="en"] .signature>a:after{
   width:5.5px;
   height:5.5px;
   margin-left:4px;
-  margin-top:1px;
+  margin-top:0;
 }
 html[lang="en"] .signature small{
   font-family:var(--en-body);
@@ -389,15 +419,18 @@ html[lang="en"] .blog-cue{
 /* --- Fullscreen Menu & Search --- */
 html[lang="en"] #links a{
   font-family:var(--en-display);
-  font-weight:600;
-  font-stretch:125%;
-  letter-spacing:-.016em;
+  font-weight:800;
+  font-stretch:normal;
+  font-synthesis-weight:none;
+  font-size:clamp(22px,3.6vh,40px);
+  letter-spacing:-.018em;
   -webkit-text-stroke:0;
 }
 html[lang="en"] #search input{
   font-family:var(--en-display);
-  font-weight:460;
-  font-stretch:114%;
+  font-weight:400;
+  font-stretch:normal;
+  font-size:clamp(20px,2.5vw,28px);
   letter-spacing:-.012em;
 }
 html[lang="en"] #results a{
@@ -425,7 +458,7 @@ html[lang="en"].catalog .filters button sup{
   font-variant-numeric:tabular-nums;
 }
 html[lang="en"].projects-page .proj-content h3{
-  font-family:var(--en-display);
+  font-family:var(--en-body);
   font-weight:490;
   font-stretch:110%;
   font-size:18px;
@@ -438,7 +471,7 @@ html[lang="en"].projects-page .proj-content p{
   line-height:1.52;
 }
 html[lang="en"].catalog #list .writing-card h3{
-  font-family:var(--en-display);
+  font-family:var(--en-body);
   font-weight:490;
   font-stretch:110%;
   font-size:16.5px;
@@ -488,39 +521,39 @@ html[lang="en"].catalog .proj-footer a{
 }
 @media(max-width:700px){
   html[lang="en"] .skip{
-    font-size:20px;
+    font-size:17px;
   }
   html[lang="en"] #portfolio nav a:first-child{
-    font-size:18px;
+    font-size:15.5px;
   }
   html[lang="en"] #opening .plane h1{
-    font-size:clamp(30px,8.5vw,42px);
-    letter-spacing:-.016em;
+    font-size:clamp(22px,6.4vw,32px);
+    letter-spacing:-.018em;
   }
   html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2,
   html[lang="en"].catalog #portfolio #list>h2{
-    font-size:25.5px;
-    letter-spacing:-.015em;
+    font-size:20.5px;
+    letter-spacing:-.014em;
   }
   html[lang="en"].home #portfolio :is(#about,#film,#play,#journal)>h2>a{
-    gap:2.5px;
+    gap:3.5px;
   }
   html[lang="en"].home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{
-    width:12px;
-    height:12px;
-    margin-top:2.5px;
+    width:11.5px;
+    height:11.5px;
+    margin-top:1.5px;
   }
   html[lang="en"] #portfolio #hero h1 em{
-    font-size:44px;
+    font-size:36px;
   }
   html[lang="en"] #portfolio #hero time{
-    margin-top:10px;
+    margin-top:12px;
   }
   html[lang="en"].home #portfolio #about .intro .lead .desk-br{
     display:none;
   }
   html[lang="en"].home #portfolio .horizon #enter{
-    font-size:clamp(22px,6.4vw,30px);
+    font-size:clamp(18px,5.2vw,24px);
   }
   html[lang="en"] #about .person li+li::before{
     margin-inline:9px;
