@@ -1,0 +1,540 @@
+/* === YUYE English Edition — Unified Mona Sans Variable (lite.ego.app inspired) ===
+   Strictly scoped to html[lang="en"] — Chinese pages are never affected.
+   Bold brand mark (YUYE 700–720) & Expanded headings (600) over subtly lighter body (370) & UI (440–490).
+*/
+
+@font-face{
+  font-family:"Mona Sans";
+  src:url(/fonts/mona-sans-var.woff2) format("woff2");
+  font-weight:200 900;
+  font-stretch:75% 125%;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Geist";
+  src:url(/fonts/geist-var.woff2) format("woff2");
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+
+html[lang="en"]{
+  --en-body:"Mona Sans","Geist",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  --en-display:"Mona Sans","Geist",sans-serif;
+}
+
+html[lang="en"] #portfolio,
+html[lang="en"] dialog{
+  --home-font:var(--en-body);
+  font-family:var(--en-body);
+  font-optical-sizing:auto;
+  font-stretch:100%;
+  font-weight:370;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+
+html[lang="en"] #portfolio :is(h2,h2 small,.directory h3,.blog-cue,yuye-editions),
+html[lang="en"] #portfolio #hero h1,
+html[lang="en"] #links a{
+  font-family:var(--en-body);
+}
+
+/* --- Bold Expanded YUYE brand mark across all English pages --- */
+html[lang="en"] .skip,
+html[lang="en"] #portfolio nav a:first-child,
+html[lang="en"] #portfolio #hero h1 em,
+html[lang="en"] .signature>a{
+  font-family:var(--en-display);
+  font-weight:700;
+  font-stretch:125%;
+  letter-spacing:-.02em;
+  line-height:1;
+}
+html[lang="en"] .skip{
+  font-size:22px;
+}
+html[lang="en"] .skip:after{
+  top:.04em;
+  right:-.34em;
+  width:.2em;
+}
+html[lang="en"] #portfolio nav a:first-child{
+  font-size:20px;
+  gap:9px;
+}
+html[lang="en"] #portfolio nav a:first-child:after{
+  top:.44em;
+  right:.18em;
+  width:.22em;
+}
+
+/* --- Opening statements: Expanded Semibold, word-safe wrapping --- */
+html[lang="en"] #opening .plane h1{
+  font-family:var(--en-display);
+  font-weight:600;
+  font-stretch:125%;
+  letter-spacing:-.016em;
+  line-height:1.08;
+  font-size:clamp(34px,4.5vw,66px);
+  -webkit-text-stroke:0;
+  max-width:min(86vw,960px);
+}
+html[lang="en"] #opening .plane h1 .word{
+  display:inline-block;
+  white-space:nowrap;
+}
+html[lang="en"] #opening .plane h1 .word>span{
+  display:inline-block;
+}
+html[lang="en"] #opening .plane h1 .sp{
+  display:inline-block;
+  width:.28em;
+}
+
+/* --- Navigation bar: sleek Expanded, slightly lighter --- */
+html[lang="en"] #portfolio nav a:not(:first-child){
+  font-family:var(--en-body);
+  font-weight:460;
+  font-stretch:120%;
+  font-size:14.5px;
+  letter-spacing:0;
+}
+
+/* --- Hero: clean bold YUYE• + airy BEIHAI · HH:MM:SS --- */
+html[lang="en"] #portfolio #hero h1{
+  display:flex;
+  align-items:baseline;
+  justify-content:flex-start;
+  font-family:var(--en-display);
+  font-weight:720;
+  letter-spacing:-.03em;
+  line-height:.96;
+  -webkit-text-stroke:0;
+}
+html[lang="en"] #portfolio #hero h1 em{
+  font-size:clamp(46px,5.4vw,76px);
+  font-weight:720;
+  font-stretch:125%;
+  letter-spacing:-.025em;
+  line-height:.96;
+  margin-right:0;
+}
+html[lang="en"] #portfolio #hero h1 em:after{
+  top:.06em;
+  right:-.22em;
+  width:.14em;
+}
+html[lang="en"] #portfolio #hero time{
+  display:inline-flex;
+  align-items:baseline;
+  font-family:var(--en-body);
+  margin-top:14px;
+  font-size:13px;
+  letter-spacing:.02em;
+}
+html[lang="en"] #portfolio #hero time .city{
+  font-stretch:112%;
+  font-weight:380;
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+html[lang="en"] #portfolio #hero time .sep{
+  margin-inline:8px;
+  color:var(--muted);
+  opacity:.36;
+}
+html[lang="en"] #portfolio #hero time .clock{
+  font-stretch:110%;
+  font-weight:480;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.06em;
+  color:var(--ink);
+  opacity:.78;
+}
+
+/* --- Section Headings: Expanded Semibold (600) + quiet index --- */
+html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2,
+html[lang="en"].catalog #portfolio #list>h2{
+  font-family:var(--en-display);
+  font-size:31px;
+  font-weight:600;
+  font-stretch:125%;
+  line-height:1.14;
+  letter-spacing:-.015em;
+  -webkit-text-stroke:0;
+  margin-left:-.015em;
+  padding-left:0;
+}
+html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2>a{
+  letter-spacing:inherit;
+  gap:4px;
+}
+html[lang="en"].home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{
+  width:13.5px;
+  height:13.5px;
+  margin-top:2px;
+  stroke-width:1.7;
+}
+html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2 small,
+html[lang="en"].catalog #portfolio #list>h2 small{
+  font-family:var(--en-body);
+  font-weight:390;
+  font-stretch:110%;
+  font-size:11.5px;
+  letter-spacing:.1em;
+  font-variant-numeric:tabular-nums;
+  margin-left:auto;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* --- About: balanced 2-line lead + subtly lighter body --- */
+html[lang="en"].home #portfolio #about .bio{
+  font:370 14.5px/1.62 var(--en-body);
+  font-stretch:100%;
+  gap:24px 5.5%;
+}
+html[lang="en"].home #portfolio #about .intro .lead{
+  font-size:clamp(15px,1.18vw,17.5px);
+  font-weight:370;
+  font-stretch:100%;
+  line-height:1.74;
+  letter-spacing:-.006em;
+  text-wrap:pretty;
+}
+html[lang="en"] #about .person{
+  font-size:13.5px;
+  font-weight:370;
+  font-stretch:100%;
+  margin-top:16px;
+  letter-spacing:0;
+  flex-wrap:wrap;
+  row-gap:6px;
+}
+html[lang="en"] #about .schooling{
+  grid-template-columns:64px 1fr;
+  gap:15px 0;
+  padding-top:4px;
+}
+html[lang="en"] #about .schooling dt,
+html[lang="en"] #about .tool-label,
+html[lang="en"] #about .schooling small{
+  font-size:12.5px;
+  font-weight:370;
+  font-stretch:100%;
+  letter-spacing:.005em;
+}
+html[lang="en"] #about .schooling dd{
+  font-weight:440;
+  font-stretch:100%;
+  letter-spacing:-.004em;
+}
+html[lang="en"] #about .campus div{
+  gap:2px 10px;
+}
+html[lang="en"] #about .campus small{
+  font-weight:370;
+}
+html[lang="en"].home #portfolio #about .about-card{
+  grid-template-columns:64px minmax(0,1fr);
+}
+html[lang="en"].home #portfolio #about .tools b{
+  font:460 12px/1.4 var(--en-body);
+  font-stretch:108%;
+}
+
+/* --- Drawers, Interactive Strips, Process & Writing Rows --- */
+html[lang="en"].home #portfolio :is(.about-head,.play-title,.files summary){
+  font-weight:490;
+  font-stretch:112%;
+  letter-spacing:-.006em;
+  font-size:16.5px;
+}
+html[lang="en"].home #portfolio .play-content strong{
+  font-weight:490;
+  font-stretch:110%;
+  font-size:17px;
+  letter-spacing:-.01em;
+  line-height:1.32;
+}
+html[lang="en"].home #portfolio .play-content small{
+  font-weight:370;
+  font-stretch:100%;
+  font-size:13px;
+  line-height:1.48;
+  max-width:46ch;
+}
+html[lang="en"].home #portfolio .files .row{
+  font-size:15px;
+  letter-spacing:-.005em;
+}
+html[lang="en"].home #portfolio .files .row span{
+  font-weight:460;
+  font-stretch:104%;
+}
+html[lang="en"].home #portfolio .files .row small{
+  font-weight:370;
+  font-stretch:100%;
+  font-size:13px;
+}
+html[lang="en"].home #portfolio #print .media-meta strong{
+  font-weight:460;
+  font-stretch:104%;
+  font-size:15.5px;
+}
+html[lang="en"] :is(#journal,#backstage) .pages .row span{
+  font-weight:460;
+  font-stretch:104%;
+  font-size:15px;
+  letter-spacing:-.006em;
+  line-height:1.48;
+}
+
+/* --- Reading Book Jackets: large display titles with clean non-overlapping line boxes --- */
+html[lang="en"] #selection .stack .volume{
+  font-family:var(--en-display);
+}
+html[lang="en"] #selection .stack .volume strong{
+  font-family:var(--en-display);
+  font-size:clamp(15px,10.6cqw,28px);
+  font-weight:600;
+  font-stretch:110%;
+  line-height:1.48;
+  letter-spacing:-.015em;
+}
+html[lang="en"] #selection .stack .volume strong>span>span{
+  padding:.02em .22em;
+}
+html[lang="en"] #selection .stack .volume time{
+  font-family:var(--en-body);
+  font-weight:440;
+  font-stretch:106%;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;
+}
+html[lang="en"] #selection .ex-controls a{
+  font-weight:470;
+  font-stretch:110%;
+  font-size:13.5px;
+}
+
+/* --- Excerpts: calm subtly lighter prose --- */
+html[lang="en"] #excerpts .ex-leaves p{
+  font-family:var(--en-body);
+  font-weight:370;
+  font-stretch:100%;
+  font-size:clamp(15.5px,1.32vw,17.5px);
+  line-height:1.68;
+  letter-spacing:-.005em;
+  text-wrap:pretty;
+}
+html[lang="en"] #excerpts .ex-leaves span{
+  font-weight:460;
+  font-stretch:106%;
+  font-size:13px;
+}
+
+/* --- Bottom CTA & Directory --- */
+html[lang="en"].home #portfolio .horizon #enter{
+  font-family:var(--en-display);
+  font-weight:600;
+  font-stretch:125%;
+  font-size:clamp(24px,3vw,40px);
+  letter-spacing:-.016em;
+  -webkit-text-stroke:0;
+}
+html[lang="en"] .directory h3{
+  font-family:var(--en-display);
+  font-weight:500;
+  font-stretch:114%;
+  font-size:13.5px;
+  letter-spacing:-.004em;
+}
+html[lang="en"] .directory a:not(.signature>a){
+  font-size:13.5px;
+  font-weight:370;
+  font-stretch:100%;
+}
+html[lang="en"] .signature>a{
+  font:700 23px/1 var(--en-display);
+  font-stretch:125%;
+  letter-spacing:-.02em;
+}
+html[lang="en"] .signature>a:after{
+  width:5.5px;
+  height:5.5px;
+  margin-left:4px;
+  margin-top:1px;
+}
+html[lang="en"] .signature small{
+  font-family:var(--en-body);
+  font-weight:370;
+  font-size:12px;
+  font-stretch:100%;
+}
+html[lang="en"] .blog-cue{
+  font-family:var(--en-body);
+  font-weight:450;
+  font-stretch:110%;
+  letter-spacing:.01em;
+  font-size:13px;
+}
+
+/* --- Fullscreen Menu & Search --- */
+html[lang="en"] #links a{
+  font-family:var(--en-display);
+  font-weight:600;
+  font-stretch:125%;
+  letter-spacing:-.016em;
+  -webkit-text-stroke:0;
+}
+html[lang="en"] #search input{
+  font-family:var(--en-display);
+  font-weight:460;
+  font-stretch:114%;
+  letter-spacing:-.012em;
+}
+html[lang="en"] #results a{
+  font-weight:450;
+  font-stretch:104%;
+}
+html[lang="en"] #results small{
+  font-weight:370;
+  font-stretch:100%;
+  letter-spacing:.02em;
+  font-size:12px;
+}
+
+/* --- Catalog Pages: /en/projects.html & /en/writing.html --- */
+html[lang="en"].catalog .filters button{
+  font-family:var(--en-body);
+  font-weight:460;
+  font-stretch:114%;
+  font-size:13.5px;
+  letter-spacing:0;
+}
+html[lang="en"].catalog .filters button sup{
+  font-weight:370;
+  font-stretch:100%;
+  font-variant-numeric:tabular-nums;
+}
+html[lang="en"].projects-page .proj-content h3{
+  font-family:var(--en-display);
+  font-weight:490;
+  font-stretch:110%;
+  font-size:18px;
+  letter-spacing:-.01em;
+}
+html[lang="en"].projects-page .proj-content p{
+  font-weight:370;
+  font-stretch:100%;
+  font-size:14px;
+  line-height:1.52;
+}
+html[lang="en"].catalog #list .writing-card h3{
+  font-family:var(--en-display);
+  font-weight:490;
+  font-stretch:110%;
+  font-size:16.5px;
+  letter-spacing:-.01em;
+  line-height:1.36;
+}
+html[lang="en"].catalog #list .writing-card p{
+  font-weight:370;
+  font-stretch:100%;
+  font-size:13.5px;
+  line-height:1.58;
+}
+html[lang="en"].catalog #list .writing-card-top em{
+  font-style:normal;
+  font-weight:450;
+  font-stretch:110%;
+  letter-spacing:.01em;
+}
+html[lang="en"].catalog #list .writing-card-top time{
+  font-weight:370;
+}
+html[lang="en"].catalog .catalog-note{
+  font-size:13.5px;
+  font-weight:370;
+}
+html[lang="en"].catalog .proj-footer a{
+  font-weight:460;
+  font-stretch:114%;
+  font-size:14px;
+}
+
+/* --- Mobile --- */
+@media(max-width:900px){
+  html[lang="en"].home #portfolio #about .bio{
+    gap:20px;
+    font-size:14px;
+  }
+  html[lang="en"] #about .bio .schooling{
+    padding-top:20px;
+    grid-template-columns:58px 1fr;
+    gap:12px 0;
+  }
+  html[lang="en"].home #portfolio #about .about-card{
+    grid-template-columns:1fr;
+    gap:8px;
+  }
+}
+@media(max-width:700px){
+  html[lang="en"] .skip{
+    font-size:20px;
+  }
+  html[lang="en"] #portfolio nav a:first-child{
+    font-size:18px;
+  }
+  html[lang="en"] #opening .plane h1{
+    font-size:clamp(30px,8.5vw,42px);
+    letter-spacing:-.016em;
+  }
+  html[lang="en"].home #portfolio :is(#about,#film,#play,#backstage,#selection,#journal,#excerpts)>h2,
+  html[lang="en"].catalog #portfolio #list>h2{
+    font-size:25.5px;
+    letter-spacing:-.015em;
+  }
+  html[lang="en"].home #portfolio :is(#about,#film,#play,#journal)>h2>a{
+    gap:2.5px;
+  }
+  html[lang="en"].home #portfolio :is(#about,#film,#play,#journal)>h2>a svg.icon{
+    width:12px;
+    height:12px;
+    margin-top:2.5px;
+  }
+  html[lang="en"] #portfolio #hero h1 em{
+    font-size:44px;
+  }
+  html[lang="en"] #portfolio #hero time{
+    margin-top:10px;
+  }
+  html[lang="en"].home #portfolio #about .intro .lead .desk-br{
+    display:none;
+  }
+  html[lang="en"].home #portfolio .horizon #enter{
+    font-size:clamp(22px,6.4vw,30px);
+  }
+  html[lang="en"] #about .person li+li::before{
+    margin-inline:9px;
+  }
+  html[lang="en"].home #portfolio .play-content strong{
+    font-size:15.5px;
+  }
+  html[lang="en"].home #portfolio .play-content small{
+    font-size:12.5px;
+  }
+  html[lang="en"].projects-page .proj-content h3{
+    font-size:16.5px;
+  }
+  html[lang="en"].catalog #list .writing-card h3{
+    font-size:15.5px;
+  }
+}
